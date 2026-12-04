@@ -1,5 +1,6 @@
-import icon from "@/assets/ousados-logo-icon.png.asset.json";
 import { cn } from "@/lib/utils";
+
+const icon = { url: "/brand/ousados-logo-icon.png" };
 
 function Wordmark({ className }: { className?: string }) {
   return (
