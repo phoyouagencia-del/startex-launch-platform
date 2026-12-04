@@ -10,7 +10,6 @@ import {
   MessagesSquare,
   Package,
   Radio,
-  ShieldCheck,
   ShoppingBag,
   Store,
   UserRound,
@@ -18,7 +17,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/brand/Logo";
-import { useMember } from "@/hooks/use-member";
 import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
@@ -35,7 +33,6 @@ const NAV = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { data: member } = useMember();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const demo = import.meta.env.MODE === "demo";
@@ -85,16 +82,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Icon className="size-5 text-primary" /> {label}
                   </Link>
                 ))}
-                {member?.isAdmin && (
-                  <Link
-                    to="/admin"
-                    onClick={() => setOpen(false)}
-                    className={linkClass}
-                    activeProps={{ className: "bg-secondary text-foreground" }}
-                  >
-                    <ShieldCheck className="size-5 text-primary" /> Admin
-                  </Link>
-                )}
                 <button onClick={handleSignOut} className={linkClass}>
                   <LogOut className="size-5" /> Sair
                 </button>
