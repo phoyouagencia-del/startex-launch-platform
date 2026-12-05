@@ -17,7 +17,7 @@ export const adminBannersKey = ["admin", "banners"] as const;
 
 export const BANNER_IMAGE_BUCKET = "capas";
 export const BANNER_IMAGE_TYPES = ["image/jpeg", "image/png"];
-export const MAX_BANNER_IMAGE_BYTES = 2 * 1024 * 1024;
+export const MAX_BANNER_IMAGE_BYTES = 10 * 1024 * 1024;
 export const BANNER_RECOMMENDED_WIDTH = 1920;
 export const BANNER_RECOMMENDED_HEIGHT = 600;
 
@@ -26,7 +26,7 @@ export function isValidBannerImage(file: File): string | null {
     return "Formato inválido. Envie uma imagem JPG ou PNG.";
   }
   if (file.size > MAX_BANNER_IMAGE_BYTES) {
-    return "A imagem deve ter no máximo 2 MB.";
+    return "A imagem deve ter no máximo 10 MB.";
   }
   return null;
 }

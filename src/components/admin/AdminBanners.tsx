@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   BANNER_RECOMMENDED_HEIGHT,
   BANNER_RECOMMENDED_WIDTH,
+  MAX_BANNER_IMAGE_BYTES,
   adminBannersKey,
   bannersKey,
   isValidBannerImage,
@@ -309,7 +310,8 @@ export function AdminBanners() {
                     }}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Formatos: JPG ou PNG. Tamanho máximo: 2 MB.
+                    Formatos: JPG ou PNG. Tamanho máximo: {MAX_BANNER_IMAGE_BYTES / (1024 * 1024)}{" "}
+                    MB.
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Dimensão recomendada: {BANNER_RECOMMENDED_WIDTH} × {BANNER_RECOMMENDED_HEIGHT}{" "}
