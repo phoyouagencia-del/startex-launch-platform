@@ -10,7 +10,7 @@
  */
 
 type Row = Record<string, any>;
-type Filter = [column: string, value: any, op: "eq" | "in"];
+type Filter = [column: string, value: any, op: "eq" | "in" | "gte" | "lte"];
 type Order = { column: string; ascending: boolean };
 type Mutation = {
   type: "insert" | "update" | "upsert" | "delete";
@@ -159,7 +159,65 @@ const PROFILE_MEMBER_5: Row = {
   updated_at: nowIso(),
 };
 
+type DemoTab = { path: string; tab: string; weight: number };
+
+function buildDemoPageViews(): Row[] {
+  let seed = 20240517;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  const users = [DEMO_USER_ID, DEMO_STUDENT_ID, DEMO_MEMBER_3, DEMO_MEMBER_4, DEMO_MEMBER_5];
+  const tabs: DemoTab[] = [
+    { path: "/trilhas", tab: "Trilhas", weight: 28 },
+    { path: "/lives", tab: "Lives e Hot Seats", weight: 14 },
+    { path: "/eventos", tab: "Eventos", weight: 10 },
+    { path: "/comunidade", tab: "Comunidade", weight: 13 },
+    { path: "/marketplace", tab: "Marketplace", weight: 9 },
+    { path: "/loja", tab: "Loja", weight: 12 },
+    { path: "/servicos", tab: "Serviços", weight: 11 },
+    { path: "/mestrra", tab: "Mestrra", weight: 4 },
+    { path: "/meus-produtos", tab: "Meus produtos", weight: 6 },
+    { path: "/minha-conta", tab: "Minha conta", weight: 5 },
+  ];
+  const totalWeight = tabs.reduce((sum, t) => sum + t.weight, 0);
+  const rows: Row[] = [];
+
+  for (let i = 0; i < 780; i += 1) {
+    let pick = rand() * totalWeight;
+    let chosen: DemoTab | undefined;
+    for (const tab of tabs) {
+      chosen = tab;
+      if (pick < tab.weight) break;
+      pick -= tab.weight;
+    }
+    if (!chosen) continue;
+
+    const daysAgo = Math.floor(Math.pow(rand(), 1.35) * 30);
+    const hourRoll = rand();
+    let hour: number;
+    if (hourRoll < 0.36) hour = 18 + Math.floor(rand() * 5);
+    else if (hourRoll < 0.62) hour = 11 + Math.floor(rand() * 4);
+    else hour = 7 + Math.floor(rand() * 16);
+
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    date.setHours(hour, Math.floor(rand() * 60), Math.floor(rand() * 60), 0);
+
+    rows.push({
+      id: `pv-${i}`,
+      user_id: users[Math.floor(rand() * users.length)] ?? DEMO_USER_ID,
+      path: chosen.path,
+      tab: chosen.tab,
+      created_at: date.toISOString(),
+    });
+  }
+
+  return rows.sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])));
+}
+
 const db: Record<string, Row[]> = {
+  page_views: buildDemoPageViews(),
   profiles: [PROFILE_DEMO, PROFILE_STUDENT, PROFILE_MEMBER_3, PROFILE_MEMBER_4, PROFILE_MEMBER_5],
   user_roles: [
     {
@@ -1067,6 +1125,7 @@ const ID_TABLES = new Set([
   "banners",
   "products",
   "services",
+  "page_views",
   "orders",
   "service_cards",
   "payment_settings",
@@ -1226,6 +1285,11 @@ function makeRow(table: string, input: Row): Row {
     if (row["active"] === undefined) row["active"] = true;
     if (row["sort_order"] === undefined) row["sort_order"] = 0;
   }
+  if (table === "page_views") {
+    if (row["path"] === undefined) row["path"] = "/";
+    if (row["tab"] === undefined) row["tab"] = "";
+    if (row["user_id"] === undefined) row["user_id"] = DEMO_USER_ID;
+  }
   if (table === "orders" && row["status"] === undefined) row["status"] = "pending";
   if (table === "subscriptions") {
     if (row["status"] === undefined) row["status"] = "inactive";
@@ -1283,6 +1347,8 @@ function applyFilters(rows: Row[], filters: Filter[]): Row[] {
   return rows.filter((row) =>
     filters.every(([column, value, op]) => {
       if (op === "in") return Array.isArray(value) && value.includes(row[column]);
+      if (op === "gte") return String(row[column] ?? "") >= String(value);
+      if (op === "lte") return String(row[column] ?? "") <= String(value);
       return row[column] === value;
     }),
   );
@@ -1433,6 +1499,14 @@ function createQuery(table: string) {
     },
     in(column: string, values: any[]) {
       state.filters.push([column, values, "in"]);
+      return api;
+    },
+    gte(column: string, value: any) {
+      state.filters.push([column, value, "gte"]);
+      return api;
+    },
+    lte(column: string, value: any) {
+      state.filters.push([column, value, "lte"]);
       return api;
     },
     order(column: string, options?: { ascending?: boolean }) {
