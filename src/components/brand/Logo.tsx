@@ -1,8 +1,6 @@
 import { cn } from "@/lib/utils";
 
-import iconAsset from "@/assets/ousados-pro-icon.png.asset.json";
-
-const icon = { url: iconAsset.url };
+const icon = { url: "/brand/ousados-pro-icon.png" };
 
 function Wordmark({ className }: { className?: string }) {
   return (
@@ -47,10 +45,7 @@ export function Logo({
       <span
         role="img"
         aria-label="Ousados PRO — Comunidade de Empreendedores"
-        className={cn(
-          "inline-flex w-max flex-col items-center gap-[0.32em] text-4xl",
-          className,
-        )}
+        className={cn("inline-flex w-max flex-col items-center gap-[0.32em] text-4xl", className)}
       >
         <img src={icon.url} alt="" width={298} height={338} className="h-[2.1em] w-auto" />
         <span className="flex items-end gap-[0.12em]">
