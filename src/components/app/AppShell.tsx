@@ -19,19 +19,37 @@ import { Logo } from "@/components/brand/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView } from "@/lib/analytics";
 
-const NAV = [
-  { to: "/trilhas", label: "Trilhas", icon: Clapperboard },
-  { to: "/lives", label: "Lives e Hot Seats", icon: Radio },
-  { to: "/eventos", label: "Eventos", icon: CalendarDays },
-  // Abas arquivadas temporariamente. Para reativar, importe MessagesSquare/Store de lucide-react
-  // e descomente as linhas abaixo.
-  // { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
-  // { to: "/marketplace", label: "Marketplace", icon: Store },
-  { to: "/loja", label: "Loja", icon: ShoppingBag },
-  { to: "/servicos", label: "Serviços", icon: Briefcase },
-  { to: "/mestrra", label: "Mestrra", icon: GraduationCap },
-  { to: "/meus-produtos", label: "Meus produtos", icon: Package },
-  { to: "/minha-conta", label: "Minha conta", icon: UserRound },
+const NAV_GROUPS = [
+  {
+    label: "Aprender",
+    items: [
+      { to: "/trilhas", label: "Trilhas", icon: Clapperboard },
+      { to: "/lives", label: "Lives e Hot Seats", icon: Radio },
+      { to: "/eventos", label: "Eventos", icon: CalendarDays },
+      // Abas arquivadas temporariamente. Para reativar, importe MessagesSquare/Store de
+      // lucide-react e descomente as linhas abaixo.
+      // { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
+      // { to: "/marketplace", label: "Marketplace", icon: Store },
+    ],
+  },
+  {
+    label: "Comprar",
+    items: [
+      { to: "/loja", label: "Loja", icon: ShoppingBag },
+      { to: "/servicos", label: "Serviços", icon: Briefcase },
+    ],
+  },
+  {
+    label: "Gerir e vender",
+    items: [{ to: "/mestrra", label: "Mestrra", icon: GraduationCap }],
+  },
+  {
+    label: "Conta",
+    items: [
+      { to: "/meus-produtos", label: "Meus produtos", icon: Package },
+      { to: "/minha-conta", label: "Minha conta", icon: UserRound },
+    ],
+  },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -78,17 +96,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetHeader>
                 <SheetTitle className="text-left font-display">Menu</SheetTitle>
               </SheetHeader>
-              <nav className="mt-4 flex flex-col gap-1">
-                {NAV.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    onClick={() => setOpen(false)}
-                    className={linkClass}
-                    activeProps={{ className: "bg-secondary text-foreground" }}
-                  >
-                    <Icon className="size-5 text-primary" /> {label}
-                  </Link>
+              <nav className="mt-4 flex flex-col gap-5">
+                {NAV_GROUPS.map((group) => (
+                  <div key={group.label}>
+                    <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                      {group.label}
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {group.items.map(({ to, label, icon: Icon }) => (
+                        <Link
+                          key={to}
+                          to={to}
+                          onClick={() => setOpen(false)}
+                          className={linkClass}
+                          activeProps={{ className: "bg-secondary text-foreground" }}
+                        >
+                          <Icon className="size-5 text-primary" /> {label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 ))}
                 <button onClick={handleSignOut} className={linkClass}>
                   <LogOut className="size-5" /> Sair
