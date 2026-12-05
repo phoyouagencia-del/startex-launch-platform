@@ -18,8 +18,8 @@ export const adminBannersKey = ["admin", "banners"] as const;
 export const BANNER_IMAGE_BUCKET = "capas";
 export const BANNER_IMAGE_TYPES = ["image/jpeg", "image/png"];
 export const MAX_BANNER_IMAGE_BYTES = 2 * 1024 * 1024;
-export const BANNER_RECOMMENDED_WIDTH = 600;
-export const BANNER_RECOMMENDED_HEIGHT = 400;
+export const BANNER_RECOMMENDED_WIDTH = 1920;
+export const BANNER_RECOMMENDED_HEIGHT = 600;
 
 export function isValidBannerImage(file: File): string | null {
   if (!BANNER_IMAGE_TYPES.includes(file.type)) {

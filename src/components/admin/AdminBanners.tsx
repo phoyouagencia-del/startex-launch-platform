@@ -158,8 +158,9 @@ export function AdminBanners() {
         <div>
           <h2 className="text-xl font-semibold">Banners</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Envie imagens 600 × 400 (JPG ou PNG) para divulgar informações e eventos no topo da aba
-            Trilhas. Os banners ativos aparecem para todos os alunos.
+            Envie imagens em 16:5 (ex.: 1920 × 600 px, JPG ou PNG) para o banner de destaque no topo
+            da aba Trilhas, estilo ecommerce. No celular ele é exibido em 4:3. Os banners ativos
+            aparecem para todos os alunos.
           </p>
         </div>
         <Button onClick={openNew}>
@@ -184,7 +185,7 @@ export function AdminBanners() {
               key={banner.id}
               className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row"
             >
-              <div className="aspect-[3/2] w-full max-w-[220px] shrink-0 overflow-hidden rounded-xl bg-surface-raised">
+              <div className="aspect-[16/5] w-full max-w-[220px] shrink-0 overflow-hidden rounded-xl bg-surface-raised">
                 <BannerImage
                   value={banner.image_url}
                   alt={banner.title || "Banner"}
@@ -275,7 +276,7 @@ export function AdminBanners() {
             <div className="sm:col-span-2 space-y-2 rounded-xl border border-border p-3">
               <Label>Imagem do banner</Label>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="aspect-[3/2] w-full max-w-xs overflow-hidden rounded-xl bg-surface-raised">
+                <div className="aspect-[16/5] w-full max-w-xs overflow-hidden rounded-xl bg-surface-raised">
                   <BannerImage
                     value={imagePath}
                     alt="Prévia do banner"

@@ -55,21 +55,23 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
   const banner = banners[index] ?? banners[0];
   if (!banner) return null;
   const media = (
-    <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm md:aspect-[16/5]">
       <BannerImage
         value={banner.image_url}
         alt={banner.title || "Banner de divulgação"}
         className="h-full w-full object-cover"
       />
       {(banner.title || banner.description) && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 md:p-6">
           {banner.title && (
-            <p className="font-display text-sm font-semibold text-white sm:text-base">
+            <p className="font-display text-sm font-semibold text-white sm:text-base md:text-xl">
               {banner.title}
             </p>
           )}
           {banner.description && (
-            <p className="mt-0.5 line-clamp-2 text-xs text-white/80">{banner.description}</p>
+            <p className="mt-0.5 line-clamp-2 text-xs text-white/80 sm:text-sm">
+              {banner.description}
+            </p>
           )}
         </div>
       )}
@@ -77,7 +79,7 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
   );
 
   return (
-    <div className="w-full max-w-[600px]">
+    <div className="w-full">
       {banner.link_url ? (
         <a
           href={banner.link_url}

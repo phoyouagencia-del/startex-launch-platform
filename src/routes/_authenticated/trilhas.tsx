@@ -81,28 +81,26 @@ function TrilhasPage() {
   }, [assinatura, navigate, queryClient]);
 
   return (
-    <div className="space-y-10 pb-16 pt-8">
+    <div className="space-y-10 pb-16">
+      {(banners.isLoading || (banners.data?.length ?? 0) > 0) && (
+        <div className="mx-auto w-full max-w-[1400px] px-4 pt-4 sm:px-8 sm:pt-6">
+          {banners.isLoading ? (
+            <Skeleton className="aspect-[4/3] w-full rounded-2xl md:aspect-[16/5]" />
+          ) : (
+            <BannerCarousel banners={banners.data ?? []} />
+          )}
+        </div>
+      )}
       <div className="px-4 sm:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            {member.isLoading ? (
-              <Skeleton className="h-10 w-64" />
-            ) : (
-              <h1 className="text-3xl font-extrabold sm:text-4xl">
-                Boas-vindas{name ? `, ${name}` : ""}!
-              </h1>
-            )}
-            <p className="mt-1 text-muted-foreground">
-              Escolha uma trilha e continue de onde parou.
-            </p>
-          </div>
-          <div className="w-full lg:max-w-[520px] lg:shrink-0 xl:max-w-[600px]">
-            {banners.isLoading ? (
-              <Skeleton className="aspect-[3/2] w-full rounded-2xl" />
-            ) : (
-              <BannerCarousel banners={banners.data ?? []} />
-            )}
-          </div>
+        <div>
+          {member.isLoading ? (
+            <Skeleton className="h-10 w-64" />
+          ) : (
+            <h1 className="text-3xl font-extrabold sm:text-4xl">
+              Boas-vindas{name ? `, ${name}` : ""}!
+            </h1>
+          )}
+          <p className="mt-1 text-muted-foreground">Escolha uma trilha e continue de onde parou.</p>
         </div>
       </div>
 
