@@ -26,6 +26,7 @@ import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenti
 import { Route as AuthenticatedMestrraRouteImport } from './routes/_authenticated/mestrra'
 import { Route as AuthenticatedMeusProdutosRouteImport } from './routes/_authenticated/meus-produtos'
 import { Route as AuthenticatedMinhaContaRouteImport } from './routes/_authenticated/minha-conta'
+import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedTrilhasRouteImport } from './routes/_authenticated/trilhas'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
 import { Route as AuthenticatedAulaIdRouteImport } from './routes/_authenticated/aula.$id'
@@ -118,6 +119,11 @@ const AuthenticatedMinhaContaRoute = AuthenticatedMinhaContaRouteImport.update({
   path: '/minha-conta',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
+  id: '/servicos',
+  path: '/servicos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTrilhasRoute = AuthenticatedTrilhasRouteImport.update({
   id: '/trilhas',
   path: '/trilhas',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/mestrra': typeof AuthenticatedMestrraRoute
   '/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/aula/$id': typeof AuthenticatedAulaIdRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/mestrra': typeof AuthenticatedMestrraRoute
   '/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/aula/$id': typeof AuthenticatedAulaIdRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/_authenticated/mestrra': typeof AuthenticatedMestrraRoute
   '/_authenticated/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/_authenticated/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
   '/_authenticated/aula/$id': typeof AuthenticatedAulaIdRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/mestrra'
     | '/meus-produtos'
     | '/minha-conta'
+    | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
     | '/aula/$id'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/mestrra'
     | '/meus-produtos'
     | '/minha-conta'
+    | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
     | '/aula/$id'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mestrra'
     | '/_authenticated/meus-produtos'
     | '/_authenticated/minha-conta'
+    | '/_authenticated/servicos'
     | '/_authenticated/trilhas'
     | '/admin/entrar'
     | '/_authenticated/aula/$id'
@@ -423,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMinhaContaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/servicos': {
+      id: '/_authenticated/servicos'
+      path: '/servicos'
+      fullPath: '/servicos'
+      preLoaderRoute: typeof AuthenticatedServicosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/trilhas': {
       id: '/_authenticated/trilhas'
       path: '/trilhas'
@@ -482,6 +501,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMestrraRoute: typeof AuthenticatedMestrraRoute
   AuthenticatedMeusProdutosRoute: typeof AuthenticatedMeusProdutosRoute
   AuthenticatedMinhaContaRoute: typeof AuthenticatedMinhaContaRoute
+  AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedTrilhasRoute: typeof AuthenticatedTrilhasRoute
   AuthenticatedAulaIdRoute: typeof AuthenticatedAulaIdRoute
 }
@@ -496,6 +516,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMestrraRoute: AuthenticatedMestrraRoute,
   AuthenticatedMeusProdutosRoute: AuthenticatedMeusProdutosRoute,
   AuthenticatedMinhaContaRoute: AuthenticatedMinhaContaRoute,
+  AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedTrilhasRoute: AuthenticatedTrilhasRoute,
   AuthenticatedAulaIdRoute: AuthenticatedAulaIdRoute,
 }

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Briefcase,
   CalendarDays,
   Clapperboard,
   GraduationCap,
@@ -26,6 +27,7 @@ const NAV = [
   { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
   { to: "/marketplace", label: "Marketplace", icon: Store },
   { to: "/loja", label: "Loja", icon: ShoppingBag },
+  { to: "/servicos", label: "Serviços", icon: Briefcase },
   { to: "/mestrra", label: "Mestrra", icon: GraduationCap },
   { to: "/meus-produtos", label: "Meus produtos", icon: Package },
   { to: "/minha-conta", label: "Minha conta", icon: UserRound },

@@ -5,9 +5,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { checkoutOrigin, sameOriginUrl } from "@/lib/mercadopago-pricing";
 
 const checkoutInput = z.object({
-  kind: z.enum(["subscription", "product", "event"]),
+  kind: z.enum(["subscription", "product", "event", "service"]),
   productId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
+  serviceId: z.string().uuid().optional(),
   successUrl: z.string().max(500).optional(),
   cancelUrl: z.string().max(500).optional(),
 });
@@ -52,6 +53,19 @@ export const createMercadoPagoCheckout = createServerFn({ method: "POST" })
           eventId: data.eventId,
           successUrl: sameOriginUrl(data.successUrl, "/eventos?ingresso=ok", origin),
           cancelUrl: sameOriginUrl(data.cancelUrl, "/eventos", origin),
+        });
+        return { url };
+      }
+
+      if (data.kind === "service") {
+        if (!data.serviceId) return { error: "Serviço não informado." };
+        const url = await mp.createServiceCheckout({
+          admin: supabaseAdmin,
+          settings,
+          userId: context.userId,
+          serviceId: data.serviceId,
+          successUrl: sameOriginUrl(data.successUrl, "/servicos?servico=ok", origin),
+          cancelUrl: sameOriginUrl(data.cancelUrl, "/servicos", origin),
         });
         return { url };
       }

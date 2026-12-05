@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
+  Briefcase,
   CalendarClock,
   CalendarDays,
   Clapperboard,
@@ -73,6 +74,7 @@ import {
   type Product,
   type ProductType,
 } from "@/lib/products";
+import type { Service } from "@/lib/services";
 import { youtubeThumbnail } from "@/lib/lessons";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -146,7 +148,7 @@ function AdminPage() {
         pagamentos.
       </p>
       <Tabs defaultValue="aulas" className="mt-8">
-        <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:grid-cols-9">
+        <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:grid-cols-10">
           <TabsTrigger value="aulas">
             <Clapperboard className="mr-2 size-4" /> Aulas
           </TabsTrigger>
@@ -161,6 +163,9 @@ function AdminPage() {
           </TabsTrigger>
           <TabsTrigger value="loja">
             <ShoppingBag className="mr-2 size-4" /> Loja
+          </TabsTrigger>
+          <TabsTrigger value="servicos">
+            <Briefcase className="mr-2 size-4" /> Serviços
           </TabsTrigger>
           <TabsTrigger value="alunos">
             <Users className="mr-2 size-4" /> Alunos
@@ -189,6 +194,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="loja" className="mt-6">
           <AdminProducts />
+        </TabsContent>
+        <TabsContent value="servicos" className="mt-6">
+          <AdminServices />
         </TabsContent>
         <TabsContent value="alunos" className="mt-6">
           <AdminStudents />
@@ -1548,6 +1556,254 @@ function AdminProducts() {
             <div className="sm:col-span-2 flex items-center gap-2">
               <Switch checked={active} onCheckedChange={setActive} />
               <Label>Ativo na loja</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={save} disabled={saving || uploading !== null}>
+              {saving ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function useServicesAdmin() {
+  return useQuery({
+    queryKey: ["admin-services"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Service[];
+    },
+  });
+}
+
+function AdminServices() {
+  const qc = useQueryClient();
+  const q = useServicesAdmin();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Service | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState<number | null>(null);
+  const imageRef = useRef<HTMLInputElement>(null);
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [price, setPrice] = useState("0");
+  const [sortOrder, setSortOrder] = useState("0");
+  const [active, setActive] = useState(true);
+
+  function openNew() {
+    setEditing(null);
+    setTitle("");
+    setSlug("");
+    setDescription("");
+    setImageUrl("");
+    setPrice("0");
+    setSortOrder("0");
+    setActive(true);
+    setOpen(true);
+  }
+  function openEdit(s: Service) {
+    setEditing(s);
+    setTitle(s.title);
+    setSlug(s.slug);
+    setDescription(s.description || "");
+    setImageUrl(s.image_url || "");
+    setPrice(String(s.price_cents / 100).replace(".", ","));
+    setSortOrder(String(s.sort_order ?? 0));
+    setActive(s.active);
+    setOpen(true);
+  }
+  function toCents(v: string) {
+    const n = Number(v.replace(/\./g, "").replace(",", "."));
+    return Math.round((isFinite(n) ? n : 0) * 100);
+  }
+  async function save() {
+    if (!title.trim() || !slug.trim()) {
+      toast.error("Título e slug são obrigatórios.");
+      return;
+    }
+    setSaving(true);
+    const payload = {
+      title: title.trim(),
+      slug: slugify(slug),
+      description,
+      image_url: imageUrl || null,
+      price_cents: toCents(price),
+      sort_order: Number(sortOrder) || 0,
+      active,
+    };
+    const query = editing
+      ? supabase.from("services").update(payload).eq("id", editing.id)
+      : supabase.from("services").insert(payload);
+    const { error } = await query;
+    setSaving(false);
+    if (error) {
+      toast.error("Erro ao salvar serviço. Verifique se a tabela 'services' existe.");
+      return;
+    }
+    toast.success(editing ? "Serviço atualizado." : "Serviço criado.");
+    setOpen(false);
+    qc.invalidateQueries({ queryKey: ["admin-services"] });
+    qc.invalidateQueries({ queryKey: ["services"] });
+  }
+  async function toggleActive(s: Service) {
+    await supabase.from("services").update({ active: !s.active }).eq("id", s.id);
+    qc.invalidateQueries({ queryKey: ["admin-services"] });
+    qc.invalidateQueries({ queryKey: ["services"] });
+  }
+  async function upload(file: File) {
+    setUploading(0);
+    try {
+      const ext = file.name.split(".").pop() || "bin";
+      const path = `servicos/${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+      const res = await uploadWithProgress("capas", path, file, setUploading);
+      setImageUrl(res.path);
+      toast.success("Upload concluído.");
+    } catch {
+      toast.error("Falha no upload. Verifique se o bucket 'capas' existe.");
+    } finally {
+      setUploading(null);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold">Serviços</h2>
+        <Button onClick={openNew}>
+          <Plus className="size-4" /> Novo serviço
+        </Button>
+      </div>
+      {q.isLoading && <Skeleton className="mt-4 h-40 w-full rounded-2xl" />}
+      {q.isError && (
+        <p className="mt-4 text-sm text-destructive">
+          Não foi possível carregar serviços (tabela 'services' pode não existir).
+        </p>
+      )}
+      {q.data && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {q.data.length === 0 && (
+            <p className="text-muted-foreground">Nenhum serviço cadastrado.</p>
+          )}
+          {q.data.map((s) => (
+            <div key={s.id} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold">{s.title}</p>
+                  <p className="text-sm text-muted-foreground">{formatBRL(s.price_cents)}</p>
+                  <Badge variant={s.active ? "default" : "secondary"} className="mt-2">
+                    {s.active ? "Ativo" : "Inativo"}
+                  </Badge>
+                </div>
+                <Button size="icon" variant="ghost" onClick={() => openEdit(s)}>
+                  <Pencil className="size-4" />
+                </Button>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => toggleActive(s)}>
+                  {s.active ? "Desativar" : "Ativar"}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editing ? "Editar serviço" : "Novo serviço"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label>Título</Label>
+              <Input
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (!editing) setSlug(slugify(e.target.value));
+                }}
+              />
+            </div>
+            <div>
+              <Label>Slug</Label>
+              <Input value={slug} onChange={(e) => setSlug(e.target.value)} />
+            </div>
+            <div>
+              <Label>Preço (R$)</Label>
+              <Input
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="197,00"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label>Descrição</Label>
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <div className="sm:col-span-2 space-y-2">
+              <Label>Arte do serviço (URL ou upload)</Label>
+              <div className="flex gap-2">
+                <Input
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                  placeholder="https://..."
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => imageRef.current?.click()}
+                  disabled={uploading !== null}
+                >
+                  {uploading !== null ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Upload className="size-4" />
+                  )}{" "}
+                  Upload
+                </Button>
+                <input
+                  ref={imageRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+                />
+              </div>
+              {uploading !== null && (
+                <div>
+                  <Progress value={uploading} />
+                  <p className="mt-1 text-xs text-muted-foreground">{uploading}%</p>
+                </div>
+              )}
+            </div>
+            <div>
+              <Label>Ordem de exibição</Label>
+              <Input
+                type="number"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-2 self-end">
+              <Switch checked={active} onCheckedChange={setActive} />
+              <Label>Ativo na aba Serviços</Label>
             </div>
           </div>
           <DialogFooter>

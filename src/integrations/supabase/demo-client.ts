@@ -774,6 +774,59 @@ const db: Record<string, Row[]> = {
       created_at: dateFromNow(-5, 9, 0),
     },
   ],
+  services: [
+    {
+      id: "5e000000-0000-4000-8000-000000000001",
+      slug: "mentoria-de-marketing-digital",
+      title: "Mentoria de marketing digital",
+      description:
+        "Sessão individual de 1h para montar o plano de marketing do seu negócio, com análise de perfil, calendário de conteúdo e próximos passos.",
+      image_url: IMAGES[1],
+      price_cents: 19700,
+      active: true,
+      sort_order: 1,
+      created_at: dateFromNow(-12, 9, 0),
+      updated_at: nowIso(),
+    },
+    {
+      id: "5e000000-0000-4000-8000-000000000002",
+      slug: "criacao-de-site-profissional",
+      title: "Criação de site profissional",
+      description:
+        "Site institucional moderno e responsivo para apresentar seu negócio, com página inicial, sobre, serviços e contato. Inclui publicação e ajustes.",
+      image_url: IMAGES[2],
+      price_cents: 89700,
+      active: true,
+      sort_order: 2,
+      created_at: dateFromNow(-9, 9, 0),
+      updated_at: nowIso(),
+    },
+    {
+      id: "5e000000-0000-4000-8000-000000000003",
+      slug: "publishers-mensais-instagram",
+      title: "Publishers mensais para Instagram",
+      description:
+        "Pacote mensal com 12 artes para feed e stories, com legendas e calendário de publicação para manter sua marca ativa nas redes.",
+      image_url: IMAGES[0],
+      price_cents: 49700,
+      active: true,
+      sort_order: 3,
+      created_at: dateFromNow(-6, 9, 0),
+      updated_at: nowIso(),
+    },
+    {
+      id: "5e000000-0000-4000-8000-000000000004",
+      slug: "consultoria-de-vendas",
+      title: "Consultoria de vendas (inativa)",
+      description: "Exemplo de serviço inativo, visível apenas no painel admin.",
+      image_url: IMAGES[1],
+      price_cents: 29700,
+      active: false,
+      sort_order: 4,
+      created_at: dateFromNow(-3, 9, 0),
+      updated_at: nowIso(),
+    },
+  ],
   orders: [
     {
       id: O1,
@@ -1013,6 +1066,7 @@ const ID_TABLES = new Set([
   "events",
   "banners",
   "products",
+  "services",
   "orders",
   "service_cards",
   "payment_settings",
@@ -1164,6 +1218,13 @@ function makeRow(table: string, input: Row): Row {
     if (row["mercadopago_member_preference_id"] === undefined)
       row["mercadopago_member_preference_id"] = null;
     if (row["mercadopago_synced_at"] === undefined) row["mercadopago_synced_at"] = null;
+  }
+  if (table === "services") {
+    if (row["description"] === undefined) row["description"] = "";
+    if (row["image_url"] === undefined) row["image_url"] = null;
+    if (row["price_cents"] === undefined) row["price_cents"] = 0;
+    if (row["active"] === undefined) row["active"] = true;
+    if (row["sort_order"] === undefined) row["sort_order"] = 0;
   }
   if (table === "orders" && row["status"] === undefined) row["status"] = "pending";
   if (table === "subscriptions") {
@@ -1537,6 +1598,14 @@ const functions = {
           return { data: null, error: new Error("Evento não encontrado.") };
         }
         return { data: { url: body["successUrl"] ?? "/eventos?ingresso=ok" }, error: null };
+      }
+
+      if (body["kind"] === "service" && body["serviceId"]) {
+        const service = (db["services"] ?? []).find((item) => item["id"] === body["serviceId"]);
+        if (!service || service["active"] !== true) {
+          return { data: null, error: new Error("Serviço não encontrado.") };
+        }
+        return { data: { url: body["successUrl"] ?? "/servicos?servico=ok" }, error: null };
       }
 
       if (body["kind"] === "product" && body["productId"]) {

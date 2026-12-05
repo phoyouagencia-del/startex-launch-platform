@@ -212,6 +212,42 @@ export async function createEventCheckout(input: {
   return pickCheckoutUrl(res);
 }
 
+export async function createServiceCheckout(input: {
+  admin: Admin;
+  settings: MercadoPagoSettings;
+  userId: string;
+  serviceId: string;
+  successUrl: string;
+  cancelUrl: string;
+}): Promise<string> {
+  const { data: service, error } = await input.admin
+    .from("services")
+    .select("id, title, description, price_cents, active")
+    .eq("id", input.serviceId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!service || !service.active) throw new MercadoPagoError("Serviço não encontrado.", 404);
+
+  const payload = buildProductPreference({
+    productId: `service-${service.id}`,
+    title: service.title,
+    description: service.description,
+    priceCents: service.price_cents,
+    externalReference: `service:${service.id}:user:${input.userId}`,
+    notificationUrl: input.settings.notificationUrl,
+    statementDescriptor: input.settings.statementDescriptor,
+    successUrl: input.successUrl,
+    cancelUrl: input.cancelUrl,
+  });
+  const res = await mpRequest<CheckoutResponse>(
+    input.settings.accessToken,
+    "/checkout/preferences",
+    "POST",
+    payload,
+  );
+  return pickCheckoutUrl(res);
+}
+
 /** Mantém um plano de referência no Mercado Pago com o preço atual da assinatura. */
 export async function syncSubscriptionPlan(
   admin: Admin,

@@ -21,6 +21,13 @@ type ProductRow = {
   member_price_cents: number | null;
 };
 
+type ServiceRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  price_cents: number;
+};
+
 type CheckoutResponse = {
   init_point?: string;
 };
@@ -126,6 +133,8 @@ serve(async (req) => {
     const body = (await req.json().catch(() => ({}))) as {
       kind?: string;
       productId?: string;
+      eventId?: string;
+      serviceId?: string;
       successUrl?: string;
       cancelUrl?: string;
     };
@@ -192,6 +201,36 @@ serve(async (req) => {
         statementDescriptor: settings.statement_descriptor,
         successUrl: appUrl(body.successUrl, "/meus-produtos?compra=ok", origin),
         cancelUrl: appUrl(body.cancelUrl, "/loja", origin),
+      });
+      const response = await mpRequest<CheckoutResponse>(
+        settings.access_token,
+        "/checkout/preferences",
+        payload,
+      );
+      return json({ url: checkoutUrl(response) });
+    }
+
+    if (body.kind === "service") {
+      if (!body.serviceId) throw new HttpError("serviceId é obrigatório.", 400);
+      const { data, error } = await admin
+        .from("services")
+        .select("*")
+        .eq("id", body.serviceId)
+        .limit(1);
+      if (error) throw new Error(error.message);
+      const service = data?.[0] as ServiceRow | undefined;
+      if (!service) throw new HttpError("Serviço não encontrado.", 404);
+
+      const payload = buildProductPreference({
+        productId: `service-${service.id}`,
+        title: service.title,
+        description: service.description,
+        priceCents: service.price_cents,
+        externalReference: `service:${service.id}:user:${user.id}`,
+        notificationUrl,
+        statementDescriptor: settings.statement_descriptor,
+        successUrl: appUrl(body.successUrl, "/servicos?servico=ok", origin),
+        cancelUrl: appUrl(body.cancelUrl, "/servicos", origin),
       });
       const response = await mpRequest<CheckoutResponse>(
         settings.access_token,
