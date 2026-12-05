@@ -25,11 +25,12 @@ function ProBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full bg-primary px-[0.55em] py-[0.12em] font-display text-[0.34em] font-bold uppercase leading-none tracking-[0.14em] text-primary-foreground",
+        "inline-flex h-[1.6em] shrink-0 items-center justify-center rounded-full bg-primary px-[0.7em] font-display text-[0.34em] font-bold uppercase leading-none text-primary-foreground",
         className,
       )}
     >
-      Pro
+      {/* tracking adds space after the last letter; the negative margin cancels it so the text sits centered */}
+      <span className="mr-[-0.14em] block translate-y-[0.04em] tracking-[0.14em]">Pro</span>
     </span>
   );
 }
