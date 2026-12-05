@@ -8,11 +8,9 @@ import {
   GraduationCap,
   LogOut,
   Menu,
-  MessagesSquare,
   Package,
   Radio,
   ShoppingBag,
-  Store,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,8 +23,10 @@ const NAV = [
   { to: "/trilhas", label: "Trilhas", icon: Clapperboard },
   { to: "/lives", label: "Lives e Hot Seats", icon: Radio },
   { to: "/eventos", label: "Eventos", icon: CalendarDays },
-  { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
-  { to: "/marketplace", label: "Marketplace", icon: Store },
+  // Abas arquivadas temporariamente. Para reativar, importe MessagesSquare/Store de lucide-react
+  // e descomente as linhas abaixo.
+  // { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
+  // { to: "/marketplace", label: "Marketplace", icon: Store },
   { to: "/loja", label: "Loja", icon: ShoppingBag },
   { to: "/servicos", label: "Serviços", icon: Briefcase },
   { to: "/mestrra", label: "Mestrra", icon: GraduationCap },
