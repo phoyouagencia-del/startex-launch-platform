@@ -35,4 +35,4 @@ use the editor.
 - Access checks go through the SQL functions `has_role()` and `has_active_access()`; client helpers in `src/lib/lessons.ts` only mirror them for UI.
 - Members area routes live under `src/routes/_authenticated/` (client-only gate redirecting to `/entrar`); the layout renders `AppShell` with the hamburger menu.
 - Payments are not wired yet: `SubscribeButton` is the single entry point to replace when the payment provider is added.
-- Brand logo = cropped hexagon icon asset (`ousados-logo-icon`) plus the "ousados." wordmark rendered as text in `Logo.tsx`, because the uploaded logo is a square on a solid navy background. Public URLs/e-mails keep the old `startex` domain until the user changes them.
+- Brand logo = cropped hexagon icon asset (`ousados-pro-icon`) plus the "ousados." wordmark and "PRO" pill rendered as text in `Logo.tsx`, because the uploaded logo is a square on a solid navy background. Public URLs/e-mails keep the old `startex` domain until the user changes them.
