@@ -18,12 +18,12 @@ export const Route = createFileRoute("/_authenticated/meus-produtos")({
   }),
   head: () => ({
     meta: [
-      { title: "Meus produtos — Ousados" },
+      { title: "Minhas compras — Ousados" },
       {
         name: "description",
         content: "Seus ebooks, planilhas e ferramentas comprados no Ousados.",
       },
-      { property: "og:title", content: "Meus produtos — Ousados" },
+      { property: "og:title", content: "Minhas compras — Ousados" },
       {
         property: "og:description",
         content: "Seus ebooks, planilhas e ferramentas comprados no Ousados.",
@@ -87,7 +87,7 @@ function MeusProdutosPage() {
 
   return (
     <PageContainer>
-      <h1 className="text-3xl font-bold sm:text-4xl">Meus produtos</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">Minhas compras</h1>
       <p className="mt-2 text-muted-foreground">
         Seus ebooks, planilhas e ferramentas comprados. Links de arquivo são temporários e
         protegidos.

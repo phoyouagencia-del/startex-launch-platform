@@ -46,7 +46,7 @@ const NAV_GROUPS = [
   {
     label: "Conta",
     items: [
-      { to: "/meus-produtos", label: "Meus produtos", icon: Package },
+      { to: "/meus-produtos", label: "Minhas compras", icon: Package },
       { to: "/minha-conta", label: "Minha conta", icon: UserRound },
     ],
   },

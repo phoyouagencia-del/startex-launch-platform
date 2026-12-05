@@ -156,7 +156,7 @@ const FAQ = [
   },
   {
     q: "Como acesso a loja?",
-    a: 'Pelo menu da área de membros, em "Loja". Qualquer pessoa cadastrada pode comprar; assinantes podem ter preço especial. Os itens comprados ficam em "Meus produtos" para baixar ou abrir.',
+    a: 'Pelo menu da área de membros, em "Loja". Qualquer pessoa cadastrada pode comprar; assinantes podem ter preço especial. Os itens comprados ficam em "Minhas compras" para baixar ou abrir.',
   },
 ];
 

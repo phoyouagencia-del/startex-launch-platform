@@ -177,7 +177,7 @@ function buildDemoPageViews(): Row[] {
     { path: "/loja", tab: "Loja", weight: 12 },
     { path: "/servicos", tab: "Serviços", weight: 11 },
     { path: "/mestrra", tab: "Mestrra", weight: 4 },
-    { path: "/meus-produtos", tab: "Meus produtos", weight: 6 },
+    { path: "/meus-produtos", tab: "Minhas compras", weight: 6 },
     { path: "/minha-conta", tab: "Minha conta", weight: 5 },
   ];
   const totalWeight = tabs.reduce((sum, t) => sum + t.weight, 0);

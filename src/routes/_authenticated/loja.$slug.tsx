@@ -177,7 +177,7 @@ function ProdutoPage() {
           {owned ? (
             <Button asChild className="mt-6 w-full" variant="hero">
               <Link to="/meus-produtos" search={{ comprado: false }}>
-                Abrir em Meus produtos <ExternalLink className="size-4" />
+                Abrir em Minhas compras <ExternalLink className="size-4" />
               </Link>
             </Button>
           ) : (

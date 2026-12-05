@@ -9,7 +9,7 @@ const TAB_BY_PREFIX: { prefix: string; label: string }[] = [
   { prefix: "/loja", label: "Loja" },
   { prefix: "/servicos", label: "Serviços" },
   { prefix: "/mestrra", label: "Mestrra" },
-  { prefix: "/meus-produtos", label: "Meus produtos" },
+  { prefix: "/meus-produtos", label: "Minhas compras" },
   { prefix: "/minha-conta", label: "Minha conta" },
 ];
 
