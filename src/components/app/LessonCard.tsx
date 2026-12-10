@@ -80,18 +80,24 @@ export function LessonRow({
   title,
   subtitle,
   children,
+  padded = true,
 }: {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  padded?: boolean;
 }) {
   return (
     <section className="space-y-3">
-      <div className="px-4 sm:px-8">
+      <div className={padded ? "px-4 sm:px-8" : ""}>
         <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
         {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
       </div>
-      <div className="scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-2 sm:scroll-px-8 sm:px-8">
+      <div
+        className={`scrollbar-none flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-2 ${
+          padded ? "scroll-px-4 px-4 sm:scroll-px-8 sm:px-8" : ""
+        }`}
+      >
         {children}
       </div>
     </section>

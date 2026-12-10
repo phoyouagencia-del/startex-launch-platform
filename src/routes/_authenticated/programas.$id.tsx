@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
+import { LessonCard, LessonRow } from "@/components/app/LessonCard";
+import { progressPercent, useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { memberQueryKey, useMember } from "@/hooks/use-member";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
 import { getPaymentAdapter, isDemoMode } from "@/lib/payments";
@@ -181,6 +182,11 @@ function ProgramaPage() {
   const learn = programCurriculum(program);
   const description = programFullDescription(program);
   const modality = programModality(program);
+  const continueLessons = program.lessons.filter((lesson) => {
+    const lessonProgress = catalog.data?.progress.get(lesson.id);
+    if (!lessonProgress || lessonProgress.completed) return false;
+    return hasAccess || lesson.is_free_preview;
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
@@ -250,6 +256,25 @@ function ProgramaPage() {
                 ))}
               </ul>
             </section>
+          )}
+
+          {continueLessons.length > 0 && (
+            <div className="mt-8">
+              <LessonRow
+                title="Continuar assistindo"
+                subtitle="Retome de onde você parou."
+                padded={false}
+              >
+                {continueLessons.map((lesson) => (
+                  <LessonCard
+                    key={lesson.id}
+                    lesson={lesson}
+                    hasAccess={hasAccess}
+                    percent={progressPercent(catalog.data?.progress.get(lesson.id))}
+                  />
+                ))}
+              </LessonRow>
+            </div>
           )}
 
           <section className="mt-8">

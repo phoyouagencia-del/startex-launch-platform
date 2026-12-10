@@ -2,11 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, PlayCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { LessonCard, LessonRow } from "@/components/app/LessonCard";
 import { BannerCarousel } from "@/components/banners/BannerCarousel";
 import { useBanners } from "@/hooks/use-banners";
 import { useMember } from "@/hooks/use-member";
-import { progressPercent, useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
+import { useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
 import {
   programPriceCents,
@@ -47,12 +46,6 @@ function ProgramasPage() {
   const name = firstName(member.data?.nome);
 
   const programs = (catalog.data?.tracks ?? []) as ProgramView[];
-
-  const continuing = (catalog.data?.lessons ?? []).filter((lesson) => {
-    const progress = catalog.data?.progress.get(lesson.id);
-    if (!progress || progress.completed) return false;
-    return adminBypass || purchased.has(lesson.track_id);
-  });
 
   return (
     <div className="space-y-10 pb-16">
@@ -100,19 +93,6 @@ function ProgramasPage() {
             Os cursos aparecem aqui assim que forem publicados.
           </p>
         </div>
-      )}
-
-      {continuing.length > 0 && (
-        <LessonRow title="Continuar assistindo" subtitle="Retome de onde você parou.">
-          {continuing.map((lesson) => (
-            <LessonCard
-              key={lesson.id}
-              lesson={lesson}
-              hasAccess
-              percent={progressPercent(catalog.data?.progress.get(lesson.id))}
-            />
-          ))}
-        </LessonRow>
       )}
 
       {programs.length > 0 && (
