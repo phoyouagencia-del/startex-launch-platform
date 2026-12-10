@@ -34,11 +34,14 @@ export function useCatalog() {
         supabase.from("lesson_progress").select("*").eq("user_id", userId),
       ]);
       if (tracksRes.error) throw tracksRes.error;
-      if (lessonsRes.error) throw lessonsRes.error;
-      if (progressRes.error) throw progressRes.error;
+
+      // As aulas e o progresso são complementares: se falharem (RLS/dados),
+      // os programas ainda devem aparecer para o aluno.
+      const lessonsData = lessonsRes.error ? [] : (lessonsRes.data ?? []);
+      const progressData = progressRes.error ? [] : (progressRes.data ?? []);
 
       const lessons = await Promise.all(
-        lessonsRes.data.map(async (l) => ({
+        lessonsData.map(async (l) => ({
           ...l,
           thumbnail_url: await resolveStorageUrl(l.thumbnail_url),
         })),
@@ -50,7 +53,7 @@ export function useCatalog() {
           lessons: lessons.filter((l) => l.track_id === t.id),
         })),
       );
-      const progress = new Map(progressRes.data.map((p) => [p.lesson_id, p]));
+      const progress = new Map(progressData.map((p) => [p.lesson_id, p]));
       return { tracks, lessons, progress };
     },
   });
