@@ -22,7 +22,11 @@ export const Route = createFileRoute("/_authenticated/programas/")({
   head: () => ({
     meta: [
       { title: "Programas — Ousados" },
-      { name: "description", content: "Programas e cursos para empreendedores no Ousados." },
+      {
+        name: "description",
+        content:
+          "Programas práticos para empreendedores: conhecimento que vira decisão certa para crescer o seu negócio.",
+      },
       { property: "og:title", content: "Programas — Ousados" },
       { property: "og:description", content: "Cursos práticos para tirar seu negócio do papel." },
       { property: "og:type", content: "website" },
@@ -70,8 +74,10 @@ function ProgramasPage() {
             Boas-vindas{name ? `, ${name}` : ""}!
           </h1>
         )}
-        <p className="mt-1 text-muted-foreground">
-          Escolha um programa, conheça o conteúdo e garanta seu acesso às aulas.
+        <p className="mt-2 max-w-3xl text-muted-foreground">
+          A vantagem de aprender com quem faz: conhecimento prático para tirar ideias do papel,
+          decidir melhor e crescer. Escolha um programa, veja o que vai aprender e libere o acesso
+          às aulas para aplicar no seu negócio desde a primeira aula.
         </p>
       </div>
 
@@ -114,7 +120,8 @@ function ProgramasPage() {
         <section className="px-4 sm:px-8">
           <h2 className="text-xl font-bold sm:text-2xl">Programas disponíveis</h2>
           <p className="text-sm text-muted-foreground">
-            Cada programa é um curso completo, com acesso liberado após a compra.
+            Cursos completos e práticos: você garante o acesso às aulas e aplica cada conhecimento
+            no seu negócio, no seu ritmo.
           </p>
           <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {programs.map((program) => (

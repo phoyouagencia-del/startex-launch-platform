@@ -38,9 +38,16 @@ export const Route = createFileRoute("/_authenticated/programas/$id")({
   head: () => ({
     meta: [
       { title: "Programa — Ousados" },
-      { name: "description", content: "Conheça o programa e garanta seu acesso às aulas." },
+      {
+        name: "description",
+        content:
+          "Conheça o conteúdo do programa e libere seu acesso: conhecimento prático para aplicar no seu negócio e crescer.",
+      },
       { property: "og:title", content: "Programa — Ousados" },
-      { property: "og:description", content: "Curso prático para empreendedores no Ousados." },
+      {
+        property: "og:description",
+        content: "Conhecimento prático para empreendedores aplicarem no negócio e crescerem.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -297,6 +304,9 @@ function ProgramaPage() {
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Pagamento único · acesso às aulas do programa.
+            </p>
+            <p className="mt-2 text-sm font-medium text-foreground">
+              Conhecimento prático para aplicar no seu negócio desde a primeira aula.
             </p>
 
             {hasAccess ? (
