@@ -8,10 +8,15 @@ import { useBanners } from "@/hooks/use-banners";
 import { useMember } from "@/hooks/use-member";
 import { progressPercent, useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
-import { programPriceCents, programProfessor, type ProgramExtras } from "@/lib/programs";
+import {
+  programPriceCents,
+  programProfessor,
+  programAdminBypass,
+  type ProgramExtras,
+} from "@/lib/programs";
 import { firstName, formatBRL } from "@/lib/format";
 
-export const Route = createFileRoute("/_authenticated/programas")({
+export const Route = createFileRoute("/_authenticated/programas/")({
   head: () => ({
     meta: [
       { title: "Programas — Ousados" },
@@ -32,6 +37,7 @@ function ProgramasPage() {
   const catalog = useCatalog();
   const banners = useBanners();
   const { purchased, isAdmin } = usePurchasedTrackIds();
+  const adminBypass = programAdminBypass(isAdmin);
   const name = firstName(member.data?.nome);
 
   const programs = (catalog.data?.tracks ?? []) as ProgramView[];
@@ -39,7 +45,7 @@ function ProgramasPage() {
   const continuing = (catalog.data?.lessons ?? []).filter((lesson) => {
     const progress = catalog.data?.progress.get(lesson.id);
     if (!progress || progress.completed) return false;
-    return isAdmin || purchased.has(lesson.track_id);
+    return adminBypass || purchased.has(lesson.track_id);
   });
 
   return (
@@ -113,7 +119,7 @@ function ProgramasPage() {
               <ProgramCard
                 key={program.id}
                 program={program}
-                owned={isAdmin || purchased.has(program.id)}
+                owned={adminBypass || purchased.has(program.id)}
               />
             ))}
           </div>

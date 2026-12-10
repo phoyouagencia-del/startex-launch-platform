@@ -27,12 +27,13 @@ import { Route as AuthenticatedMestrraRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMeusProdutosRouteImport } from './routes/_authenticated/meus-produtos'
 import { Route as AuthenticatedMinhaContaRouteImport } from './routes/_authenticated/minha-conta'
 import { Route as AuthenticatedMuralRouteImport } from './routes/_authenticated/mural'
-import { Route as AuthenticatedProgramasRouteImport } from './routes/_authenticated/programas'
+import { Route as AuthenticatedProgramasRouteRouteImport } from './routes/_authenticated/programas.route'
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedTrilhasRouteImport } from './routes/_authenticated/trilhas'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
 import { Route as AuthenticatedAulaIdRouteImport } from './routes/_authenticated/aula.$id'
 import { Route as AuthenticatedLojaSlugRouteImport } from './routes/_authenticated/loja.$slug'
+import { Route as AuthenticatedProgramasIndexRouteImport } from './routes/_authenticated/programas.index'
 import { Route as AuthenticatedProgramasIdRouteImport } from './routes/_authenticated/programas.$id'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 
@@ -127,11 +128,12 @@ const AuthenticatedMuralRoute = AuthenticatedMuralRouteImport.update({
   path: '/mural',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedProgramasRoute = AuthenticatedProgramasRouteImport.update({
-  id: '/programas',
-  path: '/programas',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedProgramasRouteRoute =
+  AuthenticatedProgramasRouteRouteImport.update({
+    id: '/programas',
+    path: '/programas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedServicosRoute = AuthenticatedServicosRouteImport.update({
   id: '/servicos',
   path: '/servicos',
@@ -157,11 +159,17 @@ const AuthenticatedLojaSlugRoute = AuthenticatedLojaSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AuthenticatedLojaRoute,
 } as any)
+const AuthenticatedProgramasIndexRoute =
+  AuthenticatedProgramasIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedProgramasRouteRoute,
+  } as any)
 const AuthenticatedProgramasIdRoute =
   AuthenticatedProgramasIdRouteImport.update({
     id: '/$id',
     path: '/$id',
-    getParentRoute: () => AuthenticatedProgramasRoute,
+    getParentRoute: () => AuthenticatedProgramasRouteRoute,
   } as any)
 const ApiPublicMercadopagoWebhookRoute =
   ApiPublicMercadopagoWebhookRouteImport.update({
@@ -178,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/termos': typeof TermosRoute
+  '/programas': typeof AuthenticatedProgramasRouteRouteWithChildren
   '/admin': typeof AuthenticatedAdminRoute
   '/comunidade': typeof AuthenticatedComunidadeRoute
   '/eventos': typeof AuthenticatedEventosRoute
@@ -188,7 +197,6 @@ export interface FileRoutesByFullPath {
   '/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
   '/mural': typeof AuthenticatedMuralRoute
-  '/programas': typeof AuthenticatedProgramasRouteWithChildren
   '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
@@ -196,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
+  '/programas/': typeof AuthenticatedProgramasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -215,7 +224,6 @@ export interface FileRoutesByTo {
   '/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
   '/mural': typeof AuthenticatedMuralRoute
-  '/programas': typeof AuthenticatedProgramasRouteWithChildren
   '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
@@ -223,6 +231,7 @@ export interface FileRoutesByTo {
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
+  '/programas': typeof AuthenticatedProgramasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -234,6 +243,7 @@ export interface FileRoutesById {
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/termos': typeof TermosRoute
+  '/_authenticated/programas': typeof AuthenticatedProgramasRouteRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/comunidade': typeof AuthenticatedComunidadeRoute
   '/_authenticated/eventos': typeof AuthenticatedEventosRoute
@@ -244,7 +254,6 @@ export interface FileRoutesById {
   '/_authenticated/meus-produtos': typeof AuthenticatedMeusProdutosRoute
   '/_authenticated/minha-conta': typeof AuthenticatedMinhaContaRoute
   '/_authenticated/mural': typeof AuthenticatedMuralRoute
-  '/_authenticated/programas': typeof AuthenticatedProgramasRouteWithChildren
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
@@ -252,6 +261,7 @@ export interface FileRoutesById {
   '/_authenticated/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/_authenticated/programas/$id': typeof AuthenticatedProgramasIdRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
+  '/_authenticated/programas/': typeof AuthenticatedProgramasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/termos'
+    | '/programas'
     | '/admin'
     | '/comunidade'
     | '/eventos'
@@ -273,7 +284,6 @@ export interface FileRouteTypes {
     | '/meus-produtos'
     | '/minha-conta'
     | '/mural'
-    | '/programas'
     | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/programas/$id'
     | '/api/public/mercadopago-webhook'
+    | '/programas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -300,7 +311,6 @@ export interface FileRouteTypes {
     | '/meus-produtos'
     | '/minha-conta'
     | '/mural'
-    | '/programas'
     | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
@@ -308,6 +318,7 @@ export interface FileRouteTypes {
     | '/loja/$slug'
     | '/programas/$id'
     | '/api/public/mercadopago-webhook'
+    | '/programas'
   id:
     | '__root__'
     | '/'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/redefinir-senha'
     | '/termos'
+    | '/_authenticated/programas'
     | '/_authenticated/admin'
     | '/_authenticated/comunidade'
     | '/_authenticated/eventos'
@@ -328,7 +340,6 @@ export interface FileRouteTypes {
     | '/_authenticated/meus-produtos'
     | '/_authenticated/minha-conta'
     | '/_authenticated/mural'
-    | '/_authenticated/programas'
     | '/_authenticated/servicos'
     | '/_authenticated/trilhas'
     | '/admin/entrar'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loja/$slug'
     | '/_authenticated/programas/$id'
     | '/api/public/mercadopago-webhook'
+    | '/_authenticated/programas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -483,7 +495,7 @@ declare module '@tanstack/react-router' {
       id: '/_authenticated/programas'
       path: '/programas'
       fullPath: '/programas'
-      preLoaderRoute: typeof AuthenticatedProgramasRouteImport
+      preLoaderRoute: typeof AuthenticatedProgramasRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/servicos': {
@@ -521,12 +533,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLojaSlugRouteImport
       parentRoute: typeof AuthenticatedLojaRoute
     }
+    '/_authenticated/programas/': {
+      id: '/_authenticated/programas/'
+      path: '/'
+      fullPath: '/programas/'
+      preLoaderRoute: typeof AuthenticatedProgramasIndexRouteImport
+      parentRoute: typeof AuthenticatedProgramasRouteRoute
+    }
     '/_authenticated/programas/$id': {
       id: '/_authenticated/programas/$id'
       path: '/$id'
       fullPath: '/programas/$id'
       preLoaderRoute: typeof AuthenticatedProgramasIdRouteImport
-      parentRoute: typeof AuthenticatedProgramasRoute
+      parentRoute: typeof AuthenticatedProgramasRouteRoute
     }
     '/api/public/mercadopago-webhook': {
       id: '/api/public/mercadopago-webhook'
@@ -537,6 +556,22 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedProgramasRouteRouteChildren {
+  AuthenticatedProgramasIdRoute: typeof AuthenticatedProgramasIdRoute
+  AuthenticatedProgramasIndexRoute: typeof AuthenticatedProgramasIndexRoute
+}
+
+const AuthenticatedProgramasRouteRouteChildren: AuthenticatedProgramasRouteRouteChildren =
+  {
+    AuthenticatedProgramasIdRoute: AuthenticatedProgramasIdRoute,
+    AuthenticatedProgramasIndexRoute: AuthenticatedProgramasIndexRoute,
+  }
+
+const AuthenticatedProgramasRouteRouteWithChildren =
+  AuthenticatedProgramasRouteRoute._addFileChildren(
+    AuthenticatedProgramasRouteRouteChildren,
+  )
 
 interface AuthenticatedLojaRouteChildren {
   AuthenticatedLojaSlugRoute: typeof AuthenticatedLojaSlugRoute
@@ -549,21 +584,8 @@ const AuthenticatedLojaRouteChildren: AuthenticatedLojaRouteChildren = {
 const AuthenticatedLojaRouteWithChildren =
   AuthenticatedLojaRoute._addFileChildren(AuthenticatedLojaRouteChildren)
 
-interface AuthenticatedProgramasRouteChildren {
-  AuthenticatedProgramasIdRoute: typeof AuthenticatedProgramasIdRoute
-}
-
-const AuthenticatedProgramasRouteChildren: AuthenticatedProgramasRouteChildren =
-  {
-    AuthenticatedProgramasIdRoute: AuthenticatedProgramasIdRoute,
-  }
-
-const AuthenticatedProgramasRouteWithChildren =
-  AuthenticatedProgramasRoute._addFileChildren(
-    AuthenticatedProgramasRouteChildren,
-  )
-
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedProgramasRouteRoute: typeof AuthenticatedProgramasRouteRouteWithChildren
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedComunidadeRoute: typeof AuthenticatedComunidadeRoute
   AuthenticatedEventosRoute: typeof AuthenticatedEventosRoute
@@ -574,13 +596,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMeusProdutosRoute: typeof AuthenticatedMeusProdutosRoute
   AuthenticatedMinhaContaRoute: typeof AuthenticatedMinhaContaRoute
   AuthenticatedMuralRoute: typeof AuthenticatedMuralRoute
-  AuthenticatedProgramasRoute: typeof AuthenticatedProgramasRouteWithChildren
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedTrilhasRoute: typeof AuthenticatedTrilhasRoute
   AuthenticatedAulaIdRoute: typeof AuthenticatedAulaIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedProgramasRouteRoute:
+    AuthenticatedProgramasRouteRouteWithChildren,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedComunidadeRoute: AuthenticatedComunidadeRoute,
   AuthenticatedEventosRoute: AuthenticatedEventosRoute,
@@ -591,7 +614,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMeusProdutosRoute: AuthenticatedMeusProdutosRoute,
   AuthenticatedMinhaContaRoute: AuthenticatedMinhaContaRoute,
   AuthenticatedMuralRoute: AuthenticatedMuralRoute,
-  AuthenticatedProgramasRoute: AuthenticatedProgramasRouteWithChildren,
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedTrilhasRoute: AuthenticatedTrilhasRoute,
   AuthenticatedAulaIdRoute: AuthenticatedAulaIdRoute,

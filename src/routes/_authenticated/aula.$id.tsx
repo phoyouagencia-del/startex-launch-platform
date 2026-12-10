@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { resolveStorageUrl } from "@/lib/storage";
 import { useMember } from "@/hooks/use-member";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
+import { programAdminBypass } from "@/lib/programs";
 import { canWatchLesson, youtubeId } from "@/lib/lessons";
 import { formatDuration } from "@/lib/format";
 
@@ -78,7 +79,7 @@ function AulaPage() {
   const queryClient = useQueryClient();
   const { purchased, isAdmin } = usePurchasedTrackIds();
   const trackId = q.data?.lesson.track_id ?? null;
-  const hasCourseAccess = isAdmin || (trackId ? purchased.has(trackId) : false);
+  const hasCourseAccess = programAdminBypass(isAdmin) || (trackId ? purchased.has(trackId) : false);
   const unlocked = q.data ? canWatchLesson(q.data.lesson, hasCourseAccess) : false;
   const userId = member.data?.userId;
 

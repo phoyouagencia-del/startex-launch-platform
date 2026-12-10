@@ -16,8 +16,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { memberQueryKey, useMember } from "@/hooks/use-member";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
-import { getPaymentAdapter } from "@/lib/payments";
+import { getPaymentAdapter, isDemoMode } from "@/lib/payments";
 import {
+  programAdminBypass,
   programCurriculum,
   programFullDescription,
   programPriceCents,
@@ -58,7 +59,8 @@ function ProgramaPage() {
   const program = (catalog.data?.tracks.find((track) => track.id === id) ??
     null) as ProgramView | null;
   const price = program ? programPriceCents(program) : 0;
-  const hasAccess = isAdmin || purchased.has(id) || (program !== null && price === 0);
+  const hasAccess =
+    programAdminBypass(isAdmin) || purchased.has(id) || (program !== null && price === 0);
   const firstLesson = program?.lessons[0];
   const hasAccessRef = useRef(hasAccess);
   const userId = member.data?.userId ?? "";
@@ -121,6 +123,14 @@ function ProgramaPage() {
         cancelUrl: `${origin}/programas/${program.id}`,
       });
       if ("url" in result) {
+        if (isDemoMode()) {
+          await navigate({
+            to: "/programas/$id",
+            params: { id: program.id },
+            search: { compra: "ok" },
+          });
+          return;
+        }
         window.location.href = result.url;
         return;
       }

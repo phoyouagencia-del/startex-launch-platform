@@ -1,6 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMember } from "@/hooks/use-member";
-import { fetchPurchasedTrackIds, hasProgramAccess, purchasesQueryKey } from "@/lib/programs";
+import {
+  fetchPurchasedTrackIds,
+  hasProgramAccess,
+  programAdminBypass,
+  purchasesQueryKey,
+} from "@/lib/programs";
 
 export function usePurchasedTrackIds() {
   const member = useMember();
@@ -25,7 +30,7 @@ export function usePurchasedTrackIds() {
 export function useProgramAccess(trackId: string | null | undefined) {
   const state = usePurchasedTrackIds();
   const hasAccess = hasProgramAccess({
-    isAdmin: state.isAdmin,
+    isAdmin: programAdminBypass(state.isAdmin),
     purchasedTrackIds: state.purchased,
     trackId,
   });

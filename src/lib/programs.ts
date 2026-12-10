@@ -144,6 +144,13 @@ export async function fetchPurchasedTrackIds(userId: string): Promise<string[]> 
     .filter(Boolean);
 }
 
+// No modo demo o usuário logado é admin; nas telas de Programa ele deve se
+// comportar como aluno para que o fluxo de compra possa ser demonstrado.
+export function programAdminBypass(isAdmin: boolean): boolean {
+  if (!isAdmin) return false;
+  return import.meta.env.MODE !== "demo";
+}
+
 export function hasProgramAccess(input: {
   isAdmin: boolean;
   purchasedTrackIds: Iterable<string>;
