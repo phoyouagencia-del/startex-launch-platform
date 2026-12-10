@@ -76,8 +76,7 @@ function ProgramasPage() {
         )}
         <p className="mt-2 max-w-3xl text-muted-foreground">
           Encontre o seu programa ideal e eleve o potencial da sua empresa com estratégias práticas
-          e soluções orientadas a resultados. Escolha um programa, veja o conteúdo e libere o acesso
-          às aulas.
+          e soluções orientadas a resultados.
         </p>
       </div>
 
