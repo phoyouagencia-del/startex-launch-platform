@@ -176,6 +176,7 @@ function buildDemoPageViews(): Row[] {
     { path: "/marketplace", tab: "Marketplace", weight: 9 },
     { path: "/loja", tab: "Loja", weight: 12 },
     { path: "/servicos", tab: "Serviços", weight: 11 },
+    { path: "/mural", tab: "Mural de ofertas", weight: 8 },
     { path: "/mestrra", tab: "Mestrra", weight: 4 },
     { path: "/meus-produtos", tab: "Minhas compras", weight: 6 },
     { path: "/minha-conta", tab: "Minha conta", weight: 5 },
@@ -369,6 +370,68 @@ const db: Record<string, Row[]> = {
       avatar_url: "",
       patrocinado: false,
       created_at: dateFromNow(-2, 10, 0),
+    },
+  ],
+  mural_ofertas: [
+    {
+      id: "b4000000-0000-4000-8000-000000000001",
+      user_id: DEMO_USER_ID,
+      nome: "Ana Demo",
+      profissao: "Consultoria de negócios",
+      descricao:
+        "Ajudo pequenos negócios a organizar processos, definir metas e crescer com planejamento. Primeira conversa gratuita pelo WhatsApp.",
+      whatsapp: "(11) 99999-0000",
+      avatar_url: IMAGES[1],
+      imagem_url: IMAGES[0],
+      created_at: dateFromNow(-1, 11, 0),
+    },
+    {
+      id: "b4000000-0000-4000-8000-000000000002",
+      user_id: DEMO_MEMBER_3,
+      nome: "Camila Rocha",
+      profissao: "Design e identidade visual",
+      descricao:
+        "Crio logotipos, identidade visual e materiais gráficos para marcas que querem se destacar. Pacotes a partir de 3 artes.",
+      whatsapp: "(19) 98888-1234",
+      avatar_url: IMAGES[2],
+      imagem_url: IMAGES[1],
+      created_at: dateFromNow(-2, 9, 30),
+    },
+    {
+      id: "b4000000-0000-4000-8000-000000000003",
+      user_id: DEMO_STUDENT_ID,
+      nome: "Maria Souza",
+      profissao: "Fotografia de produtos",
+      descricao:
+        "Fotos profissionais para catálogo, redes sociais e marketplaces, com estilo limpo e foco em conversão.",
+      whatsapp: "(21) 98888-1111",
+      avatar_url: IMAGES[0],
+      imagem_url: IMAGES[2],
+      created_at: dateFromNow(-3, 14, 0),
+    },
+    {
+      id: "b4000000-0000-4000-8000-000000000004",
+      user_id: DEMO_MEMBER_4,
+      nome: "Juliana Prado",
+      profissao: "Contabilidade para MEI",
+      descricao:
+        "Cuido da documentação, emissão de notas e impostos do seu MEI para você focar em vender com tranquilidade.",
+      whatsapp: "(31) 97777-4321",
+      avatar_url: IMAGES[1],
+      imagem_url: IMAGES[2],
+      created_at: dateFromNow(-4, 10, 0),
+    },
+    {
+      id: "b4000000-0000-4000-8000-000000000005",
+      user_id: DEMO_MEMBER_5,
+      nome: "Rafaela Nunes",
+      profissao: "Doces artesanais",
+      descricao:
+        "Bolos, tortas e doces personalizados para festas e eventos, com entrega em Curitiba e região metropolitana.",
+      whatsapp: "(41) 96666-5678",
+      avatar_url: IMAGES[2],
+      imagem_url: IMAGES[0],
+      created_at: dateFromNow(-5, 16, 0),
     },
   ],
   events: [
@@ -1128,6 +1191,7 @@ const ID_TABLES = new Set([
   "page_views",
   "orders",
   "service_cards",
+  "mural_ofertas",
   "payment_settings",
   "community_threads",
   "community_messages",
@@ -1313,6 +1377,15 @@ function makeRow(table: string, input: Row): Row {
     if (row["contato"] === undefined) row["contato"] = "";
     if (row["avatar_url"] === undefined) row["avatar_url"] = null;
     if (row["patrocinado"] === undefined) row["patrocinado"] = false;
+  }
+  if (table === "mural_ofertas") {
+    if (row["user_id"] === undefined) row["user_id"] = DEMO_USER_ID;
+    if (row["nome"] === undefined) row["nome"] = "";
+    if (row["profissao"] === undefined) row["profissao"] = "";
+    if (row["descricao"] === undefined) row["descricao"] = "";
+    if (row["whatsapp"] === undefined) row["whatsapp"] = "";
+    if (row["avatar_url"] === undefined) row["avatar_url"] = null;
+    if (row["imagem_url"] === undefined) row["imagem_url"] = null;
   }
   if (table === "payment_settings") {
     if (row["enabled"] === undefined) row["enabled"] = false;

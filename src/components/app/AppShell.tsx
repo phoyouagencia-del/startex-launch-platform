@@ -7,6 +7,7 @@ import {
   Clapperboard,
   GraduationCap,
   LogOut,
+  Megaphone,
   Menu,
   Package,
   Radio,
@@ -37,6 +38,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/loja", label: "Loja", icon: ShoppingBag },
       { to: "/servicos", label: "Serviços", icon: Briefcase },
+      { to: "/mural", label: "Mural de ofertas", icon: Megaphone },
     ],
   },
   {
