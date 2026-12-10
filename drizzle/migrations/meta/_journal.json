@@ -36,6 +36,13 @@
       "when": 1796874068583,
       "tag": "0004_restrict_service_cards_read",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796939549292,
+      "tag": "0005_banner_videos",
+      "breakpoints": true
     }
   ]
 }
