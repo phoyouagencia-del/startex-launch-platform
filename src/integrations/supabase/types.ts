@@ -182,6 +182,51 @@ export type Database = {
         }
         Relationships: []
       }
+      course_purchases: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          provider: string | null
+          provider_payment_intent_id: string | null
+          status: string
+          track_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          provider?: string | null
+          provider_payment_intent_id?: string | null
+          status?: string
+          track_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          provider?: string | null
+          provider_payment_intent_id?: string | null
+          status?: string
+          track_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_purchases_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           active: boolean
@@ -741,10 +786,15 @@ export type Database = {
         Row: {
           cover_url: string | null
           created_at: string
+          curriculum: NonNullable<Json>
           description: string
+          full_description: string
           id: string
           is_sample: boolean
+          modality: string
           position: number
+          price_cents: number
+          professor: string
           published: boolean
           title: string
           updated_at: string
@@ -753,10 +803,15 @@ export type Database = {
         Insert: {
           cover_url?: string | null
           created_at?: string
+          curriculum?: NonNullable<Json>
           description?: string
+          full_description?: string
           id?: string
           is_sample?: boolean
+          modality?: string
           position?: number
+          price_cents?: number
+          professor?: string
           published?: boolean
           title: string
           updated_at?: string
@@ -764,10 +819,15 @@ export type Database = {
         Update: {
           cover_url?: string | null
           created_at?: string
+          curriculum?: NonNullable<Json>
           description?: string
+          full_description?: string
           id?: string
           is_sample?: boolean
+          modality?: string
           position?: number
+          price_cents?: number
+          professor?: string
           published?: boolean
           title?: string
           updated_at?: string
@@ -862,6 +922,10 @@ export type Database = {
         }[]
       }
       has_active_access: { Args: { _user_id: string }; Returns: boolean }
+      has_course_access: {
+        Args: { _track_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
