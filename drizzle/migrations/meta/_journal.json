@@ -29,6 +29,13 @@
       "when": 1795040000000,
       "tag": "0003_events",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796874068583,
+      "tag": "0004_restrict_service_cards_read",
+      "breakpoints": true
     }
   ]
 }
