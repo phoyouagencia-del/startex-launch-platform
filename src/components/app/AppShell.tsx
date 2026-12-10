@@ -83,14 +83,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           Modo demonstração local — dados fictícios. Todas as telas estão liberadas.
         </div>
       )}
-      <header className="sticky top-0 z-40 border-b border-border/50 bg-background/85 backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-header/95 text-header-foreground shadow-sm backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 sm:px-8">
           <Link to="/programas" aria-label="Ousados — programas">
-            <Logo className="h-7 sm:h-8" />
+            <Logo className="h-7 text-white sm:h-8" />
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Abrir menu">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Abrir menu"
+                className="text-header-foreground hover:bg-white/10 hover:text-white"
+              >
                 <Menu className="size-6!" />
               </Button>
             </SheetTrigger>

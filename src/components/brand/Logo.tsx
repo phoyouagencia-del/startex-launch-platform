@@ -6,7 +6,7 @@ function Wordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "font-display font-extrabold lowercase leading-none tracking-tight text-foreground",
+        "font-display font-extrabold lowercase leading-none tracking-tight text-current",
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function Logo({
           <Wordmark />
           <ProBadge className="mb-[0.5em]" />
         </span>
-        <span className="text-[0.26em] font-medium uppercase tracking-[0.18em] text-foreground/80">
+        <span className="text-[0.26em] font-medium uppercase tracking-[0.18em] opacity-80">
           Comunidade de Empreendedores
         </span>
       </span>

@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Área de membros Ousados: aulas gravadas, lives de tira-dúvidas, Hot Seats e ferramentas para pequenos negócios.",
       },
       { name: "author", content: "Ousados" },
-      { name: "theme-color", content: "#0e162c" },
+      { name: "theme-color", content: "#111f38" },
       { property: "og:site_name", content: "Ousados" },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
@@ -112,7 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className="dark">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
