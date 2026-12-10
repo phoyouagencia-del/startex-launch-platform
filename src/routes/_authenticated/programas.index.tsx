@@ -75,9 +75,9 @@ function ProgramasPage() {
           </h1>
         )}
         <p className="mt-2 max-w-3xl text-muted-foreground">
-          A vantagem de aprender com quem faz: conhecimento prático para tirar ideias do papel,
-          decidir melhor e crescer. Escolha um programa, veja o que vai aprender e libere o acesso
-          às aulas para aplicar no seu negócio desde a primeira aula.
+          Encontre o seu programa ideal e eleve o potencial da sua empresa com estratégias práticas
+          e soluções orientadas a resultados. Escolha um programa, veja o conteúdo e libere o acesso
+          às aulas.
         </p>
       </div>
 
