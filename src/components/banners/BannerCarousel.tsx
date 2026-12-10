@@ -1,29 +1,23 @@
 import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image as ImageIcon } from "lucide-react";
-import { resolveStorageUrl } from "@/lib/storage";
+import { bannerImageOptions } from "@/lib/banner-images";
 import type { Banner } from "@/lib/banners";
 
 export function BannerImage({
   value,
   alt,
   className,
+  priority = false,
+  onLoad,
 }: {
   value: string;
   alt: string;
   className?: string;
+  priority?: boolean;
+  onLoad?: () => void;
 }) {
-  const [src, setSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setSrc(null);
-    void resolveStorageUrl(value, "capas").then((url) => {
-      if (active) setSrc(url);
-    });
-    return () => {
-      active = false;
-    };
-  }, [value]);
+  const { data: src } = useQuery(bannerImageOptions(value));
 
   if (!src) {
     return (
@@ -33,12 +27,46 @@ export function BannerImage({
     );
   }
 
-  return <img src={src} alt={alt} className={className} loading="lazy" />;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
+      onLoad={onLoad}
+    />
+  );
 }
 
 export function BannerCarousel({ banners }: { banners: Banner[] }) {
   const [index, setIndex] = useState(0);
+  const [loadedImage, setLoadedImage] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const count = banners.length;
+  const banner = banners[index] ?? banners[0];
+  const nextImage = count > 1 ? banners[(index + 1) % count]?.image_url : undefined;
+
+  useEffect(() => {
+    if (!nextImage || loadedImage !== banner?.image_url) return;
+    let active = true;
+    let image: HTMLImageElement | undefined;
+    // Warm only the next slide, after the visible image finishes downloading.
+    void queryClient.fetchQuery(bannerImageOptions(nextImage)).then((url) => {
+      if (!active || !url) return;
+      image = new Image();
+      image.fetchPriority = "low";
+      image.decoding = "async";
+      image.src = url;
+    }).catch(() => {
+      // A failed prefetch must not interrupt the currently visible banner.
+    });
+    return () => {
+      active = false;
+      image = undefined;
+    };
+  }, [nextImage, loadedImage, banner?.image_url, queryClient]);
 
   useEffect(() => {
     setIndex((current) => (count === 0 ? 0 : Math.min(current, count - 1)));
@@ -52,14 +80,16 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
     return () => window.clearInterval(interval);
   }, [count]);
 
-  const banner = banners[index] ?? banners[0];
   if (!banner) return null;
   const media = (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm md:aspect-[16/5]">
       <BannerImage
+        key={banner.image_url}
         value={banner.image_url}
         alt={banner.title || "Banner de divulgação"}
         className="h-full w-full object-cover"
+        priority
+        onLoad={() => setLoadedImage(banner.image_url)}
       />
       {(banner.title || banner.description) && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 md:p-6">

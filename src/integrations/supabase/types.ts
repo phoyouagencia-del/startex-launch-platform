@@ -393,6 +393,31 @@ export type Database = {
           },
         ]
       }
+      page_views: {
+        Row: {
+          created_at: string
+          id: number
+          path: string
+          tab: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          path: string
+          tab?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          path?: string
+          tab?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       payment_settings: {
         Row: {
           access_token: string
@@ -509,71 +534,6 @@ export type Database = {
         }
         Relationships: []
       }
-      services: {
-        Row: {
-          active: boolean
-          created_at: string
-          description: string
-          id: string
-          image_url: string | null
-          price_cents: number
-          slug: string
-          sort_order: number
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean
-          created_at?: string
-          description?: string
-          id?: string
-          image_url?: string | null
-          price_cents?: number
-          slug: string
-          sort_order?: number
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          active?: boolean
-          created_at?: string
-          description?: string
-          id?: string
-          image_url?: string | null
-          price_cents?: number
-          slug?: string
-          sort_order?: number
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      page_views: {
-        Row: {
-          created_at: string
-          id: number
-          path: string
-          tab: string
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: number
-          path: string
-          tab?: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: number
-          path?: string
-          tab?: string
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           aceite_termos_em: string | null
@@ -657,6 +617,46 @@ export type Database = {
           servico?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          price_cents: number
+          slug: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          price_cents?: number
+          slug: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          price_cents?: number
+          slug?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

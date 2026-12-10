@@ -36,3 +36,4 @@ use the editor.
 - Members area routes live under `src/routes/_authenticated/` (client-only gate redirecting to `/entrar`); the layout renders `AppShell` with the hamburger menu.
 - Payments are not wired yet: `SubscribeButton` is the single entry point to replace when the payment provider is added.
 - Brand logo = cropped hexagon icon asset (`ousados-pro-icon`) plus the "ousados." wordmark and "PRO" pill rendered as text in `Logo.tsx`, because the uploaded logo is a square on a solid navy background. Public URLs/e-mails keep the old `startex` domain until the user changes them.
+- Banner image URLs use session-scoped React Query caching with freshness shorter than signed URL expiry; prioritize the visible slide and prefetch only the next after load to avoid repeated signing and competing downloads.
