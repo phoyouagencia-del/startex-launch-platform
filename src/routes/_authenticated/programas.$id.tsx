@@ -6,8 +6,10 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
+  Globe,
   GraduationCap,
   Lock,
+  MapPin,
   PlayCircle,
   UserRound,
 } from "lucide-react";
@@ -21,6 +23,8 @@ import {
   programAdminBypass,
   programCurriculum,
   programFullDescription,
+  programModality,
+  programModalityLabel,
   programPriceCents,
   programProfessor,
   purchasesQueryKey,
@@ -169,6 +173,7 @@ function ProgramaPage() {
   const professor = programProfessor(program);
   const learn = programCurriculum(program);
   const description = programFullDescription(program);
+  const modality = programModality(program);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
@@ -195,6 +200,14 @@ function ProgramaPage() {
             <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
               <span className="rounded-md bg-background/80 px-2 py-0.5 text-[11px] font-semibold uppercase text-foreground">
                 {program.lessons.length} aulas
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-[11px] font-semibold uppercase text-foreground">
+                {modality === "presencial" ? (
+                  <MapPin className="size-3" />
+                ) : (
+                  <Globe className="size-3" />
+                )}
+                {programModalityLabel(modality)}
               </span>
               {hasAccess && (
                 <span className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold uppercase text-primary-foreground">
@@ -318,6 +331,14 @@ function ProgramaPage() {
               <li className="flex items-center gap-2">
                 <GraduationCap className="size-4 text-primary" /> {program.lessons.length} aulas
                 gravadas
+              </li>
+              <li className="flex items-center gap-2">
+                {modality === "presencial" ? (
+                  <MapPin className="size-4 text-primary" />
+                ) : (
+                  <Globe className="size-4 text-primary" />
+                )}
+                {programModalityLabel(modality)}
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-primary" /> Acesso imediato após a compra

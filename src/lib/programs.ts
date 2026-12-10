@@ -24,11 +24,14 @@ export const COURSE_PURCHASES_TABLE = "course_purchases";
 
 export const purchasesQueryKey = (userId: string) => ["course-purchases", userId] as const;
 
+export type ProgramModality = "online" | "presencial";
+
 export type ProgramExtras = {
   price_cents?: number | null;
   professor?: string | null;
   full_description?: string | null;
   curriculum?: unknown;
+  modality?: string | null;
 };
 
 export type ProgramInput = {
@@ -40,7 +43,16 @@ export type ProgramInput = {
   curriculum: string[];
   cover_url: string | null;
   published: boolean;
+  modality: ProgramModality;
 };
+
+export function programModality(program: ProgramExtras): ProgramModality {
+  return program.modality === "presencial" ? "presencial" : "online";
+}
+
+export function programModalityLabel(modality: ProgramModality): string {
+  return modality === "presencial" ? "Presencial" : "Online";
+}
 
 export function programPriceCents(program: ProgramExtras): number {
   const value = program.price_cents;
@@ -117,6 +129,7 @@ export async function saveProgram(
     curriculum: input.curriculum,
     cover_url: input.cover_url || null,
     published: input.published,
+    modality: input.modality,
   };
   if (id) {
     const { error } = await db.from("tracks").update(payload).eq("id", id);

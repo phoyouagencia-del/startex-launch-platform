@@ -6,7 +6,9 @@ alter table public.tracks
   add column if not exists price_cents integer not null default 0,
   add column if not exists professor text not null default '',
   add column if not exists full_description text not null default '',
-  add column if not exists curriculum jsonb not null default '[]'::jsonb;
+  add column if not exists curriculum jsonb not null default '[]'::jsonb,
+  add column if not exists modality text not null default 'online'
+    check (modality in ('online', 'presencial'));
 
 -- 2) Compras de curso (libera o acesso às aulas do programa comprado)
 create table if not exists public.course_purchases (

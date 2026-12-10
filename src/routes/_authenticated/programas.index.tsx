@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, CheckCircle2, GraduationCap, PlayCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, PlayCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LessonCard, LessonRow } from "@/components/app/LessonCard";
@@ -11,6 +11,8 @@ import { usePurchasedTrackIds } from "@/hooks/use-programs";
 import {
   programPriceCents,
   programProfessor,
+  programModality,
+  programModalityLabel,
   programAdminBypass,
   type ProgramExtras,
 } from "@/lib/programs";
@@ -132,6 +134,7 @@ function ProgramasPage() {
 function ProgramCard({ program, owned }: { program: ProgramView; owned: boolean }) {
   const price = programPriceCents(program);
   const professor = programProfessor(program);
+  const modality = programModality(program);
   return (
     <Link
       to="/programas/$id"
@@ -162,6 +165,14 @@ function ProgramCard({ program, owned }: { program: ProgramView; owned: boolean 
               {program.lessons.length} aulas
             </span>
           )}
+          <span className="inline-flex items-center gap-1 rounded-md bg-background/80 px-2 py-0.5 text-[11px] font-semibold uppercase text-foreground">
+            {modality === "presencial" ? (
+              <MapPin className="size-3" />
+            ) : (
+              <Globe className="size-3" />
+            )}
+            {programModalityLabel(modality)}
+          </span>
         </div>
         <span className="absolute bottom-3 right-3 flex size-10 items-center justify-center rounded-full bg-background/80 text-primary opacity-0 transition-opacity group-hover:opacity-100">
           {owned ? <PlayCircle className="size-5" /> : <GraduationCap className="size-5" />}

@@ -83,9 +83,12 @@ import {
   curriculumToText,
   parseCurriculum,
   priceToCents,
+  programModality,
+  programModalityLabel,
   programPriceCents,
   programProfessor,
   saveProgram,
+  type ProgramModality,
 } from "@/lib/programs";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -111,6 +114,7 @@ type TrackRow = {
   professor?: string | null;
   full_description?: string | null;
   curriculum?: Json;
+  modality?: string | null;
 };
 
 type LessonRow = {
@@ -330,6 +334,7 @@ function AdminAulas() {
   const [tPrice, setTPrice] = useState("0");
   const [tFullDesc, setTFullDesc] = useState("");
   const [tCurriculum, setTCurriculum] = useState("");
+  const [tModality, setTModality] = useState<ProgramModality>("online");
   const [savingTrack, setSavingTrack] = useState(false);
   const [programTab, setProgramTab] = useState("programas");
   const [lessonTrackFilter, setLessonTrackFilter] = useState("todos");
@@ -374,6 +379,7 @@ function AdminAulas() {
     setTPrice("0");
     setTFullDesc("");
     setTCurriculum("");
+    setTModality("online");
     setTrackOpen(true);
   }
   function openEditTrack(t: TrackRow) {
@@ -386,6 +392,7 @@ function AdminAulas() {
     setTPrice(centsToPriceText(programPriceCents(t)));
     setTFullDesc(t.full_description || "");
     setTCurriculum(curriculumToText(t.curriculum));
+    setTModality(programModality(t));
     setTrackOpen(true);
   }
   async function saveTrack() {
@@ -407,6 +414,7 @@ function AdminAulas() {
           curriculum: parseCurriculum(tCurriculum),
           cover_url: tCover || null,
           published: tPublished,
+          modality: tModality,
         },
         maxPos + 1,
       );
@@ -708,6 +716,9 @@ function AdminAulas() {
                             <Badge variant={t.published ? "default" : "secondary"}>
                               {t.published ? "Publicada" : "Rascunho"}
                             </Badge>
+                            <Badge variant="outline">
+                              {programModalityLabel(programModality(t))}
+                            </Badge>
                             <span className="text-xs text-muted-foreground">
                               {tLessons.length} aulas
                             </span>
@@ -950,6 +961,21 @@ function AdminAulas() {
                 onChange={(e) => setTProfessor(e.target.value)}
                 placeholder="Nome do professor"
               />
+            </div>
+            <div>
+              <Label>Modalidade</Label>
+              <Select
+                value={tModality}
+                onValueChange={(value) => setTModality(value as ProgramModality)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="online">Online</SelectItem>
+                  <SelectItem value="presencial">Presencial</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <Label>Descrição curta (aparece no card)</Label>
