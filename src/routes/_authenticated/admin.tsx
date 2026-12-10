@@ -331,6 +331,8 @@ function AdminAulas() {
   const [tFullDesc, setTFullDesc] = useState("");
   const [tCurriculum, setTCurriculum] = useState("");
   const [savingTrack, setSavingTrack] = useState(false);
+  const [programTab, setProgramTab] = useState("programas");
+  const [lessonTrackFilter, setLessonTrackFilter] = useState("todos");
 
   const [lessonOpen, setLessonOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<LessonRow | null>(null);
@@ -648,6 +650,9 @@ function AdminAulas() {
   }
 
   const loading = tracksQ.isLoading || lessonsQ.isLoading;
+  const programs = tracksQ.data ?? [];
+  const visiblePrograms =
+    lessonTrackFilter === "todos" ? programs : programs.filter((t) => t.id === lessonTrackFilter);
 
   return (
     <div className="space-y-8">
@@ -659,136 +664,243 @@ function AdminAulas() {
         </p>
       </div>
 
-      <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Programas</h2>
-          <Button onClick={openNewTrack}>
-            <Plus className="size-4" /> Novo programa
-          </Button>
-        </div>
-        {loading && <Skeleton className="mt-4 h-32 w-full rounded-2xl" />}
-        {tracksQ.isError && (
-          <p className="mt-4 text-sm text-destructive">Não foi possível carregar programas.</p>
-        )}
-        {tracksQ.data && (
-          <div className="mt-4 space-y-3">
-            {tracksQ.data.length === 0 && (
-              <p className="text-muted-foreground">Nenhum programa criado.</p>
+      <Tabs value={programTab} onValueChange={setProgramTab} className="space-y-6">
+        <TabsList className="flex h-auto w-full flex-wrap items-center justify-start gap-1 rounded-lg bg-muted p-1 text-muted-foreground sm:w-auto">
+          <TabsTrigger value="programas">
+            <Clapperboard className="mr-2 size-4" /> Programas
+          </TabsTrigger>
+          <TabsTrigger value="aulas">
+            <Video className="mr-2 size-4" /> Aulas
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="programas" className="space-y-4">
+          <section>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-xl font-semibold">Programas</h2>
+                <p className="text-sm text-muted-foreground">
+                  Crie quantos programas quiser. Cada programa tem a própria página e as próprias
+                  aulas.
+                </p>
+              </div>
+              <Button onClick={openNewTrack}>
+                <Plus className="size-4" /> Novo programa
+              </Button>
+            </div>
+            {loading && <Skeleton className="mt-4 h-32 w-full rounded-2xl" />}
+            {tracksQ.isError && (
+              <p className="mt-4 text-sm text-destructive">Não foi possível carregar programas.</p>
             )}
-            {tracksQ.data.map((t, i) => {
-              const tLessons = (lessonsQ.data ?? []).filter((l) => l.track_id === t.id);
-              return (
-                <div key={t.id} className="rounded-2xl border border-border bg-card p-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold">{t.title}</h3>
-                        <Badge variant={t.published ? "default" : "secondary"}>
-                          {t.published ? "Publicada" : "Rascunho"}
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          {tLessons.length} aulas
-                        </span>
-                        <span className="text-xs font-semibold text-primary">
-                          {formatBRL(programPriceCents(t), { compact: true })}
-                        </span>
-                        {programProfessor(t) && (
-                          <span className="text-xs text-muted-foreground">
-                            · {programProfessor(t)}
-                          </span>
-                        )}
-                      </div>
-                      {t.description && (
-                        <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                          {t.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => moveTrack(t, -1)}
-                        disabled={i === 0}
-                      >
-                        <ArrowUp className="size-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => moveTrack(t, 1)}
-                        disabled={i === tracksQ.data!.length - 1}
-                      >
-                        <ArrowDown className="size-4" />
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => openNewLesson(t.id)}>
-                        <Plus className="size-4" /> Aula
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={() => openEditTrack(t)}>
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => deleteTrack(t)}>
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  {tLessons.length > 0 && (
-                    <div className="mt-4 space-y-2 border-t border-border pt-3">
-                      {tLessons.map((l, li) => (
-                        <div
-                          key={l.id}
-                          className="flex flex-col gap-2 rounded-xl bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-medium truncate">
-                              {l.position}. {l.title}
-                            </p>
-                            <div className="mt-1 flex flex-wrap gap-1 text-xs">
-                              <Badge variant={l.published ? "default" : "secondary"}>
-                                {l.published ? "Publicado" : "Rascunho"}
-                              </Badge>
-                              {l.is_free_preview && <Badge variant="outline">Amostra grátis</Badge>}
-                              <span className="text-muted-foreground">
-                                {mediaByLesson.get(l.id)?.source_type === "upload"
-                                  ? "Upload"
-                                  : "YouTube"}
+            {tracksQ.data && (
+              <div className="mt-4 space-y-3">
+                {tracksQ.data.length === 0 && (
+                  <p className="text-muted-foreground">Nenhum programa criado.</p>
+                )}
+                {tracksQ.data.map((t, i) => {
+                  const tLessons = (lessonsQ.data ?? []).filter((l) => l.track_id === t.id);
+                  return (
+                    <div key={t.id} className="rounded-2xl border border-border bg-card p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-semibold">{t.title}</h3>
+                            <Badge variant={t.published ? "default" : "secondary"}>
+                              {t.published ? "Publicada" : "Rascunho"}
+                            </Badge>
+                            <span className="text-xs text-muted-foreground">
+                              {tLessons.length} aulas
+                            </span>
+                            <span className="text-xs font-semibold text-primary">
+                              {formatBRL(programPriceCents(t), { compact: true })}
+                            </span>
+                            {programProfessor(t) && (
+                              <span className="text-xs text-muted-foreground">
+                                · {programProfessor(t)}
                               </span>
-                            </div>
+                            )}
                           </div>
-                          <div className="flex flex-wrap gap-1">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => moveLesson(l, -1)}
-                              disabled={li === 0}
-                            >
-                              <ArrowUp className="size-4" />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => moveLesson(l, 1)}
-                              disabled={li === tLessons.length - 1}
-                            >
-                              <ArrowDown className="size-4" />
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => openEditLesson(l)}>
-                              <Pencil className="size-4" /> Editar
-                            </Button>
-                            <Button size="sm" variant="ghost" onClick={() => deleteLesson(l)}>
-                              <Trash2 className="size-4" />
-                            </Button>
+                          {t.description && (
+                            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                              {t.description}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => moveTrack(t, -1)}
+                            disabled={i === 0}
+                          >
+                            <ArrowUp className="size-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => moveTrack(t, 1)}
+                            disabled={i === tracksQ.data!.length - 1}
+                          >
+                            <ArrowDown className="size-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setLessonTrackFilter(t.id);
+                              setProgramTab("aulas");
+                              openNewLesson(t.id);
+                            }}
+                          >
+                            <Plus className="size-4" /> Aula
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setLessonTrackFilter(t.id);
+                              setProgramTab("aulas");
+                            }}
+                          >
+                            <Clapperboard className="size-4" /> Aulas ({tLessons.length})
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => openEditTrack(t)}>
+                            <Pencil className="size-4" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => deleteTrack(t)}>
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </TabsContent>
+
+        <TabsContent value="aulas" className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-semibold">Aulas dos programas</h2>
+              <p className="text-sm text-muted-foreground">
+                Gerencie o conteúdo de cada programa na mesma ordem exibida na página pública.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={lessonTrackFilter} onValueChange={setLessonTrackFilter}>
+                <SelectTrigger className="w-[220px]">
+                  <SelectValue placeholder="Filtrar programa" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os programas</SelectItem>
+                  {programs.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {t.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button
+                onClick={() =>
+                  openNewLesson(lessonTrackFilter !== "todos" ? lessonTrackFilter : undefined)
+                }
+                disabled={programs.length === 0}
+              >
+                <Plus className="size-4" /> Nova aula
+              </Button>
+            </div>
+          </div>
+
+          {loading && <Skeleton className="h-32 w-full rounded-2xl" />}
+          {tracksQ.isError && (
+            <p className="text-sm text-destructive">Não foi possível carregar as aulas.</p>
+          )}
+          {tracksQ.data && programs.length === 0 && (
+            <p className="text-muted-foreground">
+              Crie um programa na sub-aba Programas para adicionar aulas.
+            </p>
+          )}
+
+          {visiblePrograms.map((t) => {
+            const tLessons = (lessonsQ.data ?? [])
+              .filter((l) => l.track_id === t.id)
+              .sort((a, b) => a.position - b.position);
+            return (
+              <div key={t.id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h3 className="font-semibold">{t.title}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {tLessons.length} aula(s) · {t.published ? "publicado" : "rascunho"}
+                    </p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => openNewLesson(t.id)}>
+                    <Plus className="size-4" /> Adicionar aula
+                  </Button>
+                </div>
+
+                {tLessons.length === 0 ? (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    Nenhuma aula neste programa ainda.
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {tLessons.map((l, li) => (
+                      <div
+                        key={l.id}
+                        className="flex flex-col gap-2 rounded-xl bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium truncate">
+                            {li + 1}. {l.title}
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-1 text-xs">
+                            <Badge variant={l.published ? "default" : "secondary"}>
+                              {l.published ? "Publicado" : "Rascunho"}
+                            </Badge>
+                            {l.is_free_preview && <Badge variant="outline">Amostra grátis</Badge>}
+                            <span className="text-muted-foreground">
+                              {mediaByLesson.get(l.id)?.source_type === "upload"
+                                ? "Upload"
+                                : "YouTube"}
+                            </span>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                        <div className="flex flex-wrap gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => moveLesson(l, -1)}
+                            disabled={li === 0}
+                          >
+                            <ArrowUp className="size-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => moveLesson(l, 1)}
+                            disabled={li === tLessons.length - 1}
+                          >
+                            <ArrowDown className="size-4" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => openEditLesson(l)}>
+                            <Pencil className="size-4" /> Editar
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => deleteLesson(l)}>
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={trackOpen} onOpenChange={setTrackOpen}>
         <DialogContent>
@@ -797,50 +909,7 @@ function AdminAulas() {
           </DialogHeader>
           <div className="grid gap-3">
             <div>
-              <Label>Nome</Label>
-              <Input value={tTitle} onChange={(e) => setTTitle(e.target.value)} />
-            </div>
-            <div>
-              <Label>Descrição curta (aparece no card)</Label>
-              <Textarea value={tDesc} onChange={(e) => setTDesc(e.target.value)} rows={3} />
-            </div>
-            <div>
-              <Label>Descrição completa (página do programa)</Label>
-              <Textarea value={tFullDesc} onChange={(e) => setTFullDesc(e.target.value)} rows={4} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label>Professor(a)</Label>
-                <Input
-                  value={tProfessor}
-                  onChange={(e) => setTProfessor(e.target.value)}
-                  placeholder="Nome do professor"
-                />
-              </div>
-              <div>
-                <Label>Preço (R$)</Label>
-                <Input
-                  value={tPrice}
-                  onChange={(e) => setTPrice(e.target.value)}
-                  inputMode="decimal"
-                  placeholder="0,00"
-                />
-              </div>
-            </div>
-            <div>
-              <Label>O que o aluno vai aprender (um item por linha)</Label>
-              <Textarea
-                value={tCurriculum}
-                onChange={(e) => setTCurriculum(e.target.value)}
-                rows={4}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch checked={tPublished} onCheckedChange={setTPublished} />
-              <Label>Publicado</Label>
-            </div>
-            <div>
-              <Label>Capa (URL ou upload)</Label>
+              <Label>Capa do programa (URL ou upload)</Label>
               <div className="mt-1 flex gap-2">
                 <Input
                   value={tCover}
@@ -869,6 +938,47 @@ function AdminAulas() {
                   <p className="text-xs text-muted-foreground mt-1">{trackCoverProgress}%</p>
                 </div>
               )}
+            </div>
+            <div>
+              <Label>Nome do programa</Label>
+              <Input value={tTitle} onChange={(e) => setTTitle(e.target.value)} />
+            </div>
+            <div>
+              <Label>Professor(a)</Label>
+              <Input
+                value={tProfessor}
+                onChange={(e) => setTProfessor(e.target.value)}
+                placeholder="Nome do professor"
+              />
+            </div>
+            <div>
+              <Label>Descrição curta (aparece no card)</Label>
+              <Textarea value={tDesc} onChange={(e) => setTDesc(e.target.value)} rows={2} />
+            </div>
+            <div>
+              <Label>Descrição completa (página do programa)</Label>
+              <Textarea value={tFullDesc} onChange={(e) => setTFullDesc(e.target.value)} rows={4} />
+            </div>
+            <div>
+              <Label>O que o aluno vai aprender (um item por linha)</Label>
+              <Textarea
+                value={tCurriculum}
+                onChange={(e) => setTCurriculum(e.target.value)}
+                rows={4}
+              />
+            </div>
+            <div>
+              <Label>Preço (R$)</Label>
+              <Input
+                value={tPrice}
+                onChange={(e) => setTPrice(e.target.value)}
+                inputMode="decimal"
+                placeholder="0,00"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch checked={tPublished} onCheckedChange={setTPublished} />
+              <Label>Publicado</Label>
             </div>
           </div>
           <DialogFooter>

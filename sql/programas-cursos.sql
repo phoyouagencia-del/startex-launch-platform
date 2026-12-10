@@ -48,14 +48,14 @@ drop policy if exists "course_purchases read own" on public.course_purchases;
 create policy "course_purchases read own"
   on public.course_purchases for select
   to authenticated
-  using (user_id = auth.uid() or public.has_role(auth.uid(), 'admin'::public.app_role));
+  using (user_id = auth.uid() or public.has_role(auth.uid(), 'admin'));
 
 drop policy if exists "course_purchases admin write" on public.course_purchases;
 create policy "course_purchases admin write"
   on public.course_purchases for all
   to authenticated
-  using (public.has_role(auth.uid(), 'admin'::public.app_role))
-  with check (public.has_role(auth.uid(), 'admin'::public.app_role));
+  using (public.has_role(auth.uid(), 'admin'))
+  with check (public.has_role(auth.uid(), 'admin'));
 
 grant select on public.course_purchases to authenticated;
 grant all on public.course_purchases to service_role;
@@ -69,7 +69,7 @@ security definer
 set search_path = public
 as $$
   select
-    public.has_role(_user_id, 'admin'::public.app_role)
+    public.has_role(_user_id, 'admin')
     or exists (
       select 1
       from public.course_purchases cp

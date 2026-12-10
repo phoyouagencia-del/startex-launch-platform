@@ -43,15 +43,13 @@ export function useCatalog() {
           thumbnail_url: await resolveStorageUrl(l.thumbnail_url),
         })),
       );
-      const tracks: TrackWithLessons[] = (
-        await Promise.all(
-          tracksRes.data.map(async (t) => ({
-            ...t,
-            cover_url: await resolveStorageUrl(t.cover_url),
-            lessons: lessons.filter((l) => l.track_id === t.id),
-          })),
-        )
-      ).filter((t) => t.lessons.length > 0);
+      const tracks: TrackWithLessons[] = await Promise.all(
+        tracksRes.data.map(async (t) => ({
+          ...t,
+          cover_url: await resolveStorageUrl(t.cover_url),
+          lessons: lessons.filter((l) => l.track_id === t.id),
+        })),
+      );
       const progress = new Map(progressRes.data.map((p) => [p.lesson_id, p]));
       return { tracks, lessons, progress };
     },
