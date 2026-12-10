@@ -43,6 +43,13 @@
       "when": 1796939549292,
       "tag": "0005_banner_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796941281682,
+      "tag": "0006_restrict_banner_videos_read",
+      "breakpoints": true
     }
   ]
 }
