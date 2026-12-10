@@ -61,45 +61,31 @@ function MestrraPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={openMestrra} disabled={loading}>
+          <Button onClick={openMestrra} disabled={loading}>
             {loading ? (
               <Loader2 className="size-4 animate-spin" />
             ) : (
               <ExternalLink className="size-4" />
             )}
-            Acessar Mestrra
+            {demo ? "Abrir Mestrra" : "Entrar com minha conta Ousados"}
           </Button>
         </div>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
-        {demo ? (
-          <iframe
-            src={MESTRRA_FALLBACK_URL}
-            title="Mestrra"
-            className="h-[calc(100vh-13rem)] min-h-[500px] w-full"
-            allow="clipboard-write; microphone; camera"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-[calc(100vh-13rem)] min-h-[420px] flex-col items-center justify-center gap-4 p-8 text-center">
-            <div className="max-w-md">
-              <p className="text-lg font-semibold">Acesse a Mestrra com sua conta Ousados</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Ao clicar, você entra automaticamente na Mestrra sem precisar digitar senha. O
-                acesso usa um token seguro e temporário (60 segundos).
-              </p>
-            </div>
-            <Button size="lg" onClick={openMestrra} disabled={loading}>
-              {loading ? <Loader2 className="size-4 animate-spin" /> : null}
-              Acessar Mestrra
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Se o SSO não estiver configurado, peça ao administrador para definir as variáveis do
-              servidor.
-            </p>
-          </div>
-        )}
+      {!demo && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          O botão acima faz login automático via SSO. Abaixo você vê o site da Mestrra.
+        </p>
+      )}
+
+      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card">
+        <iframe
+          src={MESTRRA_FALLBACK_URL}
+          title="Mestrra"
+          className="h-[calc(100vh-13rem)] min-h-[500px] w-full"
+          allow="clipboard-write; microphone; camera"
+          loading="lazy"
+        />
       </div>
     </PageContainer>
   );
