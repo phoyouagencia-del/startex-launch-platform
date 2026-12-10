@@ -30,7 +30,7 @@ export const Route = createFileRoute("/privacidade")({
       <h2>Para que usamos</h2>
       <ul>
         <li>Criar e manter sua conta e liberar o acesso ao conteúdo.</li>
-        <li>Mostrar seu progresso nas trilhas.</li>
+            <li>Mostrar seu progresso nos programas.</li>
         <li>Entrar em contato sobre sua conta e assinatura.</li>
       </ul>
       <h2>Armazenamento no seu navegador</h2>

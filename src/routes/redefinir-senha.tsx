@@ -59,7 +59,7 @@ function RedefinirSenhaPage() {
       return;
     }
     toast.success("Senha atualizada!");
-    navigate({ to: "/trilhas", replace: true });
+    navigate({ to: "/programas", replace: true });
   }
 
   return (

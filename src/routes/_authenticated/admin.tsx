@@ -78,6 +78,15 @@ import {
 } from "@/lib/products";
 import type { Service } from "@/lib/services";
 import { youtubeThumbnail } from "@/lib/lessons";
+import {
+  centsToPriceText,
+  curriculumToText,
+  parseCurriculum,
+  priceToCents,
+  programPriceCents,
+  programProfessor,
+  saveProgram,
+} from "@/lib/programs";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -98,6 +107,10 @@ type TrackRow = {
   published: boolean;
   is_sample: boolean;
   cover_url: string | null;
+  price_cents?: number | null;
+  professor?: string | null;
+  full_description?: string | null;
+  curriculum?: Json;
 };
 
 type LessonRow = {
@@ -146,13 +159,13 @@ function AdminPage() {
         <h1 className="text-3xl font-bold sm:text-4xl">Admin</h1>
       </div>
       <p className="mt-2 text-muted-foreground">
-        Gerencie aulas, trilhas, lives, eventos, banners, produtos, alunos, vendas, destaques,
+        Gerencie programas, aulas, lives, eventos, banners, produtos, alunos, vendas, destaques,
         pagamentos e acompanhe os acessos às abas.
       </p>
       <Tabs defaultValue="aulas" className="mt-8">
         <TabsList className="flex h-auto w-full flex-wrap items-center justify-start gap-1 rounded-lg bg-muted p-1 text-muted-foreground sm:w-auto">
           <TabsTrigger value="aulas">
-            <Clapperboard className="mr-2 size-4" /> Aulas
+            <Clapperboard className="mr-2 size-4" /> Programas
           </TabsTrigger>
           <TabsTrigger value="lives">
             <Radio className="mr-2 size-4" /> Lives
@@ -313,6 +326,10 @@ function AdminAulas() {
   const [tDesc, setTDesc] = useState("");
   const [tPublished, setTPublished] = useState(true);
   const [tCover, setTCover] = useState("");
+  const [tProfessor, setTProfessor] = useState("");
+  const [tPrice, setTPrice] = useState("0");
+  const [tFullDesc, setTFullDesc] = useState("");
+  const [tCurriculum, setTCurriculum] = useState("");
   const [savingTrack, setSavingTrack] = useState(false);
 
   const [lessonOpen, setLessonOpen] = useState(false);
@@ -351,6 +368,10 @@ function AdminAulas() {
     setTDesc("");
     setTPublished(true);
     setTCover("");
+    setTProfessor("");
+    setTPrice("0");
+    setTFullDesc("");
+    setTCurriculum("");
     setTrackOpen(true);
   }
   function openEditTrack(t: TrackRow) {
@@ -359,54 +380,51 @@ function AdminAulas() {
     setTDesc(t.description || "");
     setTPublished(t.published);
     setTCover(t.cover_url || "");
+    setTProfessor(t.professor || "");
+    setTPrice(centsToPriceText(programPriceCents(t)));
+    setTFullDesc(t.full_description || "");
+    setTCurriculum(curriculumToText(t.curriculum));
     setTrackOpen(true);
   }
   async function saveTrack() {
     if (!tTitle.trim()) {
-      toast.error("Informe o título da trilha.");
+      toast.error("Informe o título do programa.");
       return;
     }
     setSavingTrack(true);
     try {
-      if (editingTrack) {
-        const { error } = await supabase
-          .from("tracks")
-          .update({
-            title: tTitle.trim(),
-            description: tDesc,
-            published: tPublished,
-            cover_url: tCover || null,
-          })
-          .eq("id", editingTrack.id);
-        if (error) throw error;
-      } else {
-        const maxPos = Math.max(0, ...(tracksQ.data ?? []).map((t) => t.position));
-        const { error } = await supabase.from("tracks").insert({
+      const maxPos = Math.max(0, ...(tracksQ.data ?? []).map((t) => t.position));
+      await saveProgram(
+        editingTrack?.id ?? null,
+        {
           title: tTitle.trim(),
           description: tDesc,
-          published: tPublished,
+          full_description: tFullDesc,
+          professor: tProfessor,
+          price_cents: priceToCents(tPrice),
+          curriculum: parseCurriculum(tCurriculum),
           cover_url: tCover || null,
-          position: maxPos + 1,
-        });
-        if (error) throw error;
-      }
-      toast.success("Trilha salva.");
+          published: tPublished,
+        },
+        maxPos + 1,
+      );
+      toast.success("Programa salvo.");
       setTrackOpen(false);
       invalidateAll();
     } catch {
-      toast.error("Erro ao salvar trilha.");
+      toast.error("Erro ao salvar programa.");
     } finally {
       setSavingTrack(false);
     }
   }
   async function deleteTrack(t: TrackRow) {
-    if (!confirm(`Excluir a trilha "${t.title}" e suas aulas?`)) return;
+    if (!confirm(`Excluir o programa "${t.title}" e suas aulas?`)) return;
     const { error } = await supabase.from("tracks").delete().eq("id", t.id);
     if (error) {
       toast.error("Não foi possível excluir (verifique se há aulas vinculadas).");
       return;
     }
-    toast.success("Trilha excluída.");
+    toast.success("Programa excluído.");
     invalidateAll();
   }
   async function moveTrack(t: TrackRow, dir: -1 | 1) {
@@ -466,7 +484,7 @@ function AdminAulas() {
       return;
     }
     if (!lTrack) {
-      toast.error("Selecione uma trilha.");
+      toast.error("Selecione um programa.");
       return;
     }
     setSavingLesson(true);
@@ -643,19 +661,19 @@ function AdminAulas() {
 
       <section>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Trilhas</h2>
+          <h2 className="text-xl font-semibold">Programas</h2>
           <Button onClick={openNewTrack}>
-            <Plus className="size-4" /> Nova trilha
+            <Plus className="size-4" /> Novo programa
           </Button>
         </div>
         {loading && <Skeleton className="mt-4 h-32 w-full rounded-2xl" />}
         {tracksQ.isError && (
-          <p className="mt-4 text-sm text-destructive">Não foi possível carregar trilhas.</p>
+          <p className="mt-4 text-sm text-destructive">Não foi possível carregar programas.</p>
         )}
         {tracksQ.data && (
           <div className="mt-4 space-y-3">
             {tracksQ.data.length === 0 && (
-              <p className="text-muted-foreground">Nenhuma trilha criada.</p>
+              <p className="text-muted-foreground">Nenhum programa criado.</p>
             )}
             {tracksQ.data.map((t, i) => {
               const tLessons = (lessonsQ.data ?? []).filter((l) => l.track_id === t.id);
@@ -671,6 +689,14 @@ function AdminAulas() {
                         <span className="text-xs text-muted-foreground">
                           {tLessons.length} aulas
                         </span>
+                        <span className="text-xs font-semibold text-primary">
+                          {formatBRL(programPriceCents(t), { compact: true })}
+                        </span>
+                        {programProfessor(t) && (
+                          <span className="text-xs text-muted-foreground">
+                            · {programProfessor(t)}
+                          </span>
+                        )}
                       </div>
                       {t.description && (
                         <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
@@ -767,7 +793,7 @@ function AdminAulas() {
       <Dialog open={trackOpen} onOpenChange={setTrackOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingTrack ? "Editar trilha" : "Nova trilha"}</DialogTitle>
+            <DialogTitle>{editingTrack ? "Editar programa" : "Novo programa"}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-3">
             <div>
@@ -775,12 +801,43 @@ function AdminAulas() {
               <Input value={tTitle} onChange={(e) => setTTitle(e.target.value)} />
             </div>
             <div>
-              <Label>Descrição</Label>
+              <Label>Descrição curta (aparece no card)</Label>
               <Textarea value={tDesc} onChange={(e) => setTDesc(e.target.value)} rows={3} />
+            </div>
+            <div>
+              <Label>Descrição completa (página do programa)</Label>
+              <Textarea value={tFullDesc} onChange={(e) => setTFullDesc(e.target.value)} rows={4} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label>Professor(a)</Label>
+                <Input
+                  value={tProfessor}
+                  onChange={(e) => setTProfessor(e.target.value)}
+                  placeholder="Nome do professor"
+                />
+              </div>
+              <div>
+                <Label>Preço (R$)</Label>
+                <Input
+                  value={tPrice}
+                  onChange={(e) => setTPrice(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="0,00"
+                />
+              </div>
+            </div>
+            <div>
+              <Label>O que o aluno vai aprender (um item por linha)</Label>
+              <Textarea
+                value={tCurriculum}
+                onChange={(e) => setTCurriculum(e.target.value)}
+                rows={4}
+              />
             </div>
             <div className="flex items-center gap-2">
               <Switch checked={tPublished} onCheckedChange={setTPublished} />
-              <Label>Publicada</Label>
+              <Label>Publicado</Label>
             </div>
             <div>
               <Label>Capa (URL ou upload)</Label>
@@ -840,7 +897,7 @@ function AdminAulas() {
               <Textarea value={lDesc} onChange={(e) => setLDesc(e.target.value)} rows={3} />
             </div>
             <div>
-              <Label>Trilha</Label>
+              <Label>Programa</Label>
               <Select value={lTrack} onValueChange={setLTrack}>
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="Selecione" />

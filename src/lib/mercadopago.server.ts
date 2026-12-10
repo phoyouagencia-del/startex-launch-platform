@@ -176,6 +176,52 @@ export async function createProductCheckout(input: {
   return pickCheckoutUrl(res);
 }
 
+export async function createCourseCheckout(input: {
+  admin: Admin;
+  settings: MercadoPagoSettings;
+  userId: string;
+  trackId: string;
+  successUrl: string;
+  cancelUrl: string;
+}): Promise<string> {
+  const { data, error } = await input.admin
+    .from("tracks")
+    .select("*")
+    .eq("id", input.trackId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const track = data as unknown as {
+    id: string;
+    title: string;
+    description: string | null;
+    price_cents?: number | null;
+    published: boolean;
+  } | null;
+  if (!track || !track.published) throw new MercadoPagoError("Programa não encontrado.", 404);
+
+  const priceCents = typeof track.price_cents === "number" ? track.price_cents : 0;
+  if (priceCents <= 0) throw new MercadoPagoError("Programa sem preço definido.", 400);
+
+  const payload = buildProductPreference({
+    productId: `course-${track.id}`,
+    title: track.title,
+    description: track.description,
+    priceCents,
+    externalReference: `course:${track.id}:user:${input.userId}`,
+    notificationUrl: input.settings.notificationUrl,
+    statementDescriptor: input.settings.statementDescriptor,
+    successUrl: input.successUrl,
+    cancelUrl: input.cancelUrl,
+  });
+  const res = await mpRequest<CheckoutResponse>(
+    input.settings.accessToken,
+    "/checkout/preferences",
+    "POST",
+    payload,
+  );
+  return pickCheckoutUrl(res);
+}
+
 export async function createEventCheckout(input: {
   admin: Admin;
   settings: MercadoPagoSettings;
@@ -257,7 +303,7 @@ export async function syncSubscriptionPlan(
   const payload = buildSubscriptionPlanPayload({
     reason: SUBSCRIPTION_REASON,
     priceCents: Math.max(0, settings.subscriptionPriceCents),
-    backUrl: `${origin}/trilhas?assinatura=ok`,
+    backUrl: `${origin}/programas?assinatura=ok`,
   });
   if (settings.subscriptionPlanId) {
     try {
@@ -346,6 +392,21 @@ export async function syncAuthorizedPayment(
   if (ap.preapproval_id) await syncPreapproval(admin, settings, String(ap.preapproval_id));
 }
 
+async function upsertCoursePurchase(admin: Admin, row: Record<string, unknown>) {
+  const untyped = admin as unknown as {
+    from(table: string): {
+      upsert(
+        values: Record<string, unknown>,
+        options?: { onConflict?: string },
+      ): PromiseLike<{ error: { message: string } | null }>;
+    };
+  };
+  const { error } = await untyped.from("course_purchases").upsert(row, {
+    onConflict: "user_id,track_id",
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function syncPayment(admin: Admin, settings: MercadoPagoSettings, id: string) {
   const payment = await mpRequest<MpPayment>(
     settings.accessToken,
@@ -367,6 +428,18 @@ export async function syncPayment(admin: Admin, settings: MercadoPagoSettings, i
       { onConflict: "user_id" },
     );
     if (error) throw new Error(error.message);
+    return;
+  }
+  const courseMatch = reference.match(/^course:([^:]+):user:([^:]+)$/);
+  if (courseMatch?.[1] && courseMatch[2]) {
+    await upsertCoursePurchase(admin, {
+      user_id: courseMatch[2],
+      track_id: courseMatch[1],
+      status: "paid",
+      provider: "mercadopago",
+      provider_payment_intent_id: id,
+      amount_cents: Math.round(Number(payment.transaction_amount ?? 0) * 100),
+    });
     return;
   }
   const match = String(payment.external_reference ?? "").match(/^product:([^:]+):user:([^:]+)$/);

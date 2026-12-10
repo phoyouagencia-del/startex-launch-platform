@@ -23,7 +23,7 @@ export function useSubscriptionCheckout() {
       const adapter = getPaymentAdapter();
       const res = await adapter.createCheckout({
         kind: "subscription",
-        successUrl: `${window.location.origin}/trilhas?assinatura=ok`,
+        successUrl: `${window.location.origin}/programas?assinatura=ok`,
         cancelUrl: `${window.location.origin}/minha-conta`,
       });
       if ("unavailable" in res) {

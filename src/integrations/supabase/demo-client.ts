@@ -517,6 +517,16 @@ const db: Record<string, Row[]> = {
       id: T1,
       title: "Fundamentos do negócio",
       description: "Organize as bases do seu negócio: cliente ideal, rotina e primeiros passos.",
+      full_description:
+        "Um programa para quem está começando: defina seu cliente ideal, organize a rotina e dê os primeiros passos com segurança. Aulas curtas e diretas, com exemplos reais de pequenos negócios.",
+      professor: "Equipe Ousados",
+      price_cents: 19700,
+      curriculum: [
+        "Definir o cliente ideal do seu negócio",
+        "Organizar a rotina e as prioridades",
+        "Primeiros passos para tirar a ideia do papel",
+        "Ferramentas simples para acompanhar o progresso",
+      ],
       cover_url: IMAGES[0],
       position: 1,
       published: true,
@@ -528,6 +538,16 @@ const db: Record<string, Row[]> = {
       id: T2,
       title: "Finanças para MEI",
       description: "Separe as contas, entenda o fluxo de caixa e precifique com segurança.",
+      full_description:
+        "Aprenda a cuidar do dinheiro do negócio sem sustos: separe as contas, monte um fluxo de caixa simples e precifique seus produtos com margem saudável.",
+      professor: "Camila Rocha",
+      price_cents: 24700,
+      curriculum: [
+        "Separar contas pessoais e do negócio",
+        "Montar um fluxo de caixa na prática",
+        "Precificação com margem saudável",
+        "Planejamento dos impostos do MEI",
+      ],
       cover_url: IMAGES[1],
       position: 2,
       published: true,
@@ -539,6 +559,16 @@ const db: Record<string, Row[]> = {
       id: T3,
       title: "Vendas e marketing",
       description: "Construa uma proposta de valor clara, atenda bem e venda nas redes sociais.",
+      full_description:
+        "Do posicionamento à venda: construa uma proposta de valor clara, aprenda a atender bem e transforme suas redes sociais em canal de vendas.",
+      professor: "Rafaela Nunes",
+      price_cents: 29700,
+      curriculum: [
+        "Construir uma proposta de valor clara",
+        "Atendimento que fecha vendas",
+        "Conteúdo e vendas nas redes sociais",
+        "Métricas simples para acompanhar resultados",
+      ],
       cover_url: IMAGES[2],
       position: 3,
       published: true,
@@ -998,6 +1028,19 @@ const db: Record<string, Row[]> = {
       updated_at: dateFromNow(-1, 10, 0),
     },
   ],
+  course_purchases: [
+    {
+      id: "cp000000-0000-4000-8000-000000000001",
+      user_id: DEMO_USER_ID,
+      track_id: T1,
+      status: "paid",
+      provider: "demo",
+      provider_payment_intent_id: "demo_course_pi_1",
+      amount_cents: 19700,
+      created_at: dateFromNow(-2, 10, 0),
+      updated_at: dateFromNow(-2, 10, 0),
+    },
+  ],
   payment_settings: [
     {
       provider: "mercadopago",
@@ -1190,6 +1233,7 @@ const ID_TABLES = new Set([
   "services",
   "page_views",
   "orders",
+  "course_purchases",
   "service_cards",
   "mural_ofertas",
   "payment_settings",
@@ -1311,6 +1355,16 @@ function makeRow(table: string, input: Row): Row {
     if (row["published"] === undefined) row["published"] = false;
     if (row["is_sample"] === undefined) row["is_sample"] = false;
     if (row["position"] === undefined) row["position"] = 1;
+    if (row["price_cents"] === undefined) row["price_cents"] = 0;
+    if (row["professor"] === undefined) row["professor"] = "";
+    if (row["full_description"] === undefined) row["full_description"] = "";
+    if (row["curriculum"] === undefined) row["curriculum"] = [];
+  }
+  if (table === "course_purchases") {
+    if (row["status"] === undefined) row["status"] = "paid";
+    if (row["provider"] === undefined) row["provider"] = "demo";
+    if (row["provider_payment_intent_id"] === undefined) row["provider_payment_intent_id"] = null;
+    if (row["amount_cents"] === undefined) row["amount_cents"] = 0;
   }
   if (table === "lessons") {
     if (row["published"] === undefined) row["published"] = false;
@@ -1755,6 +1809,34 @@ const functions = {
         return { data: { url: body["successUrl"] ?? "/servicos?servico=ok" }, error: null };
       }
 
+      if (body["kind"] === "course" && body["trackId"]) {
+        const track = (db["tracks"] ?? []).find((item) => item["id"] === body["trackId"]);
+        if (!track || track["published"] !== true) {
+          return { data: null, error: new Error("Programa não encontrado.") };
+        }
+        const existing = (db["course_purchases"] ?? []).some(
+          (purchase) =>
+            purchase["user_id"] === DEMO_USER_ID &&
+            purchase["track_id"] === track["id"] &&
+            purchase["status"] === "paid",
+        );
+        if (!existing) {
+          const purchase = makeRow("course_purchases", {
+            user_id: DEMO_USER_ID,
+            track_id: track["id"],
+            status: "paid",
+            provider: "demo",
+            provider_payment_intent_id: `demo_course_pi_${Date.now()}`,
+            amount_cents: track["price_cents"] ?? 0,
+          });
+          (db["course_purchases"] ??= []).unshift(purchase);
+        }
+        return {
+          data: { url: body["successUrl"] ?? `/programas/${track["id"]}?compra=ok` },
+          error: null,
+        };
+      }
+
       if (body["kind"] === "product" && body["productId"]) {
         const product = (db["products"] ?? []).find((p) => p["id"] === body["productId"]);
         if (product) {
@@ -1849,6 +1931,20 @@ export const supabase = {
         (r) => r["user_id"] === userId && r["role"] === role,
       );
       return Promise.resolve({ data: hasRole, error: null });
+    }
+    if (name === "has_course_access") {
+      const userId = args?.["_user_id"] ?? DEMO_USER_ID;
+      const trackId = args?.["_track_id"];
+      const isAdmin = (db["user_roles"] ?? []).some(
+        (r) => r["user_id"] === userId && r["role"] === "admin",
+      );
+      const purchased = (db["course_purchases"] ?? []).some(
+        (purchase) =>
+          purchase["user_id"] === userId &&
+          purchase["track_id"] === trackId &&
+          purchase["status"] === "paid",
+      );
+      return Promise.resolve({ data: isAdmin || purchased, error: null });
     }
     if (name === "get_public_subscription_price") {
       const setting = (db["payment_settings"] ?? []).find(

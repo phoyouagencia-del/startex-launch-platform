@@ -24,7 +24,7 @@ const NAV_GROUPS = [
   {
     label: "Aprender",
     items: [
-      { to: "/trilhas", label: "Trilhas", icon: Clapperboard },
+      { to: "/programas", label: "Programas", icon: Clapperboard },
       { to: "/lives", label: "Lives e Hot Seats", icon: Radio },
       { to: "/eventos", label: "Eventos", icon: CalendarDays },
       // Abas arquivadas temporariamente. Para reativar, importe MessagesSquare/Store de
@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 sm:px-8">
-          <Link to="/trilhas" aria-label="Ousados — trilhas">
+          <Link to="/programas" aria-label="Ousados — programas">
             <Logo className="h-7 sm:h-8" />
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>

@@ -2,13 +2,14 @@ import { createMercadoPagoCheckout } from "@/lib/mercadopago.functions";
 
 export type PaymentProvider = "stripe" | "mercadopago" | "manual" | "pix_future";
 
-export type CheckoutKind = "subscription" | "product" | "event" | "service";
+export type CheckoutKind = "subscription" | "product" | "event" | "service" | "course";
 
 export interface CheckoutRequest {
   kind: CheckoutKind;
   productId?: string;
   eventId?: string;
   serviceId?: string;
+  trackId?: string;
   successUrl: string;
   cancelUrl: string;
 }

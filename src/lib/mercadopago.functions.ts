@@ -5,10 +5,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { checkoutOrigin, sameOriginUrl } from "@/lib/mercadopago-pricing";
 
 const checkoutInput = z.object({
-  kind: z.enum(["subscription", "product", "event", "service"]),
+  kind: z.enum(["subscription", "product", "event", "service", "course"]),
   productId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
   serviceId: z.string().uuid().optional(),
+  trackId: z.string().uuid().optional(),
   successUrl: z.string().max(500).optional(),
   cancelUrl: z.string().max(500).optional(),
 });
@@ -38,8 +39,25 @@ export const createMercadoPagoCheckout = createServerFn({ method: "POST" })
           settings,
           userId: context.userId,
           email,
-          backUrl: sameOriginUrl(data.successUrl, "/trilhas?assinatura=ok", origin),
+          backUrl: sameOriginUrl(data.successUrl, "/programas?assinatura=ok", origin),
           cancelUrl: sameOriginUrl(data.cancelUrl, "/minha-conta", origin),
+        });
+        return { url };
+      }
+
+      if (data.kind === "course") {
+        if (!data.trackId) return { error: "Programa não informado." };
+        const url = await mp.createCourseCheckout({
+          admin: supabaseAdmin,
+          settings,
+          userId: context.userId,
+          trackId: data.trackId,
+          successUrl: sameOriginUrl(
+            data.successUrl,
+            `/programas/${data.trackId}?compra=ok`,
+            origin,
+          ),
+          cancelUrl: sameOriginUrl(data.cancelUrl, `/programas/${data.trackId}`, origin),
         });
         return { url };
       }

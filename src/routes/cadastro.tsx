@@ -20,7 +20,7 @@ export const Route = createFileRoute("/cadastro")({
       { title: "Criar conta — Ousados" },
       {
         name: "description",
-        content: "Cadastre-se no Ousados e acesse as trilhas de aulas para empreendedores.",
+        content: "Cadastre-se no Ousados e acesse os programas e cursos para empreendedores.",
       },
       { property: "og:title", content: "Criar conta — Ousados" },
       { property: "og:description", content: "Cadastre-se na área de membros Ousados." },
@@ -48,7 +48,7 @@ function CadastroPage() {
     setErrors({});
     setLoading(true);
     const { nome, email, telefone, senha } = parsed.data;
-    const destination = safeRedirect(redirect, "/trilhas");
+    const destination = safeRedirect(redirect, "/programas");
     const { data, error } = await supabase.auth.signUp({
       email,
       password: senha,

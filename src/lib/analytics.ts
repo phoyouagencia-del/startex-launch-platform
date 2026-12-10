@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 const TAB_BY_PREFIX: { prefix: string; label: string }[] = [
-  { prefix: "/trilhas", label: "Trilhas" },
+  { prefix: "/programas", label: "Programas" },
   { prefix: "/lives", label: "Lives e Hot Seats" },
   { prefix: "/eventos", label: "Eventos" },
   { prefix: "/comunidade", label: "Comunidade" },

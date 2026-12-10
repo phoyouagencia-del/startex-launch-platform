@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
 const FEATURES = [
   {
     icon: Clapperboard,
-    title: "Trilhas de aulas gravadas",
+        title: "Programas e cursos",
     text: "Organizadas por tema, para assistir no seu ritmo, de qualquer dispositivo.",
   },
   {
@@ -76,7 +76,7 @@ const STEPS = (price: string) => [
   {
     icon: PlayCircle,
     title: "Comece a assistir",
-    text: "Acesse as trilhas, a agenda de lives e a loja.",
+        text: "Acesse os programas, a agenda de lives e a loja.",
   },
 ];
 
@@ -130,7 +130,7 @@ const PROFILE = [
 ];
 
 const INCLUDED = [
-  "Acesso a todas as trilhas de aulas gravadas",
+          "Acesso a todos os programas e cursos",
   "Lives de tira-dúvidas e Hot Seats",
   "Aulas especiais ao vivo",
   "Preço especial para assinantes em itens da loja",

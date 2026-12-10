@@ -5,10 +5,10 @@ import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Film, Lock } from "lucid
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SubscribeButton } from "@/components/app/SubscribeButton";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveStorageUrl } from "@/lib/storage";
 import { useMember } from "@/hooks/use-member";
+import { usePurchasedTrackIds } from "@/hooks/use-programs";
 import { canWatchLesson, youtubeId } from "@/lib/lessons";
 import { formatDuration } from "@/lib/format";
 
@@ -76,8 +76,10 @@ function AulaPage() {
   const member = useMember();
   const q = useLesson(id);
   const queryClient = useQueryClient();
-  const hasAccess = member.data?.hasAccess ?? false;
-  const unlocked = q.data ? canWatchLesson(q.data.lesson, hasAccess) : false;
+  const { purchased, isAdmin } = usePurchasedTrackIds();
+  const trackId = q.data?.lesson.track_id ?? null;
+  const hasCourseAccess = isAdmin || (trackId ? purchased.has(trackId) : false);
+  const unlocked = q.data ? canWatchLesson(q.data.lesson, hasCourseAccess) : false;
   const userId = member.data?.userId;
 
   // Registra que o aluno começou a aula (para "Continuar assistindo").
@@ -131,7 +133,7 @@ function AulaPage() {
           Ela pode ter sido removida ou ainda não foi publicada.
         </p>
         <Button asChild className="mt-6">
-          <Link to="/trilhas">Voltar para as trilhas</Link>
+          <Link to="/programas">Voltar para os programas</Link>
         </Button>
       </div>
     );
@@ -146,10 +148,10 @@ function AulaPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
       <Link
-        to="/trilhas"
+        to="/programas"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" /> Trilhas
+        <ArrowLeft className="size-4" /> Programas
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
@@ -166,9 +168,13 @@ function AulaPage() {
                 )}
                 <Lock className="relative size-10 text-primary" />
                 <p className="relative max-w-sm font-semibold">
-                  Esta aula é exclusiva para assinantes.
+                  Este programa ainda não foi adquirido.
                 </p>
-                <SubscribeButton className="relative" />
+                <Button asChild variant="hero" className="relative">
+                  <Link to="/programas/$id" params={{ id: lesson.track_id }}>
+                    Conhecer o programa
+                  </Link>
+                </Button>
               </div>
             ) : ytId ? (
               <iframe
@@ -241,7 +247,7 @@ function AulaPage() {
         </div>
 
         <aside className="rounded-2xl border border-border bg-card p-4">
-          <p className="px-2 pb-3 font-display font-semibold">Aulas desta trilha</p>
+          <p className="px-2 pb-3 font-display font-semibold">Aulas deste programa</p>
           <ol className="space-y-1">
             {siblings.map((s, i) => (
               <li key={s.id}>
