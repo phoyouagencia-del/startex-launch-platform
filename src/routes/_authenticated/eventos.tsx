@@ -25,16 +25,16 @@ import { isPastEvent, type Event } from "@/lib/events";
 export const Route = createFileRoute("/_authenticated/eventos")({
   head: () => ({
     meta: [
-      { title: "Eventos — Startex" },
+      { title: "Eventos — 4MEI" },
       {
         name: "description",
         content:
-          "Confira a agenda de eventos, workshops e encontros da Startex e garanta seu ingresso.",
+          "Confira a agenda de eventos, workshops e encontros da 4MEI e garanta seu ingresso.",
       },
-      { property: "og:title", content: "Eventos — Startex" },
+      { property: "og:title", content: "Eventos — 4MEI" },
       {
         property: "og:description",
-        content: "Agenda de eventos Startex com inscrição e ingresso online.",
+        content: "Agenda de eventos 4MEI com inscrição e ingresso online.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -170,13 +170,13 @@ function EventsPage() {
         <div className="absolute -bottom-20 left-16 size-60 rounded-full bg-[#d4af37]/10" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide backdrop-blur">
-            <Sparkles className="size-3.5" /> Agenda Startex
+            <Sparkles className="size-3.5" /> Agenda 4MEI
           </span>
           <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
             Eventos, workshops e encontros
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/85 sm:text-base">
-            Descubra os próximos eventos da Startex e garanta seu ingresso em poucos cliques. O
+            Descubra os próximos eventos da 4MEI e garanta seu ingresso em poucos cliques. O
             pagamento é feito com segurança pelo Mercado Pago.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-white/80">

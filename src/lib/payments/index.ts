@@ -24,7 +24,7 @@ export interface PaymentAdapter {
   ): Promise<{ url: string } | { unavailable: true; message: string }>;
 }
 
-export const STRIPE_PRICE_SUBSCRIPTION_BRL_297 = "price_startex_297_brl_monthly";
+export const STRIPE_PRICE_SUBSCRIPTION_BRL_167 = "price_4mei_167_brl_monthly";
 
 export function isDemoMode(): boolean {
   return import.meta.env.MODE === "demo";
@@ -76,7 +76,7 @@ export const mercadopagoAdapter: PaymentAdapter = {
   async openCustomerPortal() {
     return {
       unavailable: true,
-      message: "Para alterar ou cancelar sua assinatura, fale com a equipe Ousados.",
+      message: "Para alterar ou cancelar sua assinatura, fale com a equipe 4MEI.",
     };
   },
 };

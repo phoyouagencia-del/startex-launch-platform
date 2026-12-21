@@ -1053,9 +1053,9 @@ const db: Record<string, Row[]> = {
       integrator_id: "",
       site_id: "MLB",
       subscription_plan_id: "",
-      subscription_price_cents: 29700,
+      subscription_price_cents: 16700,
       pix_key: "",
-      statement_descriptor: "OUSADOS",
+      statement_descriptor: "4MEI",
       notification_url: "",
       created_at: minutesAgo(60),
       updated_at: minutesAgo(60),
@@ -1451,9 +1451,9 @@ function makeRow(table: string, input: Row): Row {
     if (row["integrator_id"] === undefined) row["integrator_id"] = "";
     if (row["site_id"] === undefined) row["site_id"] = "MLB";
     if (row["subscription_plan_id"] === undefined) row["subscription_plan_id"] = "";
-    if (row["subscription_price_cents"] === undefined) row["subscription_price_cents"] = 29700;
+    if (row["subscription_price_cents"] === undefined) row["subscription_price_cents"] = 16700;
     if (row["pix_key"] === undefined) row["pix_key"] = "";
-    if (row["statement_descriptor"] === undefined) row["statement_descriptor"] = "OUSADOS";
+    if (row["statement_descriptor"] === undefined) row["statement_descriptor"] = "4MEI";
     if (row["notification_url"] === undefined) row["notification_url"] = "";
   }
   if (table === "community_threads") {

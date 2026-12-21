@@ -13,10 +13,10 @@ import { authErrorMessage } from "@/lib/auth-errors";
 export const Route = createFileRoute("/redefinir-senha")({
   head: () => ({
     meta: [
-      { title: "Nova senha — Ousados" },
-      { name: "description", content: "Defina uma nova senha para sua conta Ousados." },
-      { property: "og:title", content: "Nova senha — Ousados" },
-      { property: "og:description", content: "Defina uma nova senha para sua conta Ousados." },
+      { title: "Nova senha — 4MEI" },
+      { name: "description", content: "Defina uma nova senha para sua conta 4MEI." },
+      { property: "og:title", content: "Nova senha — 4MEI" },
+      { property: "og:description", content: "Defina uma nova senha para sua conta 4MEI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

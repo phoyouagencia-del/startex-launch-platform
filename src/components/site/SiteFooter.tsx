@@ -34,7 +34,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Ousados. Todos os direitos reservados.
+        © {new Date().getFullYear()} 4MEI. Todos os direitos reservados.
       </div>
     </footer>
   );

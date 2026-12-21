@@ -14,15 +14,15 @@ import { sessionTypeLabel, type LiveSession } from "@/lib/sessions";
 export const Route = createFileRoute("/_authenticated/lives")({
   head: () => ({
     meta: [
-      { title: "Lives e Hot Seats — Ousados" },
+      { title: "Lives e Hot Seats — 4MEI" },
       {
         name: "description",
-        content: "Agenda de lives de tira-dúvidas, Hot Seats e aulas especiais do Ousados.",
+        content: "Agenda de lives de tira-dúvidas, Hot Seats e aulas especiais do 4MEI.",
       },
-      { property: "og:title", content: "Lives e Hot Seats — Ousados" },
+      { property: "og:title", content: "Lives e Hot Seats — 4MEI" },
       {
         property: "og:description",
-        content: "Agenda de lives de tira-dúvidas, Hot Seats e aulas especiais do Ousados.",
+        content: "Agenda de lives de tira-dúvidas, Hot Seats e aulas especiais do 4MEI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

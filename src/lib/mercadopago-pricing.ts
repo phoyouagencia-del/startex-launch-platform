@@ -112,7 +112,7 @@ export function buildSubscriptionCheckoutPayload(
 }
 
 export const PUBLISHED_APP_URL = "https://startexedu.lovable.app";
-export const SUBSCRIPTION_REASON = "Assinatura Ousados";
+export const SUBSCRIPTION_REASON = "Assinatura 4MEI";
 
 function publishedAppUrl(): string {
   const configured = String(import.meta.env["VITE_PUBLISHED_APP_URL"] ?? "")
@@ -227,9 +227,9 @@ export function buildSubscriptionTestPreference(
   input: MercadoPagoSubscriptionTestInput,
 ): Record<string, unknown> {
   return buildProductPreference({
-    productId: "assinatura-startex",
-    title: "Assinatura Ousados — mensal",
-    description: "Acesso de 30 dias ao Ousados",
+    productId: "assinatura-4mei",
+    title: "Assinatura 4MEI — mensal",
+    description: "Acesso de 30 dias à 4MEI",
     priceCents: input.priceCents,
     externalReference: input.externalReference,
     notificationUrl: input.notificationUrl,

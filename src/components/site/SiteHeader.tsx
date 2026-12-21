@@ -8,7 +8,7 @@ export function SiteHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-header/95 text-header-foreground shadow-sm backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link to="/" aria-label="Ousados — início">
+        <Link to="/" aria-label="4MEI — início">
           <Logo className="h-7 text-white sm:h-8" />
         </Link>
         <nav className="flex items-center gap-2">

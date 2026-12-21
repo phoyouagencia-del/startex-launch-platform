@@ -84,12 +84,12 @@ export function communityMessagesKey(threadId: string | null) {
 }
 
 export function communityDisplayName(profile: CommunityProfile | null | undefined): string {
-  return profile?.nome?.trim() || "Membro Ousados";
+  return profile?.nome?.trim() || "Membro 4MEI";
 }
 
 export function initials(name: string | null | undefined): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "SX";
+  if (parts.length === 0) return "4M";
   const first = parts[0]?.[0] ?? "";
   const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
   return `${first}${last}`.toUpperCase();
@@ -108,7 +108,7 @@ export function profileLocation(profile: CommunityProfile | null | undefined): s
 function toProfile(row: DbRow): CommunityProfile {
   return {
     id: String(row["id"]),
-    nome: String(row["nome"] ?? "").trim() || "Membro Ousados",
+    nome: String(row["nome"] ?? "").trim() || "Membro 4MEI",
     avatar_url: row["avatar_url"] ? String(row["avatar_url"]) : null,
     cidade: String(row["cidade"] ?? ""),
     estado: String(row["estado"] ?? ""),

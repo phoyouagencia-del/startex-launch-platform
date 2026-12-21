@@ -17,13 +17,13 @@ export const Route = createFileRoute("/cadastro")({
     typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {},
   head: () => ({
     meta: [
-      { title: "Criar conta — Ousados" },
+      { title: "Criar conta — 4MEI" },
       {
         name: "description",
-        content: "Cadastre-se no Ousados e acesse os programas e cursos para empreendedores.",
+        content: "Cadastre-se no 4MEI e acesse os programas e cursos para empreendedores.",
       },
-      { property: "og:title", content: "Criar conta — Ousados" },
-      { property: "og:description", content: "Cadastre-se na área de membros Ousados." },
+      { property: "og:title", content: "Criar conta — 4MEI" },
+      { property: "og:description", content: "Cadastre-se na área de membros 4MEI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -69,7 +69,7 @@ function CadastroPage() {
       );
       return;
     }
-    toast.success("Conta criada! Boas-vindas ao Ousados.");
+    toast.success("Conta criada! Boas-vindas ao 4MEI.");
     navigate({ href: destination, replace: true });
   }
 

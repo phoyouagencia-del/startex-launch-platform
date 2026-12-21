@@ -18,15 +18,15 @@ export const Route = createFileRoute("/_authenticated/meus-produtos")({
   }),
   head: () => ({
     meta: [
-      { title: "Minhas compras — Ousados" },
+      { title: "Minhas compras — 4MEI" },
       {
         name: "description",
-        content: "Seus ebooks, planilhas e ferramentas comprados no Ousados.",
+        content: "Seus ebooks, planilhas e ferramentas comprados na 4MEI.",
       },
-      { property: "og:title", content: "Minhas compras — Ousados" },
+      { property: "og:title", content: "Minhas compras — 4MEI" },
       {
         property: "og:description",
-        content: "Seus ebooks, planilhas e ferramentas comprados no Ousados.",
+        content: "Seus ebooks, planilhas e ferramentas comprados na 4MEI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

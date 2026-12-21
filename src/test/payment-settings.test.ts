@@ -47,14 +47,14 @@ describe("payment settings", () => {
       sandbox: true,
       publicKey: "  TEST-key  ",
       siteId: " mlb ",
-      statementDescriptor: " Ousados ",
+      statementDescriptor: " 4MEI ",
     });
 
     expect(row["sandbox"]).toBe(false);
     expect(row["public_key"]).toBe("TEST-key");
     expect(row["site_id"]).toBe("MLB");
-    expect(row["statement_descriptor"]).toBe("Ousados");
-    expect(row["subscription_price_cents"]).toBe(29700);
+    expect(row["statement_descriptor"]).toBe("4MEI");
+    expect(row["subscription_price_cents"]).toBe(16700);
     expect(row["provider"]).toBe("mercadopago");
   });
 

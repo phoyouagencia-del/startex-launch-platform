@@ -82,7 +82,7 @@ function toOffer(value: unknown): MuralOffer {
   return {
     id: asText(row["id"]),
     user_id: asText(row["user_id"]),
-    nome: asText(row["nome"]).trim() || "Membro Ousados",
+    nome: asText(row["nome"]).trim() || "Membro 4MEI",
     profissao: asText(row["profissao"]).trim(),
     descricao: asText(row["descricao"]),
     whatsapp: asText(row["whatsapp"]),

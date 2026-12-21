@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-header/95 text-header-foreground shadow-sm backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-4 sm:px-8">
-          <Link to="/programas" aria-label="Ousados — programas">
+          <Link to="/programas" aria-label="4MEI — programas">
             <Logo className="h-7 text-white sm:h-8" />
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>

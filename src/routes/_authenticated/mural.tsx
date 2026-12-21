@@ -16,15 +16,15 @@ import { deleteMuralOffer, muralOffersKey, type MuralOffer } from "@/lib/mural-o
 export const Route = createFileRoute("/_authenticated/mural")({
   head: () => ({
     meta: [
-      { title: "Mural de ofertas — Ousados" },
+      { title: "Mural de ofertas — 4MEI" },
       {
         name: "description",
-        content: "Descubra e divulge serviços da comunidade Ousados no mural de ofertas.",
+        content: "Descubra e divulge serviços da comunidade 4MEI no mural de ofertas.",
       },
-      { property: "og:title", content: "Mural de ofertas — Ousados" },
+      { property: "og:title", content: "Mural de ofertas — 4MEI" },
       {
         property: "og:description",
-        content: "Divulgue o seu serviço e encontre parceiras na comunidade Ousados.",
+        content: "Divulgue o seu serviço e encontre parceiras na comunidade 4MEI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

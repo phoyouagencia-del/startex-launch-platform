@@ -80,15 +80,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ousados — Comunidade de Empreendedores" },
+      { title: "4MEI — Escola de Empreendedores" },
       {
         name: "description",
         content:
-          "Área de membros Ousados: aulas gravadas, lives de tira-dúvidas, Hot Seats e ferramentas para pequenos negócios.",
+          "Área de membros 4MEI: aulas gravadas, encontros ao vivo e ferramentas para o desenvolvimento do seu negócio.",
       },
-      { name: "author", content: "Ousados" },
+      { name: "author", content: "4MEI" },
       { name: "theme-color", content: "#111f38" },
-      { property: "og:site_name", content: "Ousados" },
+      { property: "og:site_name", content: "4MEI" },
       { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

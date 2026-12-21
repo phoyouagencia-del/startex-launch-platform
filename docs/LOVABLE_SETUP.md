@@ -73,10 +73,10 @@ Aplique no SQL Editor do Lovable Cloud (ou peça ao Lovable; não edite `supabas
 ## 5) Pagamentos (Mercado Pago — provedor ativo)
 
 - `src/lib/payments/index.ts` retorna `mercadopagoAdapter` em produção e `demoAdapter` em `npm run dev:demo`/`build:demo` (checkout, portal e sincronização simulados); Stripe **não está no fluxo ativo** (adaptador legado permanece no código, mas não é usado).
-- Configurar no admin (`payment_settings`, linha `provider='mercadopago'`) com `enabled=true`, `public_key`, `access_token`, `webhook_secret`, `user_id`, `subscription_plan_id`, `subscription_price_cents` (R$297/mês por padrão) e `notification_url` apontando para `https://<domínio>/api/public/mercadopago-webhook`.
+- Configurar no admin (`payment_settings`, linha `provider='mercadopago'`) com `enabled=true`, `public_key`, `access_token`, `webhook_secret`, `user_id`, `subscription_plan_id`, `subscription_price_cents` (R$167/mês por padrão) e `notification_url` apontando para `https://<domínio>/api/public/mercadopago-webhook`.
 - O segredo do webhook (`payment_settings.webhook_secret`) valida a assinatura HMAC recebida em `/api/public/mercadopago-webhook`; sem ele, a verificação não pode ser confiável. Nunca exponha esse valor no front.
 - O servidor precisa de `SUPABASE_SERVICE_ROLE_KEY` nos segredos do Lovable/ambiente server-side: o checkout e o webhook usam `supabaseAdmin` para ler settings e gravar `subscriptions`/`orders`. Nunca exponha essa chave no browser.
-- O webhook consulta a API do Mercado Pago e atualiza `subscriptions`/`orders`; alterações e cancelamento de assinatura ainda são tratadas pela equipe Startex (não há portal ativo do Mercado Pago).
+- O webhook consulta a API do Mercado Pago e atualiza `subscriptions`/`orders`; alterações e cancelamento de assinatura ainda são tratadas pela equipe 4MEI (não há portal ativo do Mercado Pago).
 
 ## 6) Edge Functions Stripe (stubs não usados)
 

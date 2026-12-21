@@ -29,7 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Ousados project rules (formerly Startex)
+## 4MEI project rules (formerly Ousados/Startex)
 
 - Lesson video data (YouTube URL, uploaded file path, materials) lives in `lesson_media`, not `lessons`, so RLS can show locked thumbnails to everyone signed in while gating video to `has_active_access()` or free previews.
 - Access checks go through the SQL functions `has_role()` and `has_active_access()`; client helpers in `src/lib/lessons.ts` only mirror them for UI.

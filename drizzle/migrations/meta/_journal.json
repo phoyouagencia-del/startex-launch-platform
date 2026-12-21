@@ -50,6 +50,13 @@
       "when": 1796941281682,
       "tag": "0006_restrict_banner_videos_read",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797867997506,
+      "tag": "0007_rebrand_4mei_subscription_167",
+      "breakpoints": true
     }
   ]
 }
