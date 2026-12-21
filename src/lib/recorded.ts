@@ -151,26 +151,51 @@ export async function fetchRecordedLibrary(): Promise<RecordedTrackWithLessons[]
   }
 }
 
-export async function fetchRecordedLesson(id: string) {
-  const { data: lesson, error } = await db.from("recorded_lessons").select("*").eq("id", id).maybeSingle();
-  if (error) throw error;
-  if (!lesson) return null;
-  const [trackRes, siblingsRes] = await Promise.all([
-    db.from("recorded_tracks").select("id,title").eq("id", lesson.track_id).maybeSingle(),
-    db.from("recorded_lessons").select("id,title,position,thumbnail_url").eq("track_id", lesson.track_id).eq("published", true).order("position", { ascending: true }),
-  ]);
-  let signedVideoUrl: string | null = null;
-  const videoPath = (lesson as RecordedLesson).video_path;
-  if (videoPath && !/^https?:\/\//i.test(videoPath)) {
-    const { data } = await supabase.storage.from("videos").createSignedUrl(videoPath, 60 * 60);
-    signedVideoUrl = data?.signedUrl ?? null;
+function demoRecordedLesson(id: string) {
+  for (const t of DEMO_RECORDED_LIBRARY) {
+    const lesson = t.lessons.find((l) => l.id === id);
+    if (lesson) {
+      return {
+        lesson,
+        track: { id: t.id, title: t.title },
+        siblings: t.lessons.map((l) => ({ id: l.id, title: l.title, position: l.position, thumbnail_url: l.thumbnail_url })),
+        signedVideoUrl: null as string | null,
+      };
+    }
   }
-  return {
-    lesson: { ...(lesson as RecordedLesson), thumbnail_url: await resolveMaybeStorage((lesson as RecordedLesson).thumbnail_url) },
-    track: (trackRes.data as { id: string; title: string } | null) ?? null,
-    siblings: ((siblingsRes.data ?? []) as RecordedLesson[]).map((s) => ({ ...s })),
-    signedVideoUrl,
-  };
+  return null;
+}
+
+export async function fetchRecordedLesson(id: string) {
+  const isDemo = import.meta.env.MODE === "demo";
+  if (isDemo && id.startsWith("demo-rec-")) return demoRecordedLesson(id);
+  try {
+    const { data: lesson, error } = await db.from("recorded_lessons").select("*").eq("id", id).maybeSingle();
+    if (error) throw error;
+    if (!lesson) {
+      if (isDemo) return demoRecordedLesson(id);
+      return null;
+    }
+    const [trackRes, siblingsRes] = await Promise.all([
+      db.from("recorded_tracks").select("id,title").eq("id", lesson.track_id).maybeSingle(),
+      db.from("recorded_lessons").select("id,title,position,thumbnail_url").eq("track_id", lesson.track_id).eq("published", true).order("position", { ascending: true }),
+    ]);
+    let signedVideoUrl: string | null = null;
+    const videoPath = (lesson as RecordedLesson).video_path;
+    if (videoPath && !/^https?:\/\//i.test(videoPath)) {
+      const { data } = await supabase.storage.from("videos").createSignedUrl(videoPath, 60 * 60);
+      signedVideoUrl = data?.signedUrl ?? null;
+    }
+    return {
+      lesson: { ...(lesson as RecordedLesson), thumbnail_url: await resolveMaybeStorage((lesson as RecordedLesson).thumbnail_url) },
+      track: (trackRes.data as { id: string; title: string } | null) ?? null,
+      siblings: ((siblingsRes.data ?? []) as Pick<RecordedLesson, "id" | "title" | "position" | "thumbnail_url">[]).map((s) => ({ ...s })),
+      signedVideoUrl,
+    };
+  } catch (e) {
+    if (isDemo) return demoRecordedLesson(id);
+    throw e;
+  }
 }
 
 export async function fetchAdminRecordedTracks(): Promise<RecordedTrack[]> {

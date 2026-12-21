@@ -272,43 +272,47 @@ function RecordedSection({
   );
 }
 
-function RecordedLessonCard({
-  lesson,
-  trackTitle,
-}: {
-  lesson: RecordedLesson;
-  trackTitle: string;
-}) {
+function RecordedLessonCard({ lesson }: { lesson: RecordedLesson; trackTitle: string }) {
   return (
     <Link
       to="/aula-gravada/$id"
       params={{ id: lesson.id }}
-      className="group block w-[260px] shrink-0 snap-start outline-none sm:w-[300px]"
+      className="group/card relative block w-[72vw] shrink-0 snap-start outline-none sm:w-[300px] lg:w-[320px]"
     >
-      <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-raised shadow-card transition-all duration-300 group-hover:scale-[1.03] group-hover:border-primary/60 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+      <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-raised shadow-card transition-all duration-300 group-hover/card:z-10 group-hover/card:scale-[1.04] group-hover/card:border-primary/60 group-focus-visible/card:ring-2 group-focus-visible/card:ring-ring">
         {lesson.thumbnail_url ? (
           <img
             src={lesson.thumbnail_url}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            width={1280}
+            height={720}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
           />
         ) : (
           <div className="h-full w-full bg-gradient-brand opacity-40" />
         )}
         <div className="absolute inset-0 bg-card-shade" />
+        <div className="absolute left-2 top-2 flex gap-1.5">
+          <span className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold uppercase text-primary-foreground">
+            Aula gravada
+          </span>
+        </div>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary/90 text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="flex size-12 items-center justify-center rounded-full bg-primary/90 text-primary-foreground opacity-0 transition-opacity group-hover/card:opacity-100">
             <Play className="size-5 fill-current" />
           </span>
         </div>
+        <span className="absolute bottom-2 right-2 rounded bg-background/80 px-1.5 py-0.5 text-xs font-medium">
+          Assistir
+        </span>
       </div>
       <div className="mt-2 px-0.5">
-        <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground/90 group-hover:text-foreground">
+        <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground/90 group-hover/card:text-foreground">
           {lesson.title}
         </p>
         {lesson.description && (
-          <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{lesson.description}</p>
+          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{lesson.description}</p>
         )}
       </div>
     </Link>
