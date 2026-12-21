@@ -47,20 +47,108 @@ async function resolveMaybeStorage(value: string | null | undefined): Promise<st
   return (await resolveStorageUrl(value)) ?? value;
 }
 
+const DEMO_RECORDED_LIBRARY: RecordedTrackWithLessons[] = [
+  {
+    id: "demo-track-1",
+    title: "Aulas ao vivo - Março",
+    description: "Gravações das aulas ao vivo realizadas neste mês.",
+    position: 1,
+    published: true,
+    lessons: [
+      {
+        id: "demo-rec-1",
+        track_id: "demo-track-1",
+        title: "Como organizar o caixa do seu negócio",
+        description: "Passo a passo prático para separar contas, controlar entradas e saídas e evitar apertos no fim do mês.",
+        thumbnail_url: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&h=450&fit=crop",
+        video_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        video_path: null,
+        position: 1,
+        published: true,
+      },
+      {
+        id: "demo-rec-2",
+        track_id: "demo-track-1",
+        title: "Precificação: quanto cobrar pelo seu produto",
+        description: "Aprenda a calcular custos, margem e preço de venda com confiança para lucrar de verdade.",
+        thumbnail_url: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=450&fit=crop",
+        video_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        video_path: null,
+        position: 2,
+        published: true,
+      },
+      {
+        id: "demo-rec-3",
+        track_id: "demo-track-1",
+        title: "Vendas no WhatsApp sem ser invasivo",
+        description: "Estratégias simples para abordar clientes, tirar dúvidas e fechar vendas pelo WhatsApp.",
+        thumbnail_url: "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&h=450&fit=crop",
+        video_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        video_path: null,
+        position: 3,
+        published: true,
+      },
+    ],
+  },
+  {
+    id: "demo-track-2",
+    title: "Mentorias e Hot Seats",
+    description: "Momentos de mentoria com análise de negócios reais.",
+    position: 2,
+    published: true,
+    lessons: [
+      {
+        id: "demo-rec-4",
+        track_id: "demo-track-2",
+        title: "Hot Seat: primeiros passos para validar sua ideia",
+        description: "Análise ao vivo de um negócio em fase inicial, com próximos passos claros para validar a oferta.",
+        thumbnail_url: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&h=450&fit=crop",
+        video_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        video_path: null,
+        position: 1,
+        published: true,
+      },
+      {
+        id: "demo-rec-5",
+        track_id: "demo-track-2",
+        title: "Mentoria: como atrair os primeiros clientes",
+        description: "Dicas práticas para conquistar os primeiros clientes usando rede de contatos e prova social.",
+        thumbnail_url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=450&fit=crop",
+        video_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        video_path: null,
+        position: 2,
+        published: true,
+      },
+    ],
+  },
+];
+
 export async function fetchRecordedLibrary(): Promise<RecordedTrackWithLessons[]> {
-  const [tracksRes, lessonsRes] = await Promise.all([
-    db.from("recorded_tracks").select("*").eq("published", true).order("position", { ascending: true }),
-    db.from("recorded_lessons").select("*").eq("published", true).order("position", { ascending: true }),
-  ]);
-  if (tracksRes.error) throw tracksRes.error;
-  const tracks = (tracksRes.data ?? []) as RecordedTrack[];
-  const lessons = await Promise.all(
-    ((lessonsRes.error ? [] : lessonsRes.data) ?? []).map(async (l: RecordedLesson) => ({
-      ...l,
-      thumbnail_url: await resolveMaybeStorage(l.thumbnail_url),
-    })),
-  );
-  return tracks.map((t) => ({ ...t, lessons: lessons.filter((l) => l.track_id === t.id) }));
+  const isDemo = import.meta.env.MODE === "demo";
+  try {
+    const [tracksRes, lessonsRes] = await Promise.all([
+      db.from("recorded_tracks").select("*").eq("published", true).order("position", { ascending: true }),
+      db.from("recorded_lessons").select("*").eq("published", true).order("position", { ascending: true }),
+    ]);
+    if (tracksRes.error) {
+      if (isDemo) return DEMO_RECORDED_LIBRARY;
+      throw tracksRes.error;
+    }
+    const tracks = (tracksRes.data ?? []) as RecordedTrack[];
+    const lessons = await Promise.all(
+      ((lessonsRes.error ? [] : lessonsRes.data) ?? []).map(async (l: RecordedLesson) => ({
+        ...l,
+        thumbnail_url: await resolveMaybeStorage(l.thumbnail_url),
+      })),
+    );
+    const result = tracks.map((t) => ({ ...t, lessons: lessons.filter((l) => l.track_id === t.id) }));
+    const hasAny = result.some((t) => t.lessons.length > 0);
+    if (!hasAny && isDemo) return DEMO_RECORDED_LIBRARY;
+    return result;
+  } catch (e) {
+    if (isDemo) return DEMO_RECORDED_LIBRARY;
+    throw e;
+  }
 }
 
 export async function fetchRecordedLesson(id: string) {
