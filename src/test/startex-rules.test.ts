@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SUBSCRIPTION_PRICE_CENTS, formatBRL, maskPhoneBR, firstName } from "@/lib/format";
+import {
+  SUBSCRIPTION_PRICE_CENTS,
+  formatBRL,
+  maskPhoneBR,
+  firstName,
+  subscriptionPlanPriceCents,
+} from "@/lib/format";
 import { signupSchema, safeRedirect } from "@/lib/validation";
 import { canWatchLesson, youtubeId } from "@/lib/lessons";
 
@@ -15,6 +21,11 @@ describe("Assinatura", () => {
   it("custa R$ 297 por mês", () => {
     expect(SUBSCRIPTION_PRICE_CENTS).toBe(29700);
     expect(formatBRL(SUBSCRIPTION_PRICE_CENTS, { compact: true })).toBe("R$ 297");
+  });
+
+  it("cobra R$ 97 no Clube e R$ 167 na Aceleração", () => {
+    expect(formatBRL(subscriptionPlanPriceCents("clube"), { compact: true })).toBe("R$ 97");
+    expect(formatBRL(subscriptionPlanPriceCents("aceleracao"), { compact: true })).toBe("R$ 167");
   });
 });
 

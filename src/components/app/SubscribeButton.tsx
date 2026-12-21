@@ -8,17 +8,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatBRL } from "@/lib/format";
-import { useSubscriptionPriceCents } from "@/hooks/use-subscription-price";
+import { formatBRL, subscriptionPlanPriceCents, type SubscriptionPlan } from "@/lib/format";
 import { useSubscriptionCheckout } from "@/hooks/use-subscription-checkout";
 
 type SubscribeButtonProps = Pick<ButtonProps, "size" | "className"> & {
   label?: string;
+  plan?: SubscriptionPlan;
 };
 
-export function SubscribeButton({ size = "default", className, label }: SubscribeButtonProps) {
-  const priceCents = useSubscriptionPriceCents();
-  const price = formatBRL(priceCents, { compact: true });
+export function SubscribeButton({
+  size = "default",
+  className,
+  label,
+  plan = "clube",
+}: SubscribeButtonProps) {
+  const price = formatBRL(subscriptionPlanPriceCents(plan), { compact: true });
   const { startCheckout, loading, unavailable, setUnavailable, message } =
     useSubscriptionCheckout();
 
@@ -28,7 +32,7 @@ export function SubscribeButton({ size = "default", className, label }: Subscrib
         variant="hero"
         size={size}
         className={className}
-        onClick={() => void startCheckout()}
+        onClick={() => void startCheckout(plan)}
         disabled={loading}
       >
         <Lock /> {loading ? "Abrindo pagamento..." : (label ?? `Assinar por ${price}/mês`)}

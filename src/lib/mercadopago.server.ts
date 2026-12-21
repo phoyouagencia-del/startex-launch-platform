@@ -113,12 +113,14 @@ export async function createSubscriptionCheckout(input: {
   settings: MercadoPagoSettings;
   userId: string;
   email: string;
+  priceCents: number;
+  reason?: string;
   backUrl: string;
   cancelUrl: string;
 }): Promise<string> {
   const payload = buildPendingSubscriptionPayload({
-    reason: SUBSCRIPTION_REASON,
-    priceCents: input.settings.subscriptionPriceCents,
+    reason: input.reason ?? SUBSCRIPTION_REASON,
+    priceCents: input.priceCents,
     payerEmail: input.email,
     externalReference: `subscription:${input.userId}`,
     backUrl: input.backUrl,

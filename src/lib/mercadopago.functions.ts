@@ -2,10 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { checkoutOrigin, sameOriginUrl } from "@/lib/mercadopago-pricing";
+import { checkoutOrigin, sameOriginUrl, SUBSCRIPTION_REASON } from "@/lib/mercadopago-pricing";
+import { SUBSCRIPTION_PLANS, subscriptionPlanPriceCents } from "@/lib/format";
 
 const checkoutInput = z.object({
   kind: z.enum(["subscription", "product", "event", "service", "course"]),
+  plan: z.enum(["clube", "aceleracao"]).default("clube"),
   productId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
   serviceId: z.string().uuid().optional(),
@@ -39,6 +41,8 @@ export const createMercadoPagoCheckout = createServerFn({ method: "POST" })
           settings,
           userId: context.userId,
           email,
+          priceCents: subscriptionPlanPriceCents(data.plan),
+          reason: `${SUBSCRIPTION_REASON} — ${SUBSCRIPTION_PLANS[data.plan].label}`,
           backUrl: sameOriginUrl(data.successUrl, "/programas?assinatura=ok", origin),
           cancelUrl: sameOriginUrl(data.cancelUrl, "/minha-conta", origin),
         });

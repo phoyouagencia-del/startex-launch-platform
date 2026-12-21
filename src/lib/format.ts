@@ -1,6 +1,21 @@
 /** Mensalidade da assinatura Ousados, em centavos de R$. */
 export const SUBSCRIPTION_PRICE_CENTS = 29700;
 
+export const SUBSCRIPTION_PLANS = {
+  clube: { label: "Plano Clube", priceCents: 9700 },
+  aceleracao: { label: "Plano Aceleração", priceCents: 16700 },
+} as const;
+
+export type SubscriptionPlan = keyof typeof SUBSCRIPTION_PLANS;
+
+export function isSubscriptionPlan(value: unknown): value is SubscriptionPlan {
+  return typeof value === "string" && value in SUBSCRIPTION_PLANS;
+}
+
+export function subscriptionPlanPriceCents(plan: SubscriptionPlan): number {
+  return SUBSCRIPTION_PLANS[plan].priceCents;
+}
+
 export const TIME_ZONE = "America/Sao_Paulo";
 
 export function formatBRL(cents: number, opts: { compact?: boolean } = {}): string {
