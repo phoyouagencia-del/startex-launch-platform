@@ -18,9 +18,9 @@ const valid = {
 };
 
 describe("Assinatura", () => {
-  it("custa R$ 297 por mês", () => {
-    expect(SUBSCRIPTION_PRICE_CENTS).toBe(29700);
-    expect(formatBRL(SUBSCRIPTION_PRICE_CENTS, { compact: true })).toBe("R$ 297");
+  it("custa R$ 167 por mês", () => {
+    expect(SUBSCRIPTION_PRICE_CENTS).toBe(16700);
+    expect(formatBRL(SUBSCRIPTION_PRICE_CENTS, { compact: true })).toBe("R$ 167");
   });
 
   it("cobra R$ 97 no Clube e R$ 167 na Aceleração", () => {

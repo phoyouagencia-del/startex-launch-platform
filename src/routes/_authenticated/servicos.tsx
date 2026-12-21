@@ -15,12 +15,12 @@ import { getPaymentAdapter } from "@/lib/payments";
 export const Route = createFileRoute("/_authenticated/servicos")({
   head: () => ({
     meta: [
-      { title: "Serviços — Ousados" },
+      { title: "Serviços — 4MEI" },
       {
         name: "description",
         content: "Mentorias, marketing e criação de sites para acelerar o seu negócio.",
       },
-      { property: "og:title", content: "Serviços — Ousados" },
+      { property: "og:title", content: "Serviços — 4MEI" },
       {
         property: "og:description",
         content: "Mentorias, marketing e criação de sites para acelerar o seu negócio.",

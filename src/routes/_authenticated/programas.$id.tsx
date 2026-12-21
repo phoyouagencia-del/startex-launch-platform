@@ -38,13 +38,13 @@ export const Route = createFileRoute("/_authenticated/programas/$id")({
     search["compra"] === "ok" ? { compra: "ok" } : {},
   head: () => ({
     meta: [
-      { title: "Programa — Ousados" },
+      { title: "Programa — 4MEI" },
       {
         name: "description",
         content:
           "Conheça o conteúdo do programa e libere seu acesso: conhecimento prático para aplicar no seu negócio e crescer.",
       },
-      { property: "og:title", content: "Programa — Ousados" },
+      { property: "og:title", content: "Programa — 4MEI" },
       {
         property: "og:description",
         content: "Conhecimento prático para empreendedores aplicarem no negócio e crescerem.",
@@ -107,7 +107,7 @@ function ProgramaPage() {
         clearFlag();
       } else if (attempts >= 15) {
         toast.info(
-          "Pagamento recebido. Se o acesso não aparecer em instantes, fale com a equipe Ousados.",
+          "Pagamento recebido. Se o acesso não aparecer em instantes, fale com a equipe 4MEI.",
         );
         clearFlag();
       }

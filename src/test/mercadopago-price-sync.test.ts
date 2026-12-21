@@ -13,7 +13,7 @@ import { getPaymentAdapter } from "@/lib/payments";
 
 describe("mercado pago price sync", () => {
   it("converts cents to reais", () => {
-    expect(centsToAmount(29700)).toBe(297);
+    expect(centsToAmount(16700)).toBe(167);
     expect(centsToAmount(3990)).toBe(39.9);
   });
 
@@ -43,13 +43,13 @@ describe("mercado pago price sync", () => {
   it("builds the subscription plan update with the monthly amount", () => {
     const payload = buildSubscriptionPlanPayload({
       reason: "Assinatura Ousados",
-      priceCents: 29700,
+      priceCents: 16700,
       backUrl: "https://startex.com.br/trilhas?assinatura=ok",
     }) as {
       auto_recurring: { transaction_amount: number; frequency: number; frequency_type: string };
     };
 
-    expect(payload.auto_recurring.transaction_amount).toBe(297);
+    expect(payload.auto_recurring.transaction_amount).toBe(167);
     expect(payload.auto_recurring.frequency).toBe(1);
     expect(payload.auto_recurring.frequency_type).toBe("months");
   });
@@ -125,10 +125,10 @@ import {
 } from "@/lib/mercadopago-pricing";
 
 describe("checkout da assinatura Ousados", () => {
-  it("cobra R$ 297 por mês em reais, vinculado ao aluno", () => {
+  it("cobra R$ 167 por mês em reais, vinculado ao aluno", () => {
     const payload = buildPendingSubscriptionPayload({
       reason: "Assinatura Ousados",
-      priceCents: 29700,
+      priceCents: 16700,
       payerEmail: "aluno@exemplo.com",
       externalReference: "subscription:user-1",
       backUrl: "https://startexedu.lovable.app/trilhas?assinatura=ok",
@@ -143,7 +143,7 @@ describe("checkout da assinatura Ousados", () => {
         currency_id: string;
       };
     };
-    expect(payload.auto_recurring.transaction_amount).toBe(297);
+    expect(payload.auto_recurring.transaction_amount).toBe(167);
     expect(payload.auto_recurring.frequency).toBe(1);
     expect(payload.auto_recurring.frequency_type).toBe("months");
     expect(payload.auto_recurring.currency_id).toBe("BRL");
@@ -189,16 +189,16 @@ describe("checkout da assinatura Ousados", () => {
 import { buildSubscriptionTestPreference } from "@/lib/mercadopago-pricing";
 
 describe("assinatura em modo teste", () => {
-  it("cobra a mensalidade de R$ 297 vinculada ao aluno", () => {
+  it("cobra a mensalidade de R$ 167 vinculada ao aluno", () => {
     const payload = buildSubscriptionTestPreference({
-      priceCents: 29700,
+      priceCents: 16700,
       externalReference: "subscription:user-1",
       notificationUrl: "https://startexedu.lovable.app/api/public/mercadopago-webhook",
       statementDescriptor: "OUSADOS",
       successUrl: "https://startexedu.lovable.app/trilhas?assinatura=ok",
       cancelUrl: "https://startexedu.lovable.app/minha-conta",
     }) as { items: Array<{ unit_price: number; currency_id: string }>; external_reference: string };
-    expect(payload.items[0]?.unit_price).toBe(297);
+    expect(payload.items[0]?.unit_price).toBe(167);
     expect(payload.items[0]?.currency_id).toBe("BRL");
     expect(payload.external_reference).toBe("subscription:user-1");
   });

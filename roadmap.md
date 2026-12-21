@@ -1,4 +1,12 @@
-# Startex — roadmap
+# 4MEI — roadmap
+
+## Rebrand 4MEI
+
+- [ ] Substituir o logotipo e o favicon pela arte 4MEI enviada
+- [ ] Atualizar o nome e as mensagens da marca em toda a plataforma, preservando URLs e integrações legadas
+- [ ] Reescrever a página de vendas para a proposta da Escola de Empreendedores
+- [ ] Alterar a assinatura mensal de R$ 297 para R$ 167 no site, checkout e configurações
+- [ ] Verificar a página de vendas e os acessos em desktop e celular
 
 ## Parte 1 — Página de vendas, cadastro, login e trilhas
 

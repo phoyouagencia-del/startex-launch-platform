@@ -30,9 +30,9 @@ function message(overrides: Partial<CommunityMessage>): CommunityMessage {
 describe("community", () => {
   it("formata nome, iniciais e localização dos membros", () => {
     expect(communityDisplayName(profiles[0])).toBe("Ana Souza");
-    expect(communityDisplayName(null)).toBe("Membro Ousados");
+    expect(communityDisplayName(null)).toBe("Membro 4MEI");
     expect(initials("  ana souza ")).toBe("AS");
-    expect(initials("")).toBe("SX");
+    expect(initials("")).toBe("4M");
     expect(profileLocation(profiles[0])).toBe("São Paulo — SP");
     expect(profileLocation(profiles[1])).toBe("MG");
     expect(profileLocation(null)).toBe("Localização não informada");

@@ -13,9 +13,9 @@ import { authErrorMessage } from "@/lib/auth-errors";
 export const Route = createFileRoute("/recuperar-senha")({
   head: () => ({
     meta: [
-      { title: "Recuperar senha — Ousados" },
-      { name: "description", content: "Receba um link para criar uma nova senha no Ousados." },
-      { property: "og:title", content: "Recuperar senha — Ousados" },
+      { title: "Recuperar senha — 4MEI" },
+      { name: "description", content: "Receba um link para criar uma nova senha no 4MEI." },
+      { property: "og:title", content: "Recuperar senha — 4MEI" },
       { property: "og:description", content: "Receba um link para criar uma nova senha." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

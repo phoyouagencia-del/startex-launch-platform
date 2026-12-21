@@ -11,12 +11,12 @@ const MESTRRA_FALLBACK_URL = "https://mestrra.lovable.app/";
 export const Route = createFileRoute("/_authenticated/mestrra")({
   head: () => ({
     meta: [
-      { title: "Mestrra — Ousados" },
-      { name: "description", content: "Ferramenta Mestrra integrada à plataforma Ousados." },
-      { property: "og:title", content: "Mestrra — Ousados" },
+      { title: "Mestrra — 4MEI" },
+      { name: "description", content: "Ferramenta Mestrra integrada à plataforma 4MEI." },
+      { property: "og:title", content: "Mestrra — 4MEI" },
       {
         property: "og:description",
-        content: "Ferramenta Mestrra integrada à plataforma Ousados.",
+        content: "Ferramenta Mestrra integrada à plataforma 4MEI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -67,7 +67,7 @@ function MestrraPage() {
             ) : (
               <ExternalLink className="size-4" />
             )}
-            {demo ? "Abrir Mestrra" : "Entrar com minha conta Ousados"}
+            {demo ? "Abrir Mestrra" : "Entrar com minha conta 4MEI"}
           </Button>
         </div>
       </div>

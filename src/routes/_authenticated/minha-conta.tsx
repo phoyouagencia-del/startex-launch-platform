@@ -22,10 +22,10 @@ import { getPaymentAdapter } from "@/lib/payments";
 export const Route = createFileRoute("/_authenticated/minha-conta")({
   head: () => ({
     meta: [
-      { title: "Minha conta — Ousados" },
-      { name: "description", content: "Seus dados e sua assinatura Ousados." },
-      { property: "og:title", content: "Minha conta — Ousados" },
-      { property: "og:description", content: "Seus dados e sua assinatura Ousados." },
+      { title: "Minha conta — 4MEI" },
+      { name: "description", content: "Seus dados e sua assinatura 4MEI." },
+      { property: "og:title", content: "Minha conta — 4MEI" },
+      { property: "og:description", content: "Seus dados e sua assinatura 4MEI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -229,7 +229,7 @@ function MinhaContaPage() {
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               Assinatura paga via Mercado Pago. Para cancelar ou atualizar dados de pagamento, fale
-              com a equipe Ousados; o acesso continua até o fim do período pago.
+              com a equipe 4MEI; o acesso continua até o fim do período pago.
             </p>
           </section>
 

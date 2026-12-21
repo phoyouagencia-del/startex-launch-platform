@@ -1,18 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowRight,
+  BookOpenCheck,
   CalendarClock,
   Check,
+  CheckCircle2,
   CircleHelp,
   Clapperboard,
+  Compass,
   CreditCard,
   Flame,
+  Lightbulb,
   PlayCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
+  Target,
+  TrendingUp,
   UserPlus,
-  X,
 } from "lucide-react";
 import {
   Accordion,
@@ -20,10 +26,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { Reveal } from "@/components/site/Reveal";
 import { SubscribeButton } from "@/components/app/SubscribeButton";
-import { Button } from "@/components/ui/button";
 import { formatBRL, subscriptionPlanPriceCents, type SubscriptionPlan } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useResumeSubscriptionCheckout } from "@/hooks/use-subscription-checkout";
@@ -32,17 +39,17 @@ import hero from "@/assets/hero-empreendedora.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ousados — Para quem ousa ser diferente" },
+      { title: "4MEI — Escola de Empreendedores" },
       {
         name: "description",
         content:
-          "Um movimento para impulsionar, motivar e conectar empreendedores que não aceitam viver na média.",
+          "Conhecimento prático para você tomar decisões melhores e desenvolver o seu negócio. Aulas, encontros ao vivo e ferramentas para a sua jornada empreendedora.",
       },
-      { property: "og:title", content: "Ousados — Comunidade de Empreendedores" },
+      { property: "og:title", content: "4MEI — Conhecimento para fazer seu negócio avançar" },
       {
         property: "og:description",
         content:
-          "Um movimento para impulsionar, motivar e conectar empreendedores que não aceitam viver na média.",
+          "Aprenda com direção, aplique na realidade do seu negócio e continue evoluindo com a Escola de Empreendedores 4MEI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,90 +58,74 @@ export const Route = createFileRoute("/")({
   component: SalesPage,
 });
 
+const PAINS = [
+  {
+    icon: Compass,
+    title: "Informação demais, direção de menos",
+    text: "Você consome conteúdo todos os dias, mas ainda trava na hora de decidir o que faz sentido para o seu negócio.",
+  },
+  {
+    icon: Target,
+    title: "Decisões no improviso",
+    text: "Sem repertório e sem método, cada escolha parece um risco maior do que precisa ser.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Conhecimento que não sai do papel",
+    text: "Assistir é só o começo. O aprendizado ganha valor quando você consegue adaptar e aplicar na sua realidade.",
+  },
+];
+
 const FEATURES = [
   {
     icon: Clapperboard,
     title: "Programas e cursos",
-    text: "Organizadas por tema, para assistir no seu ritmo, de qualquer dispositivo.",
+    text: "Conteúdos organizados por tema para você aprender no seu ritmo, de qualquer dispositivo.",
+    detail: "Aulas gravadas",
   },
   {
     icon: CalendarClock,
-    title: "Lives de tira-dúvidas e Hot Seats",
-    text: "Agenda com datas e link de acesso. Traga suas dúvidas e o seu caso real.",
+    title: "Lives e Hot Seats",
+    text: "Encontros para tirar dúvidas e analisar casos reais com atenção às decisões do dia a dia.",
+    detail: "Aprendizado ao vivo",
   },
   {
     icon: Sparkles,
-    title: "Aulas especiais ao vivo",
-    text: "Encontros temáticos sinalizados na agenda, com replay quando disponível.",
+    title: "Aulas especiais",
+    text: "Temas atuais e encontros complementares para ampliar seu repertório como empreendedor.",
+    detail: "Novos conhecimentos",
   },
   {
     icon: ShoppingBag,
-    title: "Loja de materiais",
-    text: "Ebooks, planilhas em Excel, apresentações em PowerPoint e ferramentas online.",
+    title: "Materiais e ferramentas",
+    text: "Ebooks, planilhas, apresentações e recursos digitais para apoiar a aplicação do que você aprende.",
+    detail: "Recursos para praticar",
   },
 ];
 
-const STEPS = [
-  { icon: UserPlus, title: "Cadastre-se", text: "Crie sua conta em menos de um minuto." },
+const JOURNEY = [
   {
-    icon: CreditCard,
-    title: "Assine",
-    text: "Escolha o plano ideal para o seu momento, sem fidelidade.",
+    number: "01",
+    title: "Aprenda com direção",
+    text: "Escolha o conteúdo que conversa com o momento do seu negócio e avance sem depender de uma agenda fixa.",
   },
   {
-    icon: PlayCircle,
-    title: "Comece a assistir",
-    text: "Acesse os programas, a agenda de lives e a loja.",
-  },
-];
-
-const PILLARS = [
-  {
-    title: "Impulsionar",
-    text: "Empurramos empreendedores para o próximo nível, com pressão positiva e repertório.",
+    number: "02",
+    title: "Aplique na sua realidade",
+    text: "Leve conceitos, exemplos e ferramentas para as decisões, processos e desafios que você já enfrenta.",
   },
   {
-    title: "Motivar",
-    text: "Energia, referência e prova social de quem também está construindo na prática.",
+    number: "03",
+    title: "Evolua com continuidade",
+    text: "Volte às aulas, participe dos encontros e construa uma rotina de desenvolvimento, não um aprendizado isolado.",
   },
-  { title: "Conectar", text: "As pessoas certas, na mesma mesa, com a mesma ambição de crescer." },
-  {
-    title: "Gerar negócios",
-    text: "Conexão que vira parceria, indicação, contrato e resultado real.",
-  },
-];
-
-const VALUES = [
-  {
-    title: "Inovadora",
-    text: "Não tem medo de propor ideias novas, quebrar padrões ou pensar diferente do senso comum.",
-  },
-  {
-    title: "Destemida",
-    text: "Enfrenta desafios, assume riscos calculados e age apesar do medo para alcançar seus objetivos.",
-  },
-  {
-    title: "Autêntica",
-    text: "Fiel aos próprios instintos e vontades, sem se importar excessivamente com a opinião alheia.",
-  },
-];
-
-const MANIFESTO = [
-  "não aceitamos a média.",
-  "sonhamos grande, mesmo quando ninguém acredita.",
-  "questionamos o que todo mundo repete.",
-  "sentimos o medo — e agimos mesmo assim.",
-  "corremos riscos calculados, nunca riscos covardes.",
-  "somos autênticos: ninguém constrói algo único copiando.",
-  "crescemos juntos, porque ninguém chega longe sozinho.",
 ];
 
 const PROFILE = [
-  "Você sonha maior do que o ambiente ao seu redor permite.",
-  "Você prefere tentar e errar a nunca ter tentado.",
-  "Você não precisa de aprovação para seguir seu instinto.",
-  "Você sabe que as relações certas aceleram resultados.",
-  "Você contribui tanto quanto quer receber.",
+  "Você é MEI, dono de um pequeno negócio ou está preparando a próxima etapa como empreendedor.",
+  "Você quer entender melhor as decisões que faz, em vez de depender apenas de tentativa e erro.",
+  "Você busca conteúdo que possa adaptar à sua realidade, sem fórmulas mágicas ou promessas fáceis.",
+  "Você quer manter o aprendizado em movimento, mesmo com uma rotina cheia.",
 ];
 
 const PLANS: {
@@ -223,10 +214,34 @@ const PLANS: {
   },
 ];
 
+const STEPS = [
+  { icon: UserPlus, title: "Crie sua conta", text: "Cadastre-se em poucos minutos." },
+  {
+    icon: CreditCard,
+    title: "Ative sua assinatura",
+    text: "Escolha o plano ideal para o seu momento, sem fidelidade.",
+  },
+  {
+    icon: PlayCircle,
+    title: "Comece pelo que faz sentido",
+    text: "Explore os conteúdos e escolha seu próximo aprendizado.",
+  },
+];
+
+const TOPICS = ["Gestão", "Vendas", "Marketing", "Finanças", "Inovação", "Desenvolvimento"];
+
 const FAQ = [
   {
+    q: "A 4MEI é para quem já tem um negócio?",
+    a: "A escola foi criada para MEIs, pequenos empreendedores e quem está estruturando sua jornada. Você pode aproveitar os conteúdos tanto para organizar decisões de um negócio existente quanto para construir uma base antes de começar.",
+  },
+  {
     q: "Como funcionam as lives e os Hot Seats?",
-    a: "Na área de membros há uma agenda com data, horário e link de cada sessão (Google Meet ou YouTube). Nas lives você tira dúvidas; nos Hot Seats, alguns participantes apresentam o próprio caso para análise ao vivo. Quando houver gravação, o replay fica disponível na agenda.",
+    a: "Na área de membros há uma agenda com data, horário e link de cada sessão. Nas lives você tira dúvidas; nos Hot Seats, alguns participantes apresentam o próprio caso para análise ao vivo. Quando houver gravação, o replay fica disponível na agenda.",
+  },
+  {
+    q: "Preciso assistir em horários fixos?",
+    a: "Não. Os programas gravados podem ser assistidos no seu ritmo. Apenas os encontros ao vivo têm data e horário; quando o replay estiver disponível, você também pode assistir depois.",
   },
   {
     q: "Como cancelo a assinatura?",
@@ -240,350 +255,418 @@ const FAQ = [
     q: "Tenho direito de arrependimento?",
     a: "Sim. Conforme o Código de Defesa do Consumidor (art. 49), você pode desistir em até 7 dias após a contratação e receber o valor pago de volta integralmente.",
   },
-  {
-    q: "Como acesso a loja?",
-    a: 'Pelo menu da área de membros, em "Loja". Qualquer pessoa cadastrada pode comprar; assinantes podem ter preço especial. Os itens comprados ficam em "Minhas compras" para baixar ou abrir.',
-  },
 ];
+
+function SectionHeading({
+  eyebrow,
+  title,
+  text,
+  align = "left",
+}: {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  align?: "left" | "center";
+}) {
+  return (
+    <div className={align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+      <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
+      <h2 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+        {title}
+      </h2>
+      {text ? (
+        <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">{text}</p>
+      ) : null}
+    </div>
+  );
+}
 
 function SalesPage() {
   useResumeSubscriptionCheckout();
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20 md:pb-0">
       <SiteHeader />
 
-      {/* Hero */}
-      <section className="relative isolate flex min-h-[88vh] items-end overflow-hidden pt-16 md:items-center">
-        <img
-          src={hero}
-          alt=""
-          width={1920}
-          height={1088}
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]"
-        />
-        <div className="absolute inset-0 -z-10 bg-hero-overlay" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-fade-bottom" />
-        <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 md:pb-0">
-          <div className="max-w-2xl space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-              Movimento de empreendedores
-            </span>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-              Para quem ousa ser <span className="text-gradient-brand">diferente</span>.
-            </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">
-              Um movimento para impulsionar, motivar e conectar empreendedores que não aceitam viver
-              na média.
-            </p>
-            <Button asChild variant="hero" size="lg">
-              <a href="#preco">Quero fazer parte</a>
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      {/* Problem */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">O problema</p>
-        <h2 className="mt-3 max-w-3xl text-3xl font-bold sm:text-5xl">A média é confortável.</h2>
-        <p className="mt-3 max-w-3xl text-xl font-semibold text-muted-foreground sm:text-2xl">
-          E é por isso que ela não leva ninguém longe.
-        </p>
-        <p className="mt-6 max-w-2xl text-muted-foreground">
-          Seguir o roteiro é seguro. Repetir o que todo mundo faz é aceito. Mas nenhum negócio
-          relevante nasceu de quem só fez o que já estava aprovado.
-        </p>
-      </section>
-
-      {/* Pillars */}
-      <section className="border-y border-border bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="text-3xl font-bold sm:text-4xl">Um movimento. Não uma plateia.</h2>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PILLARS.map(({ title, text }, i) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-border bg-card p-6 shadow-card"
-              >
-                <span className="font-display text-3xl font-extrabold text-primary">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-3 text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="mt-10 text-lg font-semibold">
-            Quando as pessoas certas se encontram, os negócios acontecem.
-          </p>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 className="max-w-3xl text-3xl font-bold sm:text-4xl">
-          Ousado não é quem não sente medo.{" "}
-          <span className="text-primary">É quem age apesar dele.</span>
-        </h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {VALUES.map(({ title, text }, i) => (
-            <article key={title} className="border-l-2 border-primary pl-5">
-              <span className="text-sm font-semibold text-primary">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-1 text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Manifesto */}
-      <section className="border-y border-border bg-surface">
-        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">Manifesto</p>
-          <h2 className="mt-3 text-3xl font-bold sm:text-5xl">
-            <span className="text-primary">Nós</span> somos Ousados.
-          </h2>
-          <ul className="mt-8 space-y-3 text-lg">
-            {MANIFESTO.map((t) => (
-              <li key={t}>
-                <strong className="text-primary">Nós</strong> {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <h2 className="text-3xl font-bold sm:text-4xl">O que você encontra dentro do Ousados</h2>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <article
-              key={title}
-              className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card transition-transform hover:-translate-y-1"
-            >
-              <div className="mb-5 inline-flex size-12 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
-                <Icon className="size-6" />
+      <main>
+        <section className="relative isolate overflow-hidden bg-header pt-16 text-header-foreground">
+          <div className="pointer-events-none absolute -left-40 top-24 -z-10 size-[30rem] rounded-full bg-primary/15 blur-3xl" />
+          <div className="pointer-events-none absolute -right-32 bottom-0 -z-10 size-[26rem] rounded-full bg-brand-blue/50 blur-3xl" />
+          <div className="mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:py-20">
+            <div className="max-w-2xl">
+              <div className="animate-hero-rise inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                <BookOpenCheck className="size-4" /> Escola de Empreendedores
               </div>
-              <h3 className="text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+              <h1 className="animate-hero-rise animation-delay-100 mt-6 text-4xl font-extrabold leading-[1.06] sm:text-5xl lg:text-[4.25rem]">
+                Conhecimento para fazer seu negócio <span className="text-primary">avançar.</span>
+              </h1>
+              <p className="animate-hero-rise animation-delay-200 mt-6 max-w-xl text-lg leading-8 text-header-foreground/75">
+                A 4MEI ajuda você a aprender com direção, aplicar no seu dia a dia e tomar decisões
+                melhores para desenvolver o seu negócio.
+              </p>
+              <div className="animate-hero-rise animation-delay-300 mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                <Button asChild variant="hero" size="lg">
+                  <a href="#preco">Quero desenvolver meu negócio</a>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="border-header-foreground/30 bg-transparent text-header-foreground hover:bg-header-foreground/10 hover:text-header-foreground"
+                >
+                  <a href="#como-funciona">
+                    Conhecer a escola <ArrowRight />
+                  </a>
+                </Button>
+              </div>
+              <div className="animate-hero-rise animation-delay-400 mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-header-foreground/65">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="size-4 text-primary" /> Sem fidelidade
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="size-4 text-primary" /> 7 dias de arrependimento
+                </span>
+              </div>
+            </div>
 
-      {/* How it works */}
-      <section className="border-y border-border bg-surface">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="text-3xl font-bold sm:text-4xl">Como funciona</h2>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="flex gap-4">
-                <span className="font-display text-5xl font-extrabold text-primary/30">
-                  {i + 1}
+            <div className="animate-hero-rise animation-delay-200 relative mx-auto w-full max-w-lg lg:max-w-none">
+              <div className="absolute -inset-4 -z-10 rounded-[2rem] border border-primary/20" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-header-foreground/15 shadow-2xl">
+                <img
+                  src={hero}
+                  alt="Empreendedora trabalhando no desenvolvimento do próprio negócio"
+                  width={1920}
+                  height={1088}
+                  fetchPriority="high"
+                  className="aspect-[4/5] h-full w-full object-cover object-[62%_center] sm:aspect-[5/4] lg:aspect-[4/5]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-header/80 via-transparent to-transparent" />
+                <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-header-foreground/15 bg-header/85 p-5 backdrop-blur-md sm:inset-x-7 sm:bottom-7">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                    Seu próximo passo
+                  </p>
+                  <p className="mt-2 font-display text-xl font-bold">Aprender. Aplicar. Evoluir.</p>
+                  <p className="mt-1 text-sm text-header-foreground/70">
+                    Uma jornada contínua, no ritmo do seu negócio.
+                  </p>
+                </div>
+              </div>
+              <div className="animate-soft-float absolute -left-4 top-8 hidden items-center gap-3 rounded-2xl border border-header-foreground/15 bg-header/90 px-4 py-3 shadow-xl backdrop-blur sm:flex">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <Lightbulb className="size-5" />
                 </span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <Icon className="size-5 text-primary" />
-                    <h3 className="text-lg font-semibold">{title}</h3>
-                  </div>
-                  <p className="mt-1 text-muted-foreground">{text}</p>
+                  <p className="text-xs text-header-foreground/60">Na prática</p>
+                  <p className="text-sm font-semibold">Conhecimento aplicável</p>
                 </div>
-              </li>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div
+          className="overflow-hidden border-b border-border bg-surface py-5"
+          aria-label="Áreas de desenvolvimento"
+        >
+          <div className="marquee-track flex w-max items-center gap-8">
+            {[...TOPICS, ...TOPICS].map((topic, index) => (
+              <span
+                key={`${topic}-${index}`}
+                className="flex items-center gap-8 text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground"
+              >
+                {topic} <span className="size-1.5 rounded-full bg-primary" aria-hidden />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="O desafio"
+              title="Empreender já é desafiador. Aprender não precisa ser mais um."
+              text="A 4MEI nasce para transformar conhecimento em repertório útil — com clareza para você entender, escolher e agir."
+            />
+          </Reveal>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {PAINS.map(({ icon: Icon, title, text }, index) => (
+              <Reveal key={title} delay={index * 100}>
+                <article className="h-full rounded-3xl border border-border bg-card p-7 shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/40">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <Icon className="size-6" />
+                  </span>
+                  <h3 className="mt-6 text-xl font-bold">{title}</h3>
+                  <p className="mt-3 leading-7 text-muted-foreground">{text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section id="como-funciona" className="border-y border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Uma escola para a vida real"
+                title="Não é sobre acumular aulas. É sobre saber o que fazer com elas."
+                text="Sua jornada na 4MEI conecta aprendizado e ação para que cada conteúdo tenha um lugar na rotina do seu negócio."
+              />
+            </Reveal>
+            <div className="mt-14 grid gap-8 lg:grid-cols-3">
+              {JOURNEY.map((step, index) => (
+                <Reveal key={step.number} delay={index * 120}>
+                  <article className="relative border-t-2 border-primary/30 pt-7">
+                    <span className="font-display text-sm font-bold tracking-[0.2em] text-primary">
+                      {step.number}
+                    </span>
+                    <h3 className="mt-4 text-2xl font-bold">{step.title}</h3>
+                    <p className="mt-3 leading-7 text-muted-foreground">{step.text}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Dentro da 4MEI"
+              title="Diferentes formatos. Um mesmo objetivo: seu desenvolvimento."
+              text="Combine aulas, conversas ao vivo e materiais de apoio para aprender do jeito que funciona na sua rotina."
+            />
+          </Reveal>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ icon: Icon, title, text, detail }, index) => (
+              <Reveal key={title} delay={index * 90}>
+                <article className="group flex h-full flex-col rounded-3xl border border-border bg-card p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-primary/50">
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-brand text-primary-foreground">
+                      <Icon className="size-6" />
+                    </span>
+                    <ArrowRight className="size-5 text-muted-foreground/40 transition group-hover:translate-x-1 group-hover:text-primary" />
+                  </div>
+                  <p className="mt-7 text-[11px] font-bold uppercase tracking-[0.15em] text-primary">
+                    {detail}
+                  </p>
+                  <h3 className="mt-2 text-xl font-bold">{title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">{text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-header text-header-foreground">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
+            <Reveal>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  Para quem é
+                </p>
+                <h2 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+                  Para quem quer construir um negócio com mais consciência e menos improviso.
+                </h2>
+                <p className="mt-5 text-lg leading-8 text-header-foreground/70">
+                  Não importa se você está começando ou se já enfrenta os desafios da operação:
+                  sempre existe um próximo conhecimento capaz de melhorar a forma como você
+                  empreende.
+                </p>
+                <Button asChild variant="hero" size="lg" className="mt-8">
+                  <a href="#preco">Quero começar minha jornada</a>
+                </Button>
+              </div>
+            </Reveal>
+            <div className="grid gap-4">
+              {PROFILE.map((item, index) => (
+                <Reveal key={item} delay={index * 80}>
+                  <div className="flex gap-4 rounded-2xl border border-header-foreground/12 bg-header-foreground/5 p-5">
+                    <Check className="mt-0.5 size-5 shrink-0 text-primary" />
+                    <p className="leading-7 text-header-foreground/80">{item}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Simples para começar"
+              title="Seu próximo aprendizado está a três passos."
+              align="center"
+            />
+          </Reveal>
+          <ol className="mt-12 grid gap-6 md:grid-cols-3">
+            {STEPS.map(({ icon: Icon, title, text }, index) => (
+              <Reveal key={title} delay={index * 100}>
+                <li className="relative h-full rounded-3xl border border-border bg-surface p-7 text-center">
+                  <span className="absolute right-5 top-4 font-display text-5xl font-extrabold text-primary/10">
+                    0{index + 1}
+                  </span>
+                  <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <Icon className="size-6" />
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                  <p className="mt-2 text-muted-foreground">{text}</p>
+                </li>
+              </Reveal>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      {/* For whom */}
-      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-wider text-primary">Para quem é</p>
-        <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Não é para todos.</h2>
-      </div>
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-20 sm:px-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-success/30 bg-card p-8">
-          <h2 className="text-2xl font-bold">Ousados É</h2>
-          <ul className="mt-6 space-y-3">
-            {[
-              "Movimento de gente que faz",
-              "Conexões que viram negócios",
-              "Provocação positiva para crescer",
-              "Autenticidade, sem máscara",
-              "Ganha-ganha e generosidade",
-            ].map((t) => (
-              <li key={t} className="flex gap-3">
-                <Check className="mt-0.5 size-5 shrink-0 text-success" /> <span>{t}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-2xl border border-destructive/30 bg-card p-8">
-          <h2 className="text-2xl font-bold">Ousados NÃO é</h2>
-          <ul className="mt-6 space-y-3">
-            {[
-              "Networking raso de cartão trocado",
-              "Evento motivacional que acaba no dia seguinte",
-              "Espaço para quem só observa",
-              "Ambiente de quem vive da opinião alheia",
-              "Clube de quem se contenta com a média",
-            ].map((t) => (
-              <li key={t} className="flex gap-3">
-                <X className="mt-0.5 size-5 shrink-0 text-destructive" /> <span>{t}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Profile */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-        <div className="rounded-3xl border border-border bg-surface p-8 sm:p-10">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">O perfil</p>
-          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Esse movimento é para você, se...</h2>
-          <ul className="mt-6 grid gap-3 md:grid-cols-2">
-            {PROFILE.map((t) => (
-              <li key={t} className="flex gap-3">
-                <Check className="mt-0.5 size-5 shrink-0 text-primary" /> <span>{t}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Pricing */}
-      <section className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 sm:px-6" id="preco">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">Planos</p>
-          <h2 className="mt-3 text-3xl font-bold sm:text-5xl">
-            Escolha o ritmo de crescimento do seu negócio
-          </h2>
-          <p className="mt-4 text-muted-foreground sm:text-lg">
-            Sem cursos intermináveis de 40 horas. Tenha acesso a ferramentas práticas de execução
-            rápida, uma rede ativa para fechar novos clientes e acompanhamento próximo para
-            destravar seus resultados.
-          </p>
-        </div>
-
-        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-2">
-          {PLANS.map((plan) => (
-            <article
-              key={plan.name}
-              className={cn(
-                "relative flex flex-col overflow-hidden rounded-3xl border bg-card p-8 sm:p-10",
-                plan.featured ? "border-primary/60 shadow-glow" : "border-border shadow-card",
-              )}
-            >
-              <div
-                className={cn(
-                  "absolute inset-x-0 top-0 h-1 bg-gradient-brand",
-                  !plan.featured && "opacity-60",
-                )}
+        <section id="preco" className="scroll-mt-20 border-y border-border bg-surface">
+          <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Planos 4MEI"
+                title="Escolha o ritmo de crescimento do seu negócio"
+                text="Sem cursos intermináveis de 40 horas. Tenha acesso a ferramentas práticas de execução rápida, uma rede ativa para fechar novos clientes e acompanhamento próximo para destravar seus resultados."
+                align="center"
               />
-              <p
-                className={cn(
-                  "inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider",
-                  plan.featured ? "text-primary" : "text-muted-foreground",
-                )}
-              >
-                {plan.featured && <Star className="size-3.5 fill-current" />}
-                {plan.tag}
-              </p>
-              <h3 className="mt-4 text-2xl font-bold sm:text-3xl">{plan.name}</h3>
-              <p className="mt-3 text-sm text-muted-foreground sm:text-base">{plan.description}</p>
-
-              <div className="mt-8">
-                <p className="font-display text-5xl font-extrabold">
-                  {formatBRL(plan.priceCents, { compact: true })}{" "}
-                  <span className="text-lg font-medium text-muted-foreground">/mês</span>
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">{plan.billing}</p>
-              </div>
-
-              <SubscribeButton size="lg" className="mt-8 w-full" label={plan.cta} plan={plan.id} />
-
-              <p className="mt-8 text-sm font-semibold">{plan.benefitsTitle}</p>
-              <ul className="mt-4 space-y-3">
-                {plan.benefits.map(({ label, text }) => (
-                  <li key={label} className="flex gap-3 text-sm">
-                    {plan.featured ? (
-                      <Flame className="mt-0.5 size-5 shrink-0 text-primary" />
-                    ) : (
-                      <Check className="mt-0.5 size-5 shrink-0 text-primary" />
+            </Reveal>
+            <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-2">
+              {PLANS.map((plan, index) => (
+                <Reveal key={plan.name} delay={index * 120} className="h-full">
+                  <article
+                    className={cn(
+                      "relative flex h-full flex-col overflow-hidden rounded-[2rem] border bg-card p-8 sm:p-10",
+                      plan.featured ? "border-primary/60 shadow-glow" : "border-border shadow-card",
                     )}
-                    <span>
-                      <strong className="font-semibold">{label}:</strong> {text}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-
-        <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
-                <ShieldCheck className="size-5" />
-              </span>
-              <h3 className="text-lg font-bold">Garantia Incondicional de 7 Dias</h3>
+                  >
+                    <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-brand" />
+                    <p
+                      className={cn(
+                        "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em]",
+                        plan.featured ? "text-primary" : "text-muted-foreground",
+                      )}
+                    >
+                      {plan.featured && <Star className="size-3.5 fill-current" />}
+                      {plan.tag}
+                    </p>
+                    <h3 className="mt-5 text-2xl font-extrabold sm:text-3xl">{plan.name}</h3>
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                      {plan.description}
+                    </p>
+                    <div className="mt-8">
+                      <p className="font-display text-5xl font-extrabold">
+                        {formatBRL(plan.priceCents, { compact: true })}{" "}
+                        <span className="text-lg font-medium text-muted-foreground">/mês</span>
+                      </p>
+                      <p className="mt-3 text-sm text-muted-foreground">{plan.billing}</p>
+                    </div>
+                    <SubscribeButton
+                      size="lg"
+                      className="mt-9 w-full"
+                      label={plan.cta}
+                      plan={plan.id}
+                    />
+                    <p className="mt-9 text-sm font-bold">{plan.benefitsTitle}</p>
+                    <ul className="mt-4 space-y-3">
+                      {plan.benefits.map(({ label, text }) => (
+                        <li key={label} className="flex gap-3 text-sm leading-6">
+                          {plan.featured ? (
+                            <Flame className="mt-0.5 size-5 shrink-0 text-primary" />
+                          ) : (
+                            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+                          )}
+                          <span>
+                            <strong className="font-semibold">{label}:</strong> {text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </Reveal>
+              ))}
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Entre, assista às trilhas, participe da comunidade e cadastre seu negócio no
-              Marketplace. Se nos primeiros 7 dias você sentir que a plataforma não é para o seu
-              momento, devolvemos 100% do seu investimento com um clique.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-primary/30 bg-surface p-6">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
-                <CircleHelp className="size-5" />
-              </span>
-              <h3 className="text-lg font-bold">Dúvida sobre qual escolher?</h3>
+            <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
+                    <ShieldCheck className="size-5" />
+                  </span>
+                  <h3 className="text-lg font-bold">Garantia Incondicional de 7 Dias</h3>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  Entre, assista às trilhas, participe da comunidade e cadastre seu negócio no
+                  Marketplace. Se nos primeiros 7 dias você sentir que a plataforma não é para o seu
+                  momento, devolvemos 100% do seu investimento com um clique.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-primary/30 bg-card p-6">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
+                    <CircleHelp className="size-5" />
+                  </span>
+                  <h3 className="text-lg font-bold">Dúvida sobre qual escolher?</h3>
+                </div>
+                <blockquote className="mt-3 border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">
+                  "Se você quer organizar a casa e aumentar sua rede de clientes gastando menos que
+                  um café por dia, comece pelo Plano Clube. Se você está travado em alguma decisão
+                  comercial ou financeira e quer ajuda direta para destravar agora, o Plano
+                  Aceleração vai se pagar já no primeiro Hot Seat."
+                </blockquote>
+              </div>
             </div>
-            <blockquote className="mt-3 border-l-2 border-primary pl-4 text-sm text-muted-foreground">
-              "Se você quer organizar a casa e aumentar sua rede de clientes gastando menos que um
-              café por dia, comece pelo Plano Clube. Se você está travado em alguma decisão
-              comercial ou financeira e quer ajuda direta para destravar agora, o Plano Aceleração
-              vai se pagar já no primeiro Hot Seat."
-            </blockquote>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* FAQ */}
-      <section className="border-t border-border bg-surface">
-        <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-          <h2 className="text-3xl font-bold sm:text-4xl">Perguntas frequentes</h2>
-          <Accordion type="single" collapsible className="mt-8">
-            {FAQ.map(({ q, a }) => (
-              <AccordionItem key={q} value={q}>
-                <AccordionTrigger className="text-left text-base font-semibold">
-                  {q}
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">{a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
+        <section className="mx-auto max-w-3xl px-4 py-24 sm:px-6">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Ainda tem dúvidas?"
+              title="Antes de entrar, vale saber."
+              align="center"
+            />
+          </Reveal>
+          <Reveal delay={100}>
+            <Accordion type="single" collapsible className="mt-10">
+              {FAQ.map(({ q, a }) => (
+                <AccordionItem key={q} value={q}>
+                  <AccordionTrigger className="text-left text-base font-semibold">
+                    {q}
+                  </AccordionTrigger>
+                  <AccordionContent className="leading-7 text-muted-foreground">
+                    {a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </Reveal>
+        </section>
 
-      {/* Final CTA */}
-      <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
-        <h2 className="mx-auto max-w-2xl text-3xl font-bold sm:text-4xl">
-          A média já tem gente demais. <span className="text-primary">Falta quem ouse.</span>
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          Faça parte do Ousados. O próximo passo é seu.
-        </p>
-        <Button asChild variant="hero" size="lg" className="mt-8">
-          <a href="#preco">Quero fazer parte do movimento</a>
-        </Button>
-      </section>
+        <section className="px-4 pb-24 sm:px-6">
+          <Reveal>
+            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-header px-6 py-16 text-center text-header-foreground sm:px-12 sm:py-20">
+              <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-primary/20 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-32 -right-20 size-80 rounded-full bg-brand-blue/60 blur-3xl" />
+              <div className="relative">
+                <BookOpenCheck className="mx-auto size-10 text-primary" />
+                <h2 className="mx-auto mt-6 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">
+                  O próximo nível do seu negócio começa com o que você aprende agora.
+                </h2>
+                <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-header-foreground/70">
+                  Entre para a 4MEI e construa uma rotina de conhecimento, aplicação e
+                  desenvolvimento.
+                </p>
+                <Button asChild variant="hero" size="lg" className="mt-8">
+                  <a href="#preco">Quero fazer parte da 4MEI</a>
+                </Button>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </main>
 
       <SiteFooter />
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 shadow-lg backdrop-blur md:hidden">
+        <Button asChild variant="hero" className="w-full">
+          <a href="#preco">Ver planos da 4MEI</a>
+        </Button>
+      </div>
     </div>
   );
 }

@@ -110,7 +110,7 @@ export function defaultPaymentSettings(baseUrl = ""): PaymentSettings {
     subscriptionPlanId: "",
     subscriptionPriceCents: SUBSCRIPTION_PRICE_CENTS,
     pixKey: "",
-    statementDescriptor: "OUSADOS",
+    statementDescriptor: "4MEI",
     notificationUrl: mercadoPagoWebhookUrl(baseUrl),
     updatedAt: null,
   };

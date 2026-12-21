@@ -19,8 +19,8 @@ export const Route = createFileRoute("/admin/entrar")({
     typeof search["redirect"] === "string" ? { redirect: search["redirect"] } : {},
   head: () => ({
     meta: [
-      { title: "Acesso administrativo — Ousados" },
-      { name: "description", content: "Área restrita da equipe Ousados." },
+      { title: "Acesso administrativo — 4MEI" },
+      { name: "description", content: "Área restrita da equipe 4MEI." },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -161,7 +161,7 @@ function AdminEntrarPage() {
       subtitle={
         isSignup
           ? "Crie a conta de administrador com o e-mail de proprietário."
-          : "Área restrita da equipe Ousados. Entre com seu e-mail e senha de administrador."
+          : "Área restrita da equipe 4MEI. Entre com seu e-mail e senha de administrador."
       }
       footer={
         <>

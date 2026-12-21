@@ -16,3 +16,17 @@ export function bannerImageOptions(value: string) {
     retry: 1,
   });
 }
+export function bannerVideoOptions(value: string) {
+  return queryOptions({
+    queryKey: ["banner-video", value],
+    queryFn: async () => {
+      const url = await resolveStorageUrl(value, "banner-videos");
+      if (!url) throw new Error("Não foi possível carregar o vídeo do banner.");
+      return url;
+    },
+    initialData: isExternalUrl(value) ? value : undefined,
+    staleTime: 45 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    retry: 1,
+  });
+}

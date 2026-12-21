@@ -20,13 +20,13 @@ import { firstName, formatBRL } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/programas/")({
   head: () => ({
     meta: [
-      { title: "Programas — Ousados" },
+      { title: "Programas — 4MEI" },
       {
         name: "description",
         content:
           "Programas práticos para empreendedores: conhecimento que vira decisão certa para crescer o seu negócio.",
       },
-      { property: "og:title", content: "Programas — Ousados" },
+      { property: "og:title", content: "Programas — 4MEI" },
       { property: "og:description", content: "Cursos práticos para tirar seu negócio do papel." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

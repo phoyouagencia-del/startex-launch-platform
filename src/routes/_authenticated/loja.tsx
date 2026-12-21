@@ -20,12 +20,12 @@ import {
 export const Route = createFileRoute("/_authenticated/loja")({
   head: () => ({
     meta: [
-      { title: "Loja — Ousados" },
+      { title: "Loja — 4MEI" },
       {
         name: "description",
         content: "Ebooks, planilhas, apresentações e ferramentas online para empreendedores.",
       },
-      { property: "og:title", content: "Loja — Ousados" },
+      { property: "og:title", content: "Loja — 4MEI" },
       {
         property: "og:description",
         content: "Ebooks, planilhas, apresentações e ferramentas online para empreendedores.",

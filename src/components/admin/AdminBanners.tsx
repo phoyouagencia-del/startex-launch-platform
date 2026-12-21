@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Image as ImageIcon, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { Image as ImageIcon, Loader2, Pencil, Plus, Trash2, Upload, Video, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { BannerImage } from "@/components/banners/BannerCarousel";
+import { BannerImage, BannerVideo } from "@/components/banners/BannerCarousel";
 import { useAdminBanners } from "@/hooks/use-banners";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -26,7 +26,10 @@ import {
   adminBannersKey,
   bannersKey,
   isValidBannerImage,
+  isValidBannerVideoFile,
+  isValidBannerVideoResolution,
   uploadBannerImage,
+  uploadBannerVideo,
   type Banner,
 } from "@/lib/banners";
 
@@ -34,6 +37,23 @@ function normalizeLink(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
+function readVideoSize(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.onloadedmetadata = () => {
+      resolve({ width: video.videoWidth, height: video.videoHeight });
+      URL.revokeObjectURL(url);
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("unreadable"));
+    };
+    video.src = url;
+  });
 }
 
 function toOrder(value: string): number {
@@ -49,6 +69,9 @@ export function AdminBanners() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const [videoPath, setVideoPath] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -69,6 +92,7 @@ export function AdminBanners() {
     setLinkUrl("");
     setSortOrder("0");
     setImagePath("");
+    setVideoPath("");
     setActive(true);
     setOpen(true);
   }
@@ -80,6 +104,7 @@ export function AdminBanners() {
     setLinkUrl(banner.link_url || "");
     setSortOrder(String(banner.sort_order ?? 0));
     setImagePath(banner.image_url || "");
+    setVideoPath(banner.video_url || "");
     setActive(banner.active);
     setOpen(true);
   }
@@ -102,9 +127,37 @@ export function AdminBanners() {
     }
   }
 
+  async function onUploadVideo(file: File) {
+    const problem = isValidBannerVideoFile(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    try {
+      const { width, height } = await readVideoSize(file);
+      const sizeProblem = isValidBannerVideoResolution(width, height);
+      if (sizeProblem) {
+        toast.error(sizeProblem);
+        return;
+      }
+    } catch {
+      // Some formats (e.g. MOV) can't be inspected in every browser; let the upload continue.
+    }
+    setUploadingVideo(true);
+    try {
+      const path = await uploadBannerVideo(file);
+      setVideoPath(path);
+      toast.success("Vídeo enviado.");
+    } catch {
+      toast.error("Falha no envio do vídeo. Tente novamente.");
+    } finally {
+      setUploadingVideo(false);
+    }
+  }
+
   async function save() {
-    if (!imagePath.trim()) {
-      toast.error("Envie a imagem do banner.");
+    if (!imagePath.trim() && !videoPath.trim()) {
+      toast.error("Envie uma imagem ou um vídeo para o banner.");
       return;
     }
     setSaving(true);
@@ -114,6 +167,7 @@ export function AdminBanners() {
       link_url: normalizeLink(linkUrl),
       sort_order: toOrder(sortOrder),
       image_url: imagePath.trim(),
+      video_url: videoPath.trim() || null,
       active,
     };
     const query = editing
@@ -187,11 +241,15 @@ export function AdminBanners() {
               className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row"
             >
               <div className="aspect-[16/5] w-full max-w-[220px] shrink-0 overflow-hidden rounded-xl bg-surface-raised">
-                <BannerImage
-                  value={banner.image_url}
-                  alt={banner.title || "Banner"}
-                  className="h-full w-full object-cover"
-                />
+                {banner.video_url ? (
+                  <BannerVideo value={banner.video_url} className="h-full w-full object-cover" />
+                ) : (
+                  <BannerImage
+                    value={banner.image_url}
+                    alt={banner.title || "Banner"}
+                    className="h-full w-full object-cover"
+                  />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -317,11 +375,66 @@ export function AdminBanners() {
                     Dimensão recomendada: {BANNER_RECOMMENDED_WIDTH} × {BANNER_RECOMMENDED_HEIGHT}{" "}
                     pixels.
                   </p>
-                  {!imagePath && (
+                  {!imagePath && !videoPath && (
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <ImageIcon className="size-3" /> A imagem é obrigatória.
+                      <ImageIcon className="size-3" /> Envie uma imagem ou um vídeo.
                     </p>
                   )}
+                </div>
+              </div>
+            </div>
+
+            <div className="sm:col-span-2 space-y-2 rounded-xl border border-border p-3">
+              <Label>Vídeo do banner (opcional, até 4K)</Label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="aspect-[16/5] w-full max-w-xs overflow-hidden rounded-xl bg-surface-raised">
+                  {videoPath ? (
+                    <BannerVideo value={videoPath} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                      <Video className="size-8" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 space-y-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => videoRef.current?.click()}
+                      disabled={uploadingVideo}
+                    >
+                      {uploadingVideo ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Upload className="size-4" />
+                      )}
+                      {uploadingVideo ? "Enviando vídeo..." : "Enviar vídeo"}
+                    </Button>
+                    {videoPath && !uploadingVideo && (
+                      <Button type="button" variant="ghost" onClick={() => setVideoPath("")}>
+                        <X className="size-4" /> Remover vídeo
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={videoRef}
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) void onUploadVideo(file);
+                      e.target.value = "";
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Formatos: MP4, WebM ou MOV. Resolução máxima 4K (3840 × 2160), até 2 GB.
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    O vídeo toca sem som e em repetição no lugar da imagem. Arquivos grandes podem
+                    demorar para enviar e carregar.
+                  </p>
                 </div>
               </div>
             </div>
@@ -330,7 +443,7 @@ export function AdminBanners() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button onClick={() => void save()} disabled={saving || uploading}>
+            <Button onClick={() => void save()} disabled={saving || uploading || uploadingVideo}>
               {saving ? "Salvando..." : "Salvar banner"}
             </Button>
           </DialogFooter>

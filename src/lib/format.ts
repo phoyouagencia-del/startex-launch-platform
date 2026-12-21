@@ -1,5 +1,5 @@
-/** Mensalidade da assinatura Ousados, em centavos de R$. */
-export const SUBSCRIPTION_PRICE_CENTS = 29700;
+/** Mensalidade da assinatura 4MEI, em centavos de R$. */
+export const SUBSCRIPTION_PRICE_CENTS = 16700;
 
 export const SUBSCRIPTION_PLANS = {
   clube: { label: "Plano Clube", priceCents: 9700 },

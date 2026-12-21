@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image as ImageIcon } from "lucide-react";
-import { bannerImageOptions } from "@/lib/banner-images";
+import { bannerImageOptions, bannerVideoOptions } from "@/lib/banner-images";
 import type { Banner } from "@/lib/banners";
 
 export function BannerImage({
@@ -40,13 +40,41 @@ export function BannerImage({
   );
 }
 
+export function BannerVideo({
+  value,
+  className,
+  onLoad,
+}: {
+  value: string;
+  className?: string;
+  onLoad?: () => void;
+}) {
+  const { data: src } = useQuery(bannerVideoOptions(value));
+  if (!src) {
+    return <div className="h-full w-full animate-pulse bg-surface-raised" />;
+  }
+  return (
+    <video
+      src={src}
+      className={className}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      onLoadedData={onLoad}
+    />
+  );
+}
+
 export function BannerCarousel({ banners }: { banners: Banner[] }) {
   const [index, setIndex] = useState(0);
   const [loadedImage, setLoadedImage] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const count = banners.length;
   const banner = banners[index] ?? banners[0];
-  const nextImage = count > 1 ? banners[(index + 1) % count]?.image_url : undefined;
+  const nextBanner = count > 1 ? banners[(index + 1) % count] : undefined;
+  const nextImage = nextBanner && !nextBanner.video_url ? nextBanner.image_url : undefined;
 
   useEffect(() => {
     if (!nextImage || loadedImage !== banner?.image_url) return;
@@ -83,6 +111,14 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
   if (!banner) return null;
   const media = (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm md:aspect-[16/5]">
+      {banner.video_url ? (
+        <BannerVideo
+          key={banner.video_url}
+          value={banner.video_url}
+          className="h-full w-full object-cover"
+          onLoad={() => setLoadedImage(banner.image_url)}
+        />
+      ) : (
       <BannerImage
         key={banner.image_url}
         value={banner.image_url}
@@ -91,6 +127,7 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
         priority
         onLoad={() => setLoadedImage(banner.image_url)}
       />
+      )}
       {(banner.title || banner.description) && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 md:p-6">
           {banner.title && (

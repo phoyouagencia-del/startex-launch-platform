@@ -5,6 +5,7 @@ export type Banner = {
   title: string;
   description: string;
   image_url: string;
+  video_url: string | null;
   link_url: string | null;
   active: boolean;
   sort_order: number;
@@ -50,6 +51,41 @@ export async function uploadBannerImage(file: File): Promise<string> {
     .from(BANNER_IMAGE_BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
   if (error || !data) throw error ?? new Error("Falha no envio da imagem.");
+  return data.path;
+}
+
+export const BANNER_VIDEO_BUCKET = "banner-videos";
+export const BANNER_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
+export const MAX_BANNER_VIDEO_BYTES = 2 * 1024 * 1024 * 1024;
+export const MAX_BANNER_VIDEO_WIDTH = 3840;
+export const MAX_BANNER_VIDEO_HEIGHT = 2160;
+
+export function isValidBannerVideoFile(file: Pick<File, "type" | "size">): string | null {
+  if (!BANNER_VIDEO_TYPES.includes(file.type)) {
+    return "Formato inválido. Envie um vídeo MP4, WebM ou MOV.";
+  }
+  if (file.size > MAX_BANNER_VIDEO_BYTES) return "O vídeo deve ter no máximo 2 GB.";
+  return null;
+}
+
+// Accept up to 4K in either orientation.
+export function isValidBannerVideoResolution(width: number, height: number): string | null {
+  const long = Math.max(width, height);
+  const short = Math.min(width, height);
+  if (long > MAX_BANNER_VIDEO_WIDTH || short > MAX_BANNER_VIDEO_HEIGHT) {
+    return "A resolução máxima do vídeo é 4K (3840 × 2160).";
+  }
+  return null;
+}
+
+export async function uploadBannerVideo(file: File): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  const safeExt = ext && /^(mp4|webm|mov)$/.test(ext) ? ext : "mp4";
+  const path = `banners/${Date.now()}-${crypto.randomUUID()}.${safeExt}`;
+  const { data, error } = await supabase.storage
+    .from(BANNER_VIDEO_BUCKET)
+    .upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
+  if (error || !data) throw error ?? new Error("Falha no envio do vídeo.");
   return data.path;
 }
 

@@ -94,8 +94,8 @@ import {
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "Admin - Ousados" },
-      { name: "description", content: "Painel administrativo da plataforma Ousados." },
+      { title: "Admin - 4MEI" },
+      { name: "description", content: "Painel administrativo da plataforma 4MEI." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -2151,7 +2151,7 @@ function AdminStudents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `alunos-startex-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `alunos-4mei-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -2289,7 +2289,7 @@ function AdminOrders() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vendas-startex-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `vendas-4mei-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
