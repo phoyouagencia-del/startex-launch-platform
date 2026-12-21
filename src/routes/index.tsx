@@ -152,10 +152,6 @@ const PLANS: {
     benefitsTitle: "O que está incluso:",
     benefits: [
       {
-        label: "Trilhas de Execução Rápida",
-        text: "Acesso ilimitado às aulas gravadas de 20 minutos (Vendas, Marketing, Finanças, Gestão e IA).",
-      },
-      {
         label: "Aulas ao Vivo com Especialistas",
         text: "Participe das aulas semanais ao vivo com praticantes de mercado, tire dúvidas no chat e assista depois às gravações salvas.",
       },
@@ -169,7 +165,7 @@ const PLANS: {
       },
       {
         label: "Acesso ao Marketplace Interno",
-        text: "Divulgue seus produtos ou serviços para toda a base e contrate fornecedores confiáveis.",
+        text: "Adquira produtos e serviços de fornecedores confiáveis e encontre soluções para o seu negócio.",
       },
       {
         label: "Sessão Mensal de Networking (Ao Vivo)",
@@ -195,7 +191,7 @@ const PLANS: {
       },
       {
         label: "Destaque no Marketplace Interno",
-        text: "Seu perfil e oferta aparecem no topo da vitrine com selo de Membro Aceleração para gerar mais visibilidade.",
+        text: "Acesso antecipado a produtos e serviços em destaque no Marketplace, com condições exclusivas para Membros Aceleração.",
       },
       {
         label: "Prioridade nas Perguntas ao Vivo",
