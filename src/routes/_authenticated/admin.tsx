@@ -70,6 +70,19 @@ import {
   type SessionType,
 } from "@/lib/sessions";
 import {
+  adminRecordedLessonsKey,
+  adminRecordedTracksKey,
+  deleteRecordedLesson,
+  deleteRecordedTrack,
+  fetchAdminRecordedLessons,
+  fetchAdminRecordedTracks,
+  recordedKey,
+  saveRecordedLesson,
+  saveRecordedTrack,
+  type RecordedLesson,
+  type RecordedTrack,
+} from "@/lib/recorded";
+import {
   PRODUCT_TYPE_LABEL,
   effectivePriceCents,
   productTypeLabel,
@@ -171,6 +184,9 @@ function AdminPage() {
           <TabsTrigger value="aulas">
             <Clapperboard className="mr-2 size-4" /> Programas
           </TabsTrigger>
+          <TabsTrigger value="gravadas">
+            <PlayCircle className="mr-2 size-4" /> Aulas gravadas
+          </TabsTrigger>
           <TabsTrigger value="lives">
             <Radio className="mr-2 size-4" /> Lives
           </TabsTrigger>
@@ -204,6 +220,9 @@ function AdminPage() {
         </TabsList>
         <TabsContent value="aulas" className="mt-6">
           <AdminAulas />
+        </TabsContent>
+        <TabsContent value="gravadas" className="mt-6">
+          <AdminRecorded />
         </TabsContent>
         <TabsContent value="lives" className="mt-6">
           <AdminLives />
@@ -1219,6 +1238,247 @@ function AdminAulas() {
             <Button onClick={saveLesson} disabled={savingLesson}>
               {savingLesson ? "Salvando..." : "Salvar aula"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function AdminRecorded() {
+  const qc = useQueryClient();
+  const tracksQ = useQuery({ queryKey: adminRecordedTracksKey, queryFn: fetchAdminRecordedTracks });
+  const lessonsQ = useQuery({ queryKey: adminRecordedLessonsKey, queryFn: fetchAdminRecordedLessons });
+
+  const [trackOpen, setTrackOpen] = useState(false);
+  const [editingTrack, setEditingTrack] = useState<RecordedTrack | null>(null);
+  const [tTitle, setTTitle] = useState("");
+  const [tDesc, setTDesc] = useState("");
+  const [tPublished, setTPublished] = useState(true);
+  const [savingTrack, setSavingTrack] = useState(false);
+
+  const [lessonOpen, setLessonOpen] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<RecordedLesson | null>(null);
+  const [lTrack, setLTrack] = useState("");
+  const [lTitle, setLTitle] = useState("");
+  const [lDesc, setLDesc] = useState("");
+  const [lThumb, setLThumb] = useState("");
+  const [lVideoUrl, setLVideoUrl] = useState("");
+  const [lVideoPath, setLVideoPath] = useState("");
+  const [lPublished, setLPublished] = useState(true);
+  const [savingLesson, setSavingLesson] = useState(false);
+  const [thumbProgress, setThumbProgress] = useState<number | null>(null);
+  const [videoProgress, setVideoProgress] = useState<number | null>(null);
+  const thumbRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+
+  function invalidate() {
+    qc.invalidateQueries({ queryKey: adminRecordedTracksKey });
+    qc.invalidateQueries({ queryKey: adminRecordedLessonsKey });
+    qc.invalidateQueries({ queryKey: recordedKey });
+  }
+
+  function openNewTrack() { setEditingTrack(null); setTTitle(""); setTDesc(""); setTPublished(true); setTrackOpen(true); }
+  function openEditTrack(t: RecordedTrack) { setEditingTrack(t); setTTitle(t.title); setTDesc(t.description||""); setTPublished(t.published); setTrackOpen(true); }
+  async function saveTrack() {
+    if (!tTitle.trim()) { toast.error("Informe o nome da trilha."); return; }
+    setSavingTrack(true);
+    try {
+      const maxPos = Math.max(0, ...(tracksQ.data ?? []).map((x) => x.position));
+      await saveRecordedTrack({ id: editingTrack?.id, title: tTitle, description: tDesc, published: tPublished, position: editingTrack?.position ?? maxPos + 1 });
+      toast.success("Trilha salva."); setTrackOpen(false); invalidate();
+    } catch { toast.error("Erro ao salvar trilha."); } finally { setSavingTrack(false); }
+  }
+  async function removeTrack(t: RecordedTrack) {
+    if (!confirm(`Excluir a trilha "${t.title}" e suas aulas?`)) return;
+    try { await deleteRecordedTrack(t.id); toast.success("Trilha excluída."); invalidate(); } catch { toast.error("Não foi possível excluir a trilha."); }
+  }
+  async function moveTrack(t: RecordedTrack, dir: -1|1) {
+    const list = [...(tracksQ.data ?? [])]; const i=list.findIndex(x=>x.id===t.id); const j=i+dir; if(j<0||j>=list.length) return;
+    const a=list[i]!, b=list[j]!;
+    await Promise.all([supabase.from("recorded_tracks" as any).update({position:b.position}).eq("id",a.id), supabase.from("recorded_tracks" as any).update({position:a.position}).eq("id",b.id)]);
+    invalidate();
+  }
+
+  function openNewLesson(trackId?: string) {
+    setEditingLesson(null); setLTrack(trackId || tracksQ.data?.[0]?.id || ""); setLTitle(""); setLDesc(""); setLThumb(""); setLVideoUrl(""); setLVideoPath(""); setLPublished(true); setLessonOpen(true);
+  }
+  function openEditLesson(l: RecordedLesson) {
+    setEditingLesson(l); setLTrack(l.track_id); setLTitle(l.title); setLDesc(l.description||""); setLThumb(l.thumbnail_url||""); setLVideoUrl(l.video_url||""); setLVideoPath(l.video_path||""); setLPublished(l.published); setLessonOpen(true);
+  }
+  async function saveLesson() {
+    if (!lTitle.trim()) { toast.error("Informe o nome da aula."); return; }
+    if (!lTrack) { toast.error("Selecione uma trilha."); return; }
+    setSavingLesson(true);
+    try {
+      const maxPos = Math.max(0, ...(lessonsQ.data ?? []).filter((x)=>x.track_id===lTrack).map((x)=>x.position));
+      await saveRecordedLesson({ id: editingLesson?.id, track_id: lTrack, title: lTitle, description: lDesc, thumbnail_url: lThumb, video_url: lVideoUrl, video_path: lVideoPath, published: lPublished, position: editingLesson?.position ?? maxPos + 1 });
+      toast.success("Aula gravada salva."); setLessonOpen(false); invalidate();
+    } catch (e) { console.error(e); toast.error("Erro ao salvar aula gravada."); } finally { setSavingLesson(false); }
+  }
+  async function removeLesson(l: RecordedLesson) {
+    if (!confirm(`Excluir a aula "${l.title}"?`)) return;
+    try { await deleteRecordedLesson(l.id); toast.success("Aula excluída."); invalidate(); } catch { toast.error("Não foi possível excluir a aula."); }
+  }
+  async function moveLesson(l: RecordedLesson, dir: -1|1) {
+    const list = (lessonsQ.data ?? []).filter(x=>x.track_id===l.track_id); const i=list.findIndex(x=>x.id===l.id); const j=i+dir; if(j<0||j>=list.length) return;
+    const a=list[i]!, b=list[j]!;
+    await Promise.all([supabase.from("recorded_lessons" as any).update({position:b.position}).eq("id",a.id), supabase.from("recorded_lessons" as any).update({position:a.position}).eq("id",b.id)]);
+    invalidate();
+  }
+
+  async function onUploadThumb(file: File) {
+    setThumbProgress(0);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `gravadas/thumbs/${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+      const res = await uploadWithProgress("capas", path, file, setThumbProgress);
+      setLThumb(res.path); toast.success("Thumbnail enviada.");
+    } catch { toast.error("Falha no upload da thumbnail."); } finally { setThumbProgress(null); }
+  }
+  async function onUploadVideo(file: File) {
+    setVideoProgress(0);
+    try {
+      const ext = file.name.split(".").pop() || "mp4";
+      const path = `gravadas/videos/${Date.now()}-${slugify(file.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+      const res = await uploadWithProgress("videos", path, file, setVideoProgress);
+      setLVideoPath(res.path); toast.success("Vídeo enviado.");
+    } catch { toast.error("Falha no upload do vídeo. Para arquivos grandes, use link do YouTube."); } finally { setVideoProgress(null); }
+  }
+
+  const tracks = tracksQ.data ?? [];
+  const lessons = lessonsQ.data ?? [];
+  const loading = tracksQ.isLoading || lessonsQ.isLoading;
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        Aqui você cadastra as <strong>aulas ao vivo gravadas</strong>. Crie <strong>trilhas</strong> e adicione os vídeos de cada trilha (thumbnail, nome, descrição e vídeo). Essa seção aparece na área de membros entre as boas-vindas e os programas.
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-xl font-semibold">Trilhas de aulas gravadas</h2>
+          <p className="text-sm text-muted-foreground">Organize as gravações por trilha, no estilo Netflix.</p>
+        </div>
+        <Button onClick={openNewTrack}><Plus className="size-4" /> Nova trilha</Button>
+      </div>
+
+      {loading && <Skeleton className="h-32 w-full rounded-2xl" />}
+      {tracksQ.isError && <p className="text-sm text-destructive">Não foi possível carregar as trilhas gravadas (confira se a tabela recorded_tracks existe no banco).</p>}
+
+      {tracks.map((t, i) => {
+        const tLessons = lessons.filter((l) => l.track_id === t.id).sort((a,b)=>a.position-b.position);
+        return (
+          <div key={t.id} className="rounded-2xl border border-border bg-card p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-semibold">{t.title}</h3>
+                  <Badge variant={t.published ? "default" : "secondary"}>{t.published ? "Publicada" : "Rascunho"}</Badge>
+                  <span className="text-xs text-muted-foreground">{tLessons.length} aula(s)</span>
+                </div>
+                {t.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{t.description}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => moveTrack(t,-1)} disabled={i===0}><ArrowUp className="size-4" /></Button>
+                <Button size="sm" variant="outline" onClick={() => moveTrack(t,1)} disabled={i===tracks.length-1}><ArrowDown className="size-4" /></Button>
+                <Button size="sm" variant="outline" onClick={() => openNewLesson(t.id)}><Plus className="size-4" /> Aula</Button>
+                <Button size="sm" variant="outline" onClick={() => openEditTrack(t)}><Pencil className="size-4" /></Button>
+                <Button size="sm" variant="ghost" onClick={() => removeTrack(t)}><Trash2 className="size-4" /></Button>
+              </div>
+            </div>
+
+            {tLessons.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">Nenhuma aula nesta trilha ainda.</p>
+            ) : (
+              <div className="mt-3 space-y-2">
+                {tLessons.map((l, li) => (
+                  <div key={l.id} className="flex flex-col gap-2 rounded-xl bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {l.thumbnail_url ? <img src={l.thumbnail_url} alt="" className="h-12 w-20 rounded-md object-cover bg-muted" /> : <div className="h-12 w-20 rounded-md bg-muted" />}
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{li+1}. {l.title}</p>
+                        <div className="mt-1 flex flex-wrap gap-1 text-xs">
+                          <Badge variant={l.published ? "default" : "secondary"}>{l.published ? "Publicada" : "Rascunho"}</Badge>
+                          <span className="text-muted-foreground">{l.video_url ? "Link" : l.video_path ? "Upload" : "Sem vídeo"}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      <Button size="icon" variant="ghost" onClick={() => moveLesson(l,-1)} disabled={li===0}><ArrowUp className="size-4" /></Button>
+                      <Button size="icon" variant="ghost" onClick={() => moveLesson(l,1)} disabled={li===tLessons.length-1}><ArrowDown className="size-4" /></Button>
+                      <Button size="sm" variant="outline" onClick={() => openEditLesson(l)}><Pencil className="size-4" /> Editar</Button>
+                      <Button size="sm" variant="ghost" onClick={() => removeLesson(l)}><Trash2 className="size-4" /></Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {!loading && tracks.length === 0 && !tracksQ.isError && (
+        <p className="text-muted-foreground">Nenhuma trilha criada. Comece criando uma trilha para adicionar as aulas gravadas.</p>
+      )}
+
+      <Dialog open={trackOpen} onOpenChange={setTrackOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{editingTrack ? "Editar trilha" : "Nova trilha"}</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            <div><Label>Nome da trilha</Label><Input value={tTitle} onChange={(e)=>setTTitle(e.target.value)} placeholder="Ex.: Aulas ao vivo de março" /></div>
+            <div><Label>Descrição (opcional)</Label><Textarea value={tDesc} onChange={(e)=>setTDesc(e.target.value)} rows={3} /></div>
+            <div className="flex items-center gap-2"><Switch checked={tPublished} onCheckedChange={setTPublished} /><Label>Publicada</Label></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={()=>setTrackOpen(false)}>Cancelar</Button>
+            <Button onClick={saveTrack} disabled={savingTrack}>{savingTrack ? "Salvando..." : "Salvar"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={lessonOpen} onOpenChange={setLessonOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader><DialogTitle>{editingLesson ? "Editar aula gravada" : "Nova aula gravada"}</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            <div>
+              <Label>Trilha</Label>
+              <Select value={lTrack} onValueChange={setLTrack}>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="Selecione a trilha" /></SelectTrigger>
+                <SelectContent>{tracks.map((t)=>(<SelectItem key={t.id} value={t.id}>{t.title}</SelectItem>))}</SelectContent>
+              </Select>
+            </div>
+            <div><Label>Nome da aula</Label><Input value={lTitle} onChange={(e)=>setLTitle(e.target.value)} /></div>
+            <div><Label>Descrição</Label><Textarea value={lDesc} onChange={(e)=>setLDesc(e.target.value)} rows={4} /></div>
+            <div>
+              <Label>Thumbnail (URL ou upload)</Label>
+              <div className="mt-1 flex gap-2">
+                <Input value={lThumb} onChange={(e)=>setLThumb(e.target.value)} placeholder="https://... ou caminho no storage" />
+                <Button type="button" variant="outline" onClick={()=>thumbRef.current?.click()} disabled={thumbProgress!==null}><Upload className="size-4" /></Button>
+                <input ref={thumbRef} type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && onUploadThumb(e.target.files[0])} />
+              </div>
+              {thumbProgress !== null && <div className="mt-2"><Progress value={thumbProgress} /><p className="mt-1 text-xs text-muted-foreground">{thumbProgress}%</p></div>}
+            </div>
+            <div>
+              <Label>Vídeo (link do YouTube/Vimeo)</Label>
+              <Input value={lVideoUrl} onChange={(e)=>setLVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+            <div>
+              <Label>Ou upload de vídeo</Label>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" onClick={()=>videoRef.current?.click()} disabled={videoProgress!==null}><Upload className="size-4" /> Enviar vídeo</Button>
+                {lVideoPath && <span className="max-w-[260px] truncate text-xs text-muted-foreground">{lVideoPath}</span>}
+              </div>
+              <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={(e)=>e.target.files?.[0] && onUploadVideo(e.target.files[0])} />
+              {videoProgress !== null && <div className="mt-2"><Progress value={videoProgress} /><p className="mt-1 text-xs text-muted-foreground">Enviando: {videoProgress}%</p></div>}
+              <p className="mt-1 text-xs text-muted-foreground">Para vídeos grandes, prefira o link do YouTube.</p>
+            </div>
+            <div className="flex items-center gap-2"><Switch checked={lPublished} onCheckedChange={setLPublished} /><Label>Publicada</Label></div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={()=>setLessonOpen(false)}>Cancelar</Button>
+            <Button onClick={saveLesson} disabled={savingLesson}>{savingLesson ? "Salvando..." : "Salvar aula"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -2349,3 +2609,7 @@ function AdminOrders() {
     </div>
   );
 }
+
+
+
+

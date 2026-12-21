@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, PlayCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, Play, PlayCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { BannerCarousel } from "@/components/banners/BannerCarousel";
@@ -7,6 +7,8 @@ import { useBanners } from "@/hooks/use-banners";
 import { useMember } from "@/hooks/use-member";
 import { useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
+import { useRecordedLibrary } from "@/hooks/use-recorded";
+import type { RecordedLesson, RecordedTrackWithLessons } from "@/lib/recorded";
 import {
   programPriceCents,
   programProfessor,
@@ -15,7 +17,7 @@ import {
   programAdminBypass,
   type ProgramExtras,
 } from "@/lib/programs";
-import { firstName, formatBRL } from "@/lib/format";
+import { firstName, formatBRL, formatDuration } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/programas/")({
   head: () => ({
@@ -42,10 +44,12 @@ function ProgramasPage() {
   const catalog = useCatalog();
   const banners = useBanners();
   const { purchased, isAdmin } = usePurchasedTrackIds();
+  const recorded = useRecordedLibrary();
   const adminBypass = programAdminBypass(isAdmin);
   const name = firstName(member.data?.nome);
 
   const programs = (catalog.data?.tracks ?? []) as ProgramView[];
+  const recordedTracks = recorded.data ?? [];
 
   return (
     <div className="space-y-10 pb-16">
@@ -72,6 +76,13 @@ function ProgramasPage() {
           e soluções orientadas a resultados.
         </p>
       </div>
+
+      <RecordedSection
+        loading={recorded.isLoading}
+        error={recorded.isError}
+        tracks={recordedTracks}
+        onRetry={() => recorded.refetch()}
+      />
 
       {catalog.isLoading && <ProgramGridSkeleton />}
 
@@ -178,6 +189,127 @@ function ProgramCard({ program, owned }: { program: ProgramView; owned: boolean 
             {owned ? "Assistir" : "Ver programa"}
           </span>
         </div>
+      </div>
+    </Link>
+  );
+}
+
+function RecordedSection({
+  loading,
+  error,
+  tracks,
+  onRetry,
+}: {
+  loading: boolean;
+  error: boolean;
+  tracks: RecordedTrackWithLessons[];
+  onRetry: () => void;
+}) {
+  const hasAny = tracks.some((t) => t.lessons.length > 0);
+  return (
+    <section className="space-y-5 px-4 sm:px-8">
+      <div>
+        <h2 className="text-xl font-bold sm:text-2xl">Aulas gravadas</h2>
+        <p className="text-sm text-muted-foreground">
+          Assista às aulas ao vivo que já aconteceram, organizadas por trilhas.
+        </p>
+      </div>
+
+      {loading && (
+        <div className="space-y-4">
+          <Skeleton className="h-6 w-48" />
+          <div className="flex gap-4 overflow-hidden">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="w-[260px] shrink-0 space-y-2 sm:w-[300px]">
+                <Skeleton className="aspect-video w-full rounded-xl" />
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-center gap-3 rounded-xl border border-destructive/40 bg-card p-4">
+          <AlertCircle className="size-5 text-destructive" />
+          <p className="flex-1 text-sm">Não foi possível carregar as aulas gravadas.</p>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Tentar de novo
+          </Button>
+        </div>
+      )}
+
+      {!loading && !error && !hasAny && (
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
+          <Play className="mx-auto size-8 text-muted-foreground" />
+          <p className="mt-3 font-display text-base font-semibold">Nenhuma aula gravada disponível ainda</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            As gravações das aulas ao vivo aparecerão aqui em breve.
+          </p>
+        </div>
+      )}
+
+      {!loading &&
+        !error &&
+        tracks.map((track) =>
+          track.lessons.length === 0 ? null : (
+            <div key={track.id} className="space-y-3">
+              <div>
+                <h3 className="text-lg font-semibold">{track.title}</h3>
+                {track.description && (
+                  <p className="text-sm text-muted-foreground">{track.description}</p>
+                )}
+              </div>
+              <div className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:-mx-8 sm:px-8">
+                {track.lessons.map((lesson) => (
+                  <RecordedLessonCard key={lesson.id} lesson={lesson} trackTitle={track.title} />
+                ))}
+              </div>
+            </div>
+          ),
+        )}
+    </section>
+  );
+}
+
+function RecordedLessonCard({
+  lesson,
+  trackTitle,
+}: {
+  lesson: RecordedLesson;
+  trackTitle: string;
+}) {
+  return (
+    <Link
+      to="/aula-gravada/$id"
+      params={{ id: lesson.id }}
+      className="group block w-[260px] shrink-0 snap-start outline-none sm:w-[300px]"
+    >
+      <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-raised shadow-card transition-all duration-300 group-hover:scale-[1.03] group-hover:border-primary/60 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+        {lesson.thumbnail_url ? (
+          <img
+            src={lesson.thumbnail_url}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-brand opacity-40" />
+        )}
+        <div className="absolute inset-0 bg-card-shade" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-primary/90 text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100">
+            <Play className="size-5 fill-current" />
+          </span>
+        </div>
+      </div>
+      <div className="mt-2 px-0.5">
+        <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground/90 group-hover:text-foreground">
+          {lesson.title}
+        </p>
+        {lesson.description && (
+          <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{lesson.description}</p>
+        )}
       </div>
     </Link>
   );

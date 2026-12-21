@@ -31,6 +31,7 @@ import { Route as AuthenticatedProgramasRouteRouteImport } from './routes/_authe
 import { Route as AuthenticatedServicosRouteImport } from './routes/_authenticated/servicos'
 import { Route as AuthenticatedTrilhasRouteImport } from './routes/_authenticated/trilhas'
 import { Route as AdminEntrarRouteImport } from './routes/admin.entrar'
+import { Route as AuthenticatedAulaGravadaIdRouteImport } from './routes/_authenticated/aula-gravada.$id'
 import { Route as AuthenticatedAulaIdRouteImport } from './routes/_authenticated/aula.$id'
 import { Route as AuthenticatedLojaSlugRouteImport } from './routes/_authenticated/loja.$slug'
 import { Route as AuthenticatedProgramasIndexRouteImport } from './routes/_authenticated/programas.index'
@@ -149,6 +150,12 @@ const AdminEntrarRoute = AdminEntrarRouteImport.update({
   path: '/admin/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAulaGravadaIdRoute =
+  AuthenticatedAulaGravadaIdRouteImport.update({
+    id: '/aula-gravada/$id',
+    path: '/aula-gravada/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAulaIdRoute = AuthenticatedAulaIdRouteImport.update({
   id: '/aula/$id',
   path: '/aula/$id',
@@ -200,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/aula-gravada/$id': typeof AuthenticatedAulaGravadaIdRoute
   '/aula/$id': typeof AuthenticatedAulaIdRoute
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
@@ -227,6 +235,7 @@ export interface FileRoutesByTo {
   '/servicos': typeof AuthenticatedServicosRoute
   '/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/aula-gravada/$id': typeof AuthenticatedAulaGravadaIdRoute
   '/aula/$id': typeof AuthenticatedAulaIdRoute
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
@@ -257,6 +266,7 @@ export interface FileRoutesById {
   '/_authenticated/servicos': typeof AuthenticatedServicosRoute
   '/_authenticated/trilhas': typeof AuthenticatedTrilhasRoute
   '/admin/entrar': typeof AdminEntrarRoute
+  '/_authenticated/aula-gravada/$id': typeof AuthenticatedAulaGravadaIdRoute
   '/_authenticated/aula/$id': typeof AuthenticatedAulaIdRoute
   '/_authenticated/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/_authenticated/programas/$id': typeof AuthenticatedProgramasIdRoute
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
+    | '/aula-gravada/$id'
     | '/aula/$id'
     | '/loja/$slug'
     | '/programas/$id'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/servicos'
     | '/trilhas'
     | '/admin/entrar'
+    | '/aula-gravada/$id'
     | '/aula/$id'
     | '/loja/$slug'
     | '/programas/$id'
@@ -343,6 +355,7 @@ export interface FileRouteTypes {
     | '/_authenticated/servicos'
     | '/_authenticated/trilhas'
     | '/admin/entrar'
+    | '/_authenticated/aula-gravada/$id'
     | '/_authenticated/aula/$id'
     | '/_authenticated/loja/$slug'
     | '/_authenticated/programas/$id'
@@ -519,6 +532,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/aula-gravada/$id': {
+      id: '/_authenticated/aula-gravada/$id'
+      path: '/aula-gravada/$id'
+      fullPath: '/aula-gravada/$id'
+      preLoaderRoute: typeof AuthenticatedAulaGravadaIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/aula/$id': {
       id: '/_authenticated/aula/$id'
       path: '/aula/$id'
@@ -598,6 +618,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMuralRoute: typeof AuthenticatedMuralRoute
   AuthenticatedServicosRoute: typeof AuthenticatedServicosRoute
   AuthenticatedTrilhasRoute: typeof AuthenticatedTrilhasRoute
+  AuthenticatedAulaGravadaIdRoute: typeof AuthenticatedAulaGravadaIdRoute
   AuthenticatedAulaIdRoute: typeof AuthenticatedAulaIdRoute
 }
 
@@ -616,6 +637,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMuralRoute: AuthenticatedMuralRoute,
   AuthenticatedServicosRoute: AuthenticatedServicosRoute,
   AuthenticatedTrilhasRoute: AuthenticatedTrilhasRoute,
+  AuthenticatedAulaGravadaIdRoute: AuthenticatedAulaGravadaIdRoute,
   AuthenticatedAulaIdRoute: AuthenticatedAulaIdRoute,
 }
 
