@@ -157,15 +157,15 @@ const PLANS: {
       },
       {
         label: "Aulas ao Vivo com Especialistas",
-        text: "Participe das aulas semanais com praticantes de mercado e tire dúvidas no chat.",
+        text: "Participe das aulas semanais ao vivo com praticantes de mercado, tire dúvidas no chat e assista depois às gravações salvas.",
       },
       {
         label: "Materiais Prontos para Usar",
-        text: "Baixe planilhas, checklists, scripts e prompts validados.",
+        text: "Baixe planilhas, checklists, scripts e prompts validados à medida que novos conteúdos forem adicionados.",
       },
       {
         label: "Comunidade Exclusiva",
-        text: "Ambiente diário de troca, parcerias e apoio entre donos de negócios.",
+        text: "Grupo de WhatsApp para troca diária, parcerias e apoio entre donos de negócios.",
       },
       {
         label: "Acesso ao Marketplace Interno",
@@ -174,10 +174,6 @@ const PLANS: {
       {
         label: "Sessão Mensal de Networking (Ao Vivo)",
         text: "Encontro estruturado em salas simultâneas para apresentar sua empresa e fechar parcerias.",
-      },
-      {
-        label: "Descontos de Membro",
-        text: "Condições especiais nos cursos completos e consultorias dos especialistas parceiros.",
       },
     ],
     featured: false,
