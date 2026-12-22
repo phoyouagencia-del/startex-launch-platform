@@ -9,6 +9,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  MessagesSquare,
   Package,
   Radio,
   ShoppingBag,
