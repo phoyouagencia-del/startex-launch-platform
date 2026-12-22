@@ -1,5 +1,11 @@
 # 4MEI — roadmap
 
+## Mensalidade única e checkout
+
+- [ ] Exibir somente o plano Membro Fundador de R$ 97/mês com a nova copy
+- [ ] Direcionar o CTA ao Mercado Pago com cobrança recorrente de R$ 97
+- [ ] Testar preço, checkout e apresentação da seção em desktop e celular
+
 ## Rebrand 4MEI
 
 - [ ] Substituir o logotipo e o favicon pela arte 4MEI enviada

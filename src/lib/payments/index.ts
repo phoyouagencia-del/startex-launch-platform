@@ -26,7 +26,7 @@ export interface PaymentAdapter {
   ): Promise<{ url: string } | { unavailable: true; message: string }>;
 }
 
-export const STRIPE_PRICE_SUBSCRIPTION_BRL_167 = "price_4mei_167_brl_monthly";
+export const STRIPE_PRICE_SUBSCRIPTION_BRL_97 = "price_4mei_97_brl_monthly";
 
 export function isDemoMode(): boolean {
   return import.meta.env.MODE === "demo";

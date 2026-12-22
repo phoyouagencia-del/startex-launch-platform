@@ -152,24 +152,16 @@ export function buildPendingSubscriptionPayload(
   };
 }
 
-/** O Mercado Pago só aceita URLs de retorno https; fora disso usa o site publicado. */
+/** O Mercado Pago exige retorno https e recusa os hosts temporários com "--". */
 export function checkoutOrigin(requestOrigin: string | null | undefined): string {
-  const value = String(requestOrigin ?? "")
-    .trim()
-    .replace(/\/+$/, "");
-  if (value.startsWith("https://")) return value;
-  if (import.meta.env.MODE !== "production") {
-    try {
-      const parsed = new URL(value);
-      if (
-        parsed.protocol === "http:" &&
-        (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
-      ) {
-        return parsed.origin;
-      }
-    } catch {
-      return publishedAppUrl();
+  const value = String(requestOrigin ?? "").trim();
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "https:" && !parsed.hostname.includes("--")) {
+      return parsed.origin;
     }
+  } catch {
+    // Usa o endereço público abaixo quando a origem não é válida.
   }
   return publishedAppUrl();
 }

@@ -1,9 +1,8 @@
-/** Mensalidade da assinatura 4MEI, em centavos de R$. */
-export const SUBSCRIPTION_PRICE_CENTS = 16700;
+/** Mensalidade única da assinatura 4MEI, em centavos de R$. */
+export const SUBSCRIPTION_PRICE_CENTS = 9700;
 
 export const SUBSCRIPTION_PLANS = {
-  clube: { label: "Plano Clube", priceCents: 9700 },
-  aceleracao: { label: "Plano Aceleração", priceCents: 16700 },
+  clube: { label: "Membro Fundador", priceCents: SUBSCRIPTION_PRICE_CENTS },
 } as const;
 
 export type SubscriptionPlan = keyof typeof SUBSCRIPTION_PLANS;

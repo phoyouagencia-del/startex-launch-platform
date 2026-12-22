@@ -1,6 +1,6 @@
 begin;
 
-alter table public.payment_settings add column if not exists subscription_price_cents integer not null default 16700 check (subscription_price_cents >= 0);
+alter table public.payment_settings add column if not exists subscription_price_cents integer not null default 9700 check (subscription_price_cents >= 0);
 
 alter table public.products add column if not exists mercadopago_preference_id text;
 alter table public.products add column if not exists mercadopago_member_preference_id text;

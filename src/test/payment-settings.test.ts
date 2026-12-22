@@ -54,7 +54,7 @@ describe("payment settings", () => {
     expect(row["public_key"]).toBe("TEST-key");
     expect(row["site_id"]).toBe("MLB");
     expect(row["statement_descriptor"]).toBe("4MEI");
-    expect(row["subscription_price_cents"]).toBe(16700);
+    expect(row["subscription_price_cents"]).toBe(9700);
     expect(row["provider"]).toBe("mercadopago");
   });
 

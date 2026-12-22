@@ -7,7 +7,7 @@ import { SUBSCRIPTION_PLANS, subscriptionPlanPriceCents } from "@/lib/format";
 
 const checkoutInput = z.object({
   kind: z.enum(["subscription", "product", "event", "service", "course"]),
-  plan: z.enum(["clube", "aceleracao"]).default("clube"),
+  plan: z.literal("clube").default("clube"),
   productId: z.string().uuid().optional(),
   eventId: z.string().uuid().optional(),
   serviceId: z.string().uuid().optional(),

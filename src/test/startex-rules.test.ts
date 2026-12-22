@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   SUBSCRIPTION_PRICE_CENTS,
+  SUBSCRIPTION_PLANS,
   formatBRL,
   maskPhoneBR,
   firstName,
+  isSubscriptionPlan,
   subscriptionPlanPriceCents,
 } from "@/lib/format";
 import { signupSchema, safeRedirect } from "@/lib/validation";
@@ -18,14 +20,13 @@ const valid = {
 };
 
 describe("Assinatura", () => {
-  it("custa R$ 167 por mês", () => {
-    expect(SUBSCRIPTION_PRICE_CENTS).toBe(16700);
-    expect(formatBRL(SUBSCRIPTION_PRICE_CENTS, { compact: true })).toBe("R$ 167");
-  });
-
-  it("cobra R$ 97 no Clube e R$ 167 na Aceleração", () => {
+  it("oferece somente o Membro Fundador por R$ 97 por mês", () => {
+    expect(SUBSCRIPTION_PRICE_CENTS).toBe(9700);
+    expect(SUBSCRIPTION_PLANS).toEqual({
+      clube: { label: "Membro Fundador", priceCents: 9700 },
+    });
     expect(formatBRL(subscriptionPlanPriceCents("clube"), { compact: true })).toBe("R$ 97");
-    expect(formatBRL(subscriptionPlanPriceCents("aceleracao"), { compact: true })).toBe("R$ 167");
+    expect(isSubscriptionPlan("aceleracao")).toBe(false);
   });
 });
 

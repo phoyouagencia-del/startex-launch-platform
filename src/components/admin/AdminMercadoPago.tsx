@@ -308,7 +308,7 @@ export function AdminMercadoPago() {
               <Input
                 id="mp-subscription-price"
                 value={subscriptionPrice}
-                placeholder="167,00"
+                placeholder="97,00"
                 inputMode="decimal"
                 disabled={disabled}
                 onChange={(event) => setSubscriptionPrice(event.target.value)}

@@ -5,17 +5,14 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
-  CircleHelp,
   Clapperboard,
   Compass,
   CreditCard,
-  Flame,
   Lightbulb,
   PlayCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Star,
   Target,
   TrendingUp,
   UserPlus,
@@ -32,7 +29,6 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Reveal } from "@/components/site/Reveal";
 import { SubscribeButton } from "@/components/app/SubscribeButton";
 import { formatBRL, subscriptionPlanPriceCents, type SubscriptionPlan } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { useResumeSubscriptionCheckout } from "@/hooks/use-subscription-checkout";
 import hero from "@/assets/hero-empreendedora.jpg";
 
@@ -128,7 +124,7 @@ const PROFILE = [
   "Você quer manter o aprendizado em movimento, mesmo com uma rotina cheia.",
 ];
 
-const PLANS: {
+const FOUNDER_PLAN: {
   id: SubscriptionPlan;
   tag: string;
   name: string;
@@ -138,80 +134,50 @@ const PLANS: {
   cta: string;
   benefitsTitle: string;
   benefits: { label: string; text: string }[];
-  featured: boolean;
-}[] = [
-  {
-    id: "clube",
-    tag: "ESSENCIAL PARA EXECUTAR E CONECTAR",
-    name: "Plano Clube",
-    description:
-      "Ideal para empreendedores que buscam atalhos práticos para aplicar no dia a dia e um ambiente ativo para fazer networking e gerar negócios.",
-    priceCents: subscriptionPlanPriceCents("clube"),
-    billing: "Cancele quando quiser, sem multa ou fidelidade.",
-    cta: "Quero entrar para o Clube",
-    benefitsTitle: "O que está incluso:",
-    benefits: [
-      {
-        label: "Aulas ao Vivo com Especialistas",
-        text: "Participe das aulas semanais ao vivo com praticantes de mercado, tire dúvidas no chat e assista depois às gravações salvas.",
-      },
-      {
-        label: "Materiais Prontos para Usar",
-        text: "Baixe planilhas, checklists, scripts e prompts validados à medida que novos conteúdos forem adicionados.",
-      },
-      {
-        label: "Comunidade Exclusiva",
-        text: "Grupo de WhatsApp para troca diária, parcerias e apoio entre donos de negócios.",
-      },
-      {
-        label: "Acesso ao Marketplace Interno",
-        text: "Adquira produtos e serviços de fornecedores confiáveis e encontre soluções para o seu negócio.",
-      },
-      {
-        label: "Sessão Mensal de Networking (Ao Vivo)",
-        text: "Encontro estruturado em salas simultâneas para apresentar sua empresa e fechar parcerias.",
-      },
-    ],
-    featured: false,
-  },
-  {
-    id: "aceleracao",
-    tag: "MAIS ESCOLHIDO • ACOMPANHAMENTO PRÓXIMO",
-    name: "Plano Aceleração",
-    description:
-      "Para quem não quer apenas aprender, mas colocar a própria empresa na mesa para receber diagnóstico direto e acelerar decisões.",
-    priceCents: subscriptionPlanPriceCents("aceleracao"),
-    billing: "Vagas limitadas para manter a qualidade dos encontros.",
-    cta: "Quero acelerar meu negócio",
-    benefitsTitle: "Tudo do Plano Clube, mais:",
-    benefits: [
-      {
-        label: "2 Sessões de Hot Seat por Mês (Quinzenal)",
-        text: "Encontros fechados de mentoria em grupo onde analisamos gargalos reais do seu negócio na prática.",
-      },
-      {
-        label: "Destaque no Marketplace Interno",
-        text: "Acesso antecipado a produtos e serviços em destaque no Marketplace, com condições exclusivas para Membros Aceleração.",
-      },
-      {
-        label: "Prioridade nas Perguntas ao Vivo",
-        text: "Suas dúvidas têm preferência durante as aulas com os professores parceiros.",
-      },
-      {
-        label: "Benefícios VIP na Loja de Parceiros",
-        text: "Acesso antecipado e bônus exclusivos nos programas avançados da plataforma.",
-      },
-    ],
-    featured: true,
-  },
-];
+} = {
+  id: "clube",
+  tag: "ACESSO COMPLETO • ECOSSISTEMA DE EMPREENDEDORES",
+  name: "Membro Fundador",
+  description:
+    "Para donos de negócios, autônomos e MEIs que buscam direção prática, clientes novos e troca real com quem está no campo de batalha.",
+  priceCents: subscriptionPlanPriceCents("clube"),
+  billing: "Cancele quando quiser, sem multa ou fidelidade.",
+  cta: "Quero garantir meu acesso agora",
+  benefitsTitle: "O que está incluso na sua mensalidade:",
+  benefits: [
+    {
+      label: "1 Aula Ao Vivo por Semana (+ Gravações)",
+      text: "Encontros práticos e diretos ao ponto com especialistas de mercado. Não conseguiu participar? Assista às gravações organizadas por trilha quando quiser.",
+    },
+    {
+      label: "2 Sessões de Tira-Dúvidas por Mês (Quinzenais)",
+      text: "Plantões ao vivo para você trazer os gargalos reais da sua empresa e sair com direção clara para resolver.",
+    },
+    {
+      label: "Comunidade Exclusiva",
+      text: "Um ambiente ativo de troca diária, apoio mútuo e conexões entre empreendedores que falam a sua língua.",
+    },
+    {
+      label: "Marketplace de Produtos e Serviços",
+      text: "Divulgue o seu trabalho para toda a nossa base e contrate fornecedores e parceiros validados dentro da própria plataforma.",
+    },
+    {
+      label: "Mural de Eventos",
+      text: "Fique por dentro da agenda de encontros, rodadas de negócios, workshops e eventos presenciais ou online para expandir sua rede de contatos.",
+    },
+    {
+      label: "(Bônus de Membro) Condições Especiais",
+      text: "Descontos exclusivos nos programas avançados, mentorias e cursos completos dos professores parceiros.",
+    },
+  ],
+};
 
 const STEPS = [
   { icon: UserPlus, title: "Crie sua conta", text: "Cadastre-se em poucos minutos." },
   {
     icon: CreditCard,
     title: "Ative sua assinatura",
-    text: "Escolha o plano ideal para o seu momento, sem fidelidade.",
+    text: "Uma mensalidade única, sem multa ou fidelidade.",
   },
   {
     icon: PlayCircle,
@@ -512,96 +478,78 @@ function SalesPage() {
           <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
             <Reveal>
               <SectionHeading
-                eyebrow="Planos 4MEI"
-                title="Escolha o ritmo de crescimento do seu negócio"
-                text="Sem cursos intermináveis de 40 horas. Tenha acesso a ferramentas práticas de execução rápida, uma rede ativa para fechar novos clientes e acompanhamento próximo para destravar seus resultados."
+                eyebrow="Assinatura 4MEI"
+                title="Tudo o que você precisa para executar, conectar e vender em um só lugar"
+                text="Sem planos confusos ou letras miúdas. Uma assinatura única com acompanhamento prático, networking ativo e ferramentas reais para destravar o seu negócio toda semana."
                 align="center"
               />
             </Reveal>
-            <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-2">
-              {PLANS.map((plan, index) => (
-                <Reveal key={plan.name} delay={index * 120} className="h-full">
-                  <article
-                    className={cn(
-                      "relative flex h-full flex-col overflow-hidden rounded-[2rem] border bg-card p-8 sm:p-10",
-                      plan.featured ? "border-primary/60 shadow-glow" : "border-border shadow-card",
-                    )}
-                  >
-                    <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-brand" />
-                    <p
-                      className={cn(
-                        "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em]",
-                        plan.featured ? "text-primary" : "text-muted-foreground",
-                      )}
-                    >
-                      {plan.featured && <Star className="size-3.5 fill-current" />}
-                      {plan.tag}
+
+            <Reveal className="mt-14">
+              <article className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-primary/50 bg-card shadow-glow">
+                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-brand" />
+                <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
+                  <div className="flex flex-col p-8 sm:p-10 lg:border-r lg:border-border">
+                    <p className="inline-flex w-fit rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-primary">
+                      {FOUNDER_PLAN.tag}
                     </p>
-                    <h3 className="mt-5 text-2xl font-extrabold sm:text-3xl">{plan.name}</h3>
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
-                      {plan.description}
+                    <h3 className="mt-6 text-3xl font-extrabold sm:text-4xl">
+                      {FOUNDER_PLAN.name}
+                    </h3>
+                    <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
+                      {FOUNDER_PLAN.description}
                     </p>
-                    <div className="mt-8">
-                      <p className="font-display text-5xl font-extrabold">
-                        {formatBRL(plan.priceCents, { compact: true })}{" "}
-                        <span className="text-lg font-medium text-muted-foreground">/mês</span>
+                    <div className="mt-9">
+                      <p className="font-display text-6xl font-extrabold tracking-tight">
+                        {formatBRL(FOUNDER_PLAN.priceCents, { compact: true })}
+                        <span className="ml-2 text-lg font-medium tracking-normal text-muted-foreground">
+                          /mês
+                        </span>
                       </p>
-                      <p className="mt-3 text-sm text-muted-foreground">{plan.billing}</p>
+                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                        {FOUNDER_PLAN.billing}
+                      </p>
                     </div>
                     <SubscribeButton
                       size="lg"
                       className="mt-9 w-full"
-                      label={plan.cta}
-                      plan={plan.id}
+                      label={FOUNDER_PLAN.cta}
+                      plan={FOUNDER_PLAN.id}
                     />
-                    <p className="mt-9 text-sm font-bold">{plan.benefitsTitle}</p>
-                    <ul className="mt-4 space-y-3">
-                      {plan.benefits.map(({ label, text }) => (
+                  </div>
+
+                  <div className="border-t border-border bg-surface/60 p-8 sm:p-10 lg:border-t-0">
+                    <p className="text-base font-bold">{FOUNDER_PLAN.benefitsTitle}</p>
+                    <ul className="mt-6 space-y-5">
+                      {FOUNDER_PLAN.benefits.map(({ label, text }) => (
                         <li key={label} className="flex gap-3 text-sm leading-6">
-                          {plan.featured ? (
-                            <Flame className="mt-0.5 size-5 shrink-0 text-primary" />
-                          ) : (
-                            <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
-                          )}
+                          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
                           <span>
                             <strong className="font-semibold">{label}:</strong> {text}
                           </span>
                         </li>
                       ))}
                     </ul>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
-            <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
-                    <ShieldCheck className="size-5" />
-                  </span>
-                  <h3 className="text-lg font-bold">Garantia Incondicional de 7 Dias</h3>
+                  </div>
                 </div>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                  Entre, assista às trilhas, participe da comunidade e cadastre seu negócio no
-                  Marketplace. Se nos primeiros 7 dias você sentir que a plataforma não é para o seu
-                  momento, devolvemos 100% do seu investimento com um clique.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-primary/30 bg-card p-6">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-gradient-brand text-foreground">
-                    <CircleHelp className="size-5" />
-                  </span>
-                  <h3 className="text-lg font-bold">Dúvida sobre qual escolher?</h3>
+              </article>
+            </Reveal>
+
+            <Reveal delay={100}>
+              <div className="mx-auto mt-8 flex max-w-6xl flex-col gap-5 rounded-3xl border border-primary/30 bg-card p-7 shadow-card sm:p-8 md:flex-row md:items-start">
+                <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-brand text-primary-foreground">
+                  <ShieldCheck className="size-6" />
+                </span>
+                <div>
+                  <h3 className="text-xl font-bold">Garantia Incondicional de 7 Dias</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                    Entre, participe das aulas, explore a comunidade e cadastre seu negócio no
+                    Marketplace. Se nos primeiros 7 dias você sentir que a plataforma não é para o
+                    seu momento, devolvemos 100% do seu valor sem burocracia.
+                  </p>
                 </div>
-                <blockquote className="mt-3 border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">
-                  "Se você quer organizar a casa e aumentar sua rede de clientes gastando menos que
-                  um café por dia, comece pelo Plano Clube. Se você está travado em alguma decisão
-                  comercial ou financeira e quer ajuda direta para destravar agora, o Plano
-                  Aceleração vai se pagar já no primeiro Hot Seat."
-                </blockquote>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -656,7 +604,7 @@ function SalesPage() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 p-3 shadow-lg backdrop-blur md:hidden">
         <Button asChild variant="hero" className="w-full">
-          <a href="#preco">Ver planos da 4MEI</a>
+          <a href="#preco">Ver assinatura da 4MEI</a>
         </Button>
       </div>
     </div>
