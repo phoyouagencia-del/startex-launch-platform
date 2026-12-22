@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import {
   communityMessagesKey,
   communityThreadsKey,
@@ -12,7 +12,7 @@ export function useCommunityThreads(currentUserId: string | undefined) {
   return useQuery({
     queryKey: communityThreadsKey,
     queryFn: () => {
-      if (!currentUserId) throw new Error("Sessão expirada.");
+      if (!currentUserId) throw new Error("SessÃ£o expirada.");
       return fetchCommunityThreads(currentUserId);
     },
     enabled: Boolean(currentUserId),
@@ -24,10 +24,11 @@ export function useCommunityMessages(threadId: string | null, currentUserId: str
   return useQuery({
     queryKey: communityMessagesKey(threadId),
     queryFn: () => {
-      if (!threadId || !currentUserId) throw new Error("Sessão expirada.");
+      if (!threadId || !currentUserId) throw new Error("SessÃ£o expirada.");
       return fetchCommunityMessages(threadId, currentUserId);
     },
     enabled: Boolean(threadId && currentUserId),
     staleTime: 15_000,
   });
 }
+

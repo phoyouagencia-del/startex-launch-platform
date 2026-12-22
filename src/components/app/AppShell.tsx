@@ -27,10 +27,7 @@ const NAV_GROUPS = [
       { to: "/programas", label: "Programas", icon: Clapperboard },
       { to: "/lives", label: "Lives e Hot Seats", icon: Radio },
       { to: "/eventos", label: "Eventos", icon: CalendarDays },
-      // Abas arquivadas temporariamente. Para reativar, importe MessagesSquare/Store de
-      // lucide-react e descomente as linhas abaixo.
-      // { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
-      // { to: "/marketplace", label: "Marketplace", icon: Store },
+      { to: "/comunidade", label: "Comunidade", icon: MessagesSquare },
     ],
   },
   {
