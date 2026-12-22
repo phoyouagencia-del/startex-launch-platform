@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,6 @@ export const Route = createFileRoute("/entrar")({
 });
 
 function EntrarPage() {
-  const navigate = useNavigate();
   const { redirect } = Route.useSearch();
   const [form, setForm] = useState({ email: "", senha: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,7 +50,7 @@ function EntrarPage() {
       toast.error(authErrorMessage(error));
       return;
     }
-    navigate({ href: safeRedirect(redirect), replace: true });
+    window.location.assign(safeRedirect(redirect));
   }
 
   return (

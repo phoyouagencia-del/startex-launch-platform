@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Globe2, Heart, Lock, MessageCircle, Plus, Users } from "lucide-react";
@@ -43,12 +43,12 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/comunidade")({
   head: () => ({
     meta: [
-      { title: "Comunidade â€” 4MEI" },
+      { title: "Comunidade ? 4MEI" },
       {
         name: "description",
-        content: "Converse, tire dÃºvidas e faÃ§a novas parcerias na comunidade 4MEI.",
+        content: "Converse, tire d?vidas e fa?a novas parcerias na comunidade 4MEI.",
       },
-      { property: "og:title", content: "Comunidade â€” 4MEI" },
+      { property: "og:title", content: "Comunidade ? 4MEI" },
       {
         property: "og:description",
         content: "O ponto de encontro de empreendedore(as) do 4MEI.",
@@ -149,7 +149,7 @@ function ComunidadePage() {
       queryClient.invalidateQueries({ queryKey: communityMessagesKey(selectedThreadId) });
       queryClient.invalidateQueries({ queryKey: communityThreadsKey });
     } catch {
-      toast.error("NÃ£o foi possÃ­vel comentar agora. Tente novamente.");
+      toast.error("Não foi poss?vel comentar agora. Tente novamente.");
     } finally {
       setSubmitting(false);
     }
@@ -186,7 +186,7 @@ function ComunidadePage() {
     try {
       await setCommunityLike(message.id, member.userId, wasLiked);
     } catch {
-      toast.error("NÃ£o foi possÃ­vel atualizar a curtida.");
+      toast.error("Não foi poss?vel atualizar a curtida.");
     } finally {
       setLikePending((current) => {
         const next = { ...current };
@@ -212,7 +212,7 @@ function ComunidadePage() {
       queryClient.invalidateQueries({ queryKey: communityMessagesKey(target.thread_id) });
       queryClient.invalidateQueries({ queryKey: communityThreadsKey });
     } catch {
-      toast.error("N?o foi poss?vel excluir este coment?rio.");
+      toast.error("Não foi poss?vel excluir este coment?rio.");
     }
   }
 
@@ -226,7 +226,7 @@ function ComunidadePage() {
       resetComposer();
       queryClient.invalidateQueries({ queryKey: communityMessagesKey(threadId) });
     } catch {
-      toast.error("NÃ£o foi possÃ­vel iniciar a conversa.");
+      toast.error("Não foi poss?vel iniciar a conversa.");
     }
   }
 
@@ -256,8 +256,8 @@ function ComunidadePage() {
             O ponto de encontro de empreendedore(as)
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/85 sm:text-base">
-            Converse com outros membros, compartilhe ideias, tire dÃºvidas e faÃ§a novas parcerias. Um
-            espaÃ§o feito para a nossa comunidade.
+            Converse com outros membros, compartilhe ideias, tire d?vidas e fa?a novas parcerias. Um
+            espa?o feito para a nossa comunidade.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-white/80">
             <span className="inline-flex items-center gap-1.5">
@@ -316,7 +316,7 @@ function ComunidadePage() {
           {tab === "general" ? (
             <>
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-                <Globe2 className="size-4 text-primary" /> FÃ³runs da comunidade
+                <Globe2 className="size-4 text-primary" /> F?runs da comunidade
               </h2>
               <div className="mt-3 space-y-2">
                 {loading ? (
@@ -325,7 +325,7 @@ function ComunidadePage() {
                   ))
                 ) : generalThreads.length === 0 ? (
                   <p className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-                    Nenhum fÃ³rum disponÃ­vel ainda.
+                    Nenhum fórum dispon?vel ainda.
                   </p>
                 ) : (
                   generalThreads.map((thread) => (
@@ -375,7 +375,7 @@ function ComunidadePage() {
                   ))
                 ) : privateThreads.length === 0 ? (
                   <div className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-                    <p>VocÃª ainda nÃ£o tem conversas privadas.</p>
+                    <p>Voc? ainda n?o tem conversas privadas.</p>
                     <Button
                       type="button"
                       size="sm"
@@ -383,7 +383,7 @@ function ComunidadePage() {
                       className="mt-3"
                       onClick={() => setNewConversationOpen(true)}
                     >
-                      <Plus className="size-4" /> ComeÃ§ar conversa
+                      <Plus className="size-4" /> Come?ar conversa
                     </Button>
                   </div>
                 ) : (
@@ -453,7 +453,7 @@ function ComunidadePage() {
                     </h2>
                     <p className="truncate text-xs text-muted-foreground">
                       {tab === "private" && selectedPrivateThread
-                        ? "Conversa privada entre vocÃªs"
+                        ? "Conversa privada entre voc?s"
                         : selectedGeneralThread?.description ||
                           "Conversa aberta para todos os membros"}
                     </p>
@@ -461,7 +461,7 @@ function ComunidadePage() {
                 </div>
                 {tab === "general" && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                    <Globe2 className="size-3.5" /> PÃºblico
+                    <Globe2 className="size-3.5" /> P?blico
                   </span>
                 )}
               </header>
@@ -474,9 +474,9 @@ function ComunidadePage() {
                 ) : !messages || messages.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center">
                     <MessageCircle className="mx-auto size-8 text-primary" />
-                    <p className="mt-2 text-sm font-semibold">Nenhum comentÃ¡rio ainda</p>
+                    <p className="mt-2 text-sm font-semibold">Nenhum coment?rio ainda</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Seja a primeira pessoa a comentar neste espaÃ§o.
+                      Seja a primeira pessoa a comentar neste espa?o.
                     </p>
                   </div>
                 ) : (
@@ -527,7 +527,7 @@ function ComunidadePage() {
               <Heart className="size-10 text-primary" />
               <h2 className="mt-3 text-lg font-bold">Escolha uma conversa</h2>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Selecione um fÃ³rum ou uma conversa privada para comeÃ§ar a participar.
+                Selecione um f?rum ou uma conversa privada para come?ar a participar.
               </p>
               {tab === "private" && (
                 <Button type="button" className="mt-4" onClick={() => setNewConversationOpen(true)}>
@@ -543,7 +543,7 @@ function ComunidadePage() {
         open={mentionPickerOpen}
         onOpenChange={setMentionPickerOpen}
         title="Mencionar membro"
-        description="Escolha quem vocÃª quer marcar neste comentÃ¡rio."
+        description="Escolha quem voc? quer marcar neste coment?rio."
         members={otherMembers}
         emptyLabel="Nenhum outro membro encontrado."
         onSelect={addMention}
@@ -554,7 +554,7 @@ function ComunidadePage() {
         title="Nova conversa privada"
         description="Escolha um membro para conversar em particular."
         members={otherMembers}
-        emptyLabel="Nenhum outro membro disponÃ­vel."
+        emptyLabel="Nenhum outro membro dispon?vel."
         onSelect={startPrivateConversation}
       />
       <AlertDialog
@@ -565,9 +565,9 @@ function ComunidadePage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir comentÃ¡rio?</AlertDialogTitle>
+            <AlertDialogTitle>Excluir coment?rio?</AlertDialogTitle>
             <AlertDialogDescription>
-              Essa aÃ§Ã£o nÃ£o pode ser desfeita. O comentÃ¡rio e as respostas serÃ£o removidos.
+              Essa a??o n?o pode ser desfeita. O coment?rio e as respostas ser?o removidos.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
