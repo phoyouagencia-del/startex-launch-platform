@@ -622,6 +622,88 @@ export type Database = {
         }
         Relationships: []
       }
+      recorded_lessons: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          position: number
+          published: boolean
+          thumbnail_url: string | null
+          title: string
+          track_id: string
+          updated_at: string
+          video_path: string | null
+          video_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          thumbnail_url?: string | null
+          title: string
+          track_id: string
+          updated_at?: string
+          video_path?: string | null
+          video_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          thumbnail_url?: string | null
+          title?: string
+          track_id?: string
+          updated_at?: string
+          video_path?: string | null
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recorded_lessons_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "recorded_tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recorded_tracks: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          position: number
+          published: boolean
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_cards: {
         Row: {
           avatar_url: string | null
