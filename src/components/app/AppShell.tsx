@@ -5,9 +5,7 @@ import {
   Briefcase,
   CalendarDays,
   Clapperboard,
-  GraduationCap,
   LogOut,
-  Megaphone,
   Menu,
   MessagesSquare,
   Package,
@@ -36,12 +34,7 @@ const NAV_GROUPS = [
     items: [
       { to: "/loja", label: "Loja", icon: ShoppingBag },
       { to: "/servicos", label: "Serviços", icon: Briefcase },
-      { to: "/mural", label: "Mural de ofertas", icon: Megaphone },
     ],
-  },
-  {
-    label: "Gerir e vender",
-    items: [{ to: "/mestrra", label: "Mestrra", icon: GraduationCap }],
   },
   {
     label: "Conta",

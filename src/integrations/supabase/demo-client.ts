@@ -176,8 +176,6 @@ function buildDemoPageViews(): Row[] {
     { path: "/marketplace", tab: "Marketplace", weight: 9 },
     { path: "/loja", tab: "Loja", weight: 12 },
     { path: "/servicos", tab: "Serviços", weight: 11 },
-    { path: "/mural", tab: "Mural de ofertas", weight: 8 },
-    { path: "/mestrra", tab: "Mestrra", weight: 4 },
     { path: "/meus-produtos", tab: "Minhas compras", weight: 6 },
     { path: "/minha-conta", tab: "Minha conta", weight: 5 },
   ];

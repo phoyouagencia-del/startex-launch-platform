@@ -1286,7 +1286,7 @@ function AdminRecorded() {
     setSavingTrack(true);
     try {
       const maxPos = Math.max(0, ...(tracksQ.data ?? []).map((x) => x.position));
-      await saveRecordedTrack({ id: editingTrack?.id, title: tTitle, description: tDesc, published: tPublished, position: editingTrack?.position ?? maxPos + 1 });
+      await saveRecordedTrack({ ...(editingTrack ? { id: editingTrack.id } : {}), title: tTitle, description: tDesc, published: tPublished, position: editingTrack?.position ?? maxPos + 1 });
       toast.success("Trilha salva."); setTrackOpen(false); invalidate();
     } catch { toast.error("Erro ao salvar trilha."); } finally { setSavingTrack(false); }
   }
@@ -1313,7 +1313,7 @@ function AdminRecorded() {
     setSavingLesson(true);
     try {
       const maxPos = Math.max(0, ...(lessonsQ.data ?? []).filter((x)=>x.track_id===lTrack).map((x)=>x.position));
-      await saveRecordedLesson({ id: editingLesson?.id, track_id: lTrack, title: lTitle, description: lDesc, thumbnail_url: lThumb, video_url: lVideoUrl, video_path: lVideoPath, published: lPublished, position: editingLesson?.position ?? maxPos + 1 });
+      await saveRecordedLesson({ ...(editingLesson ? { id: editingLesson.id } : {}), track_id: lTrack, title: lTitle, description: lDesc, thumbnail_url: lThumb, video_url: lVideoUrl, video_path: lVideoPath, published: lPublished, position: editingLesson?.position ?? maxPos + 1 });
       toast.success("Aula gravada salva."); setLessonOpen(false); invalidate();
     } catch (e) { console.error(e); toast.error("Erro ao salvar aula gravada."); } finally { setSavingLesson(false); }
   }
