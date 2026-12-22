@@ -225,10 +225,7 @@ create policy "Excluir próprias mensagens ou moderar" on public.community_messa
   for delete to authenticated
   using (
     user_id = auth.uid()
-    or (
-      public.has_role(auth.uid(), 'admin')
-      and public.can_access_community_thread(thread_id, auth.uid())
-    )
+    or public.has_role(auth.uid(), 'admin')
   );
 
 drop policy if exists "Ver curtidas permitidas" on public.community_message_likes;

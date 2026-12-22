@@ -198,16 +198,21 @@ function ComunidadePage() {
   }
 
   async function confirmDelete() {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !member) return;
+    const canDelete = deleteTarget.user_id === member.userId || Boolean(member.isAdmin);
+    if (!canDelete) {
+      toast.error("Voc? s? pode excluir seus pr?prios coment?rios.");
+      return;
+    }
     const target = deleteTarget;
     setDeleteTarget(null);
     try {
       await deleteCommunityMessage(target.id);
-      toast.success("ComentÃ¡rio excluÃ­do.");
+      toast.success("Coment?rio exclu?do.");
       queryClient.invalidateQueries({ queryKey: communityMessagesKey(target.thread_id) });
       queryClient.invalidateQueries({ queryKey: communityThreadsKey });
     } catch {
-      toast.error("NÃ£o foi possÃ­vel excluir o comentÃ¡rio.");
+      toast.error("N?o foi poss?vel excluir este coment?rio.");
     }
   }
 
@@ -579,4 +584,5 @@ function ComunidadePage() {
     </PageContainer>
   );
 }
+
 

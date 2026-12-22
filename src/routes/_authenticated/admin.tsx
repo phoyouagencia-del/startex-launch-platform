@@ -17,6 +17,7 @@ import {
   Link as LinkIcon,
   Loader2,
   Pencil,
+  PlayCircle,
   Plus,
   Radio,
   ShieldCheck,
