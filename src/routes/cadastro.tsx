@@ -70,7 +70,7 @@ function CadastroPage() {
       return;
     }
     toast.success("Conta criada! Boas-vindas ao 4MEI.");
-    navigate({ href: destination, replace: true });
+    window.location.assign(destination);
   }
 
   return (

@@ -102,7 +102,7 @@ function AdminEntrarPage() {
 
     await queryClient.invalidateQueries();
     toast.success("Acesso liberado.");
-    navigate({ href: safeRedirect(redirect, "/admin"), replace: true });
+    window.location.assign(safeRedirect(redirect, "/admin"));
   }
 
   async function onSignup(e: FormEvent) {
@@ -152,7 +152,7 @@ function AdminEntrarPage() {
 
     await queryClient.invalidateQueries();
     toast.success("Conta de administrador criada. Acesso liberado.");
-    navigate({ href: safeRedirect(redirect, "/admin"), replace: true });
+    window.location.assign(safeRedirect(redirect, "/admin"));
   }
 
   return (
