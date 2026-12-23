@@ -4,7 +4,7 @@ export type Banner = {
   id: string;
   title: string;
   description: string;
-  image_url: string;
+  image_url: string | null;
   video_url: string | null;
   link_url: string | null;
   active: boolean;

@@ -11,7 +11,7 @@ export function BannerImage({
   priority = false,
   onLoad,
 }: {
-  value: string;
+  value: string | null | undefined;
   alt: string;
   className?: string;
   priority?: boolean;
@@ -81,15 +81,18 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
     let active = true;
     let image: HTMLImageElement | undefined;
     // Warm only the next slide, after the visible image finishes downloading.
-    void queryClient.fetchQuery(bannerImageOptions(nextImage)).then((url) => {
-      if (!active || !url) return;
-      image = new Image();
-      image.fetchPriority = "low";
-      image.decoding = "async";
-      image.src = url;
-    }).catch(() => {
-      // A failed prefetch must not interrupt the currently visible banner.
-    });
+    void queryClient
+      .fetchQuery(bannerImageOptions(nextImage))
+      .then((url) => {
+        if (!active || !url) return;
+        image = new Image();
+        image.fetchPriority = "low";
+        image.decoding = "async";
+        image.src = url;
+      })
+      .catch(() => {
+        // A failed prefetch must not interrupt the currently visible banner.
+      });
     return () => {
       active = false;
       image = undefined;
@@ -119,14 +122,14 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
           onLoad={() => setLoadedImage(banner.image_url)}
         />
       ) : (
-      <BannerImage
-        key={banner.image_url}
-        value={banner.image_url}
-        alt={banner.title || "Banner de divulgação"}
-        className="h-full w-full object-cover"
-        priority
-        onLoad={() => setLoadedImage(banner.image_url)}
-      />
+        <BannerImage
+          key={banner.image_url}
+          value={banner.image_url}
+          alt={banner.title || "Banner de divulgação"}
+          className="h-full w-full object-cover"
+          priority
+          onLoad={() => setLoadedImage(banner.image_url)}
+        />
       )}
       {(banner.title || banner.description) && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 md:p-6">

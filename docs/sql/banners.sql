@@ -10,7 +10,7 @@ create table if not exists public.banners (
   id uuid primary key default gen_random_uuid(),
   title text not null default '',
   description text not null default '',
-  image_url text not null,
+  image_url text,
   link_url text,
   active boolean not null default true,
   sort_order integer not null default 0,
@@ -18,9 +18,17 @@ create table if not exists public.banners (
   updated_at timestamptz not null default now(),
   constraint banners_title_size check (char_length(title) <= 160),
   constraint banners_description_size check (char_length(description) <= 1000),
-  constraint banners_image_url_size check (char_length(image_url) between 1 and 500),
+  constraint banners_image_url_size check (image_url is null or char_length(image_url) between 1 and 500),
+  constraint banners_has_media check (image_url is not null or video_url is not null),
   constraint banners_sort_order_nonnegative check (sort_order >= 0)
 );
+
+alter table public.banners add column if not exists video_url text;
+alter table public.banners alter column image_url drop not null;
+alter table public.banners drop constraint if exists banners_image_url_size;
+alter table public.banners add constraint banners_image_url_size check (image_url is null or char_length(image_url) between 1 and 500);
+alter table public.banners drop constraint if exists banners_has_media;
+alter table public.banners add constraint banners_has_media check (image_url is not null or video_url is not null);
 
 create index if not exists banners_active_sort_idx on public.banners (active, sort_order);
 

@@ -169,17 +169,21 @@ export function AdminBanners() {
       description,
       link_url: normalizeLink(linkUrl),
       sort_order: toOrder(sortOrder),
-      image_url: imagePath.trim(),
+      image_url: imagePath.trim() || null,
       video_url: videoPath.trim() || null,
       active,
     };
     const query = editing
-      ? supabase.from("banners").update(payload).eq("id", editing.id)
-      : supabase.from("banners").insert(payload);
+      ? supabase.from("banners").update(payload as never).eq("id", editing.id)
+      : supabase.from("banners").insert(payload as never);
     const { error } = await query;
     setSaving(false);
     if (error) {
-      toast.error("Erro ao salvar banner. Verifique se a tabela 'banners' existe.");
+      toast.error(
+        error.message
+          ? `Erro ao salvar banner: ${error.message}`
+          : "Erro ao salvar banner. Verifique se a tabela 'banners' existe.",
+      );
       return;
     }
     toast.success(editing ? "Banner atualizado." : "Banner criado.");
