@@ -77,6 +77,7 @@ import {
   deleteRecordedTrack,
   fetchAdminRecordedLessons,
   fetchAdminRecordedTracks,
+  recordedImageOptions,
   recordedKey,
   saveRecordedLesson,
   saveRecordedTrack,
@@ -280,6 +281,15 @@ async function uploadWithProgress(
   if (import.meta.env.MODE === "demo") {
     await new Promise((resolve) => setTimeout(resolve, 350));
     onProgress(100);
+    if (file.type.startsWith("image/")) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Falha ao ler a imagem"));
+        reader.readAsDataURL(file);
+      });
+      return { path: dataUrl };
+    }
     return { path };
   }
   const url = `${import.meta.env["VITE_SUPABASE_URL"]}/storage/v1/object/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -1246,6 +1256,11 @@ function AdminAulas() {
   );
 }
 
+function RecordedThumb({ value, className }: { value: string | null | undefined; className?: string }) {
+  const { data: src } = useQuery(recordedImageOptions(value));
+  return src ? <img src={src} alt="" className={className} /> : <div className={className} />;
+}
+
 function AdminRecorded() {
   const qc = useQueryClient();
   const tracksQ = useQuery({ queryKey: adminRecordedTracksKey, queryFn: fetchAdminRecordedTracks });
@@ -1397,7 +1412,7 @@ function AdminRecorded() {
                 {tLessons.map((l, li) => (
                   <div key={l.id} className="flex flex-col gap-2 rounded-xl bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
-                      {l.thumbnail_url ? <img src={l.thumbnail_url} alt="" className="h-12 w-20 rounded-md object-cover bg-muted" /> : <div className="h-12 w-20 rounded-md bg-muted" />}
+                      <RecordedThumb value={l.thumbnail_url} className="h-12 w-20 rounded-md object-cover bg-muted" />
                       <div className="min-w-0">
                         <p className="truncate font-medium">{li+1}. {l.title}</p>
                         <div className="mt-1 flex flex-wrap gap-1 text-xs">

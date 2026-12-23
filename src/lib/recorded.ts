@@ -1,5 +1,6 @@
-﻿import { supabase } from "@/integrations/supabase/client";
-import { resolveStorageUrl } from "@/lib/storage";
+﻿import { queryOptions } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { isExternalUrl, resolveStorageUrl } from "@/lib/storage";
 
 export type RecordedTrack = {
   id: string;
@@ -41,10 +42,21 @@ type Db = {
 };
 const db = supabase as unknown as Db;
 
+export function recordedImageOptions(value: string | null | undefined) {
+  return queryOptions({
+    queryKey: ["recorded-image", value],
+    queryFn: () => (value ? resolveStorageUrl(value, "capas") : Promise.resolve(null)),
+    initialData: value && isExternalUrl(value) ? value : undefined,
+    staleTime: 45 * 60 * 1000,
+    gcTime: 45 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 async function resolveMaybeStorage(value: string | null | undefined): Promise<string | null> {
   if (!value) return null;
   if (/^https?:\/\//i.test(value)) return value;
-  return (await resolveStorageUrl(value)) ?? value;
+  return resolveStorageUrl(value, "capas");
 }
 
 const DEMO_RECORDED_LIBRARY: RecordedTrackWithLessons[] = [
@@ -189,7 +201,12 @@ export async function fetchRecordedLesson(id: string) {
     return {
       lesson: { ...(lesson as RecordedLesson), thumbnail_url: await resolveMaybeStorage((lesson as RecordedLesson).thumbnail_url) },
       track: (trackRes.data as { id: string; title: string } | null) ?? null,
-      siblings: ((siblingsRes.data ?? []) as Pick<RecordedLesson, "id" | "title" | "position" | "thumbnail_url">[]).map((s) => ({ ...s })),
+      siblings: await Promise.all(
+        ((siblingsRes.data ?? []) as Pick<RecordedLesson, "id" | "title" | "position" | "thumbnail_url">[]).map(async (s) => ({
+          ...s,
+          thumbnail_url: await resolveMaybeStorage(s.thumbnail_url),
+        })),
+      ),
       signedVideoUrl,
     };
   } catch (e) {
