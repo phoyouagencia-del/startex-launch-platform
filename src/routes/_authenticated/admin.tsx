@@ -1344,6 +1344,14 @@ function AdminRecorded() {
   }
 
   async function onUploadThumb(file: File) {
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) {
+      toast.error("Use uma imagem JPG, PNG, GIF ou WebP.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("A thumbnail deve ter no máximo 10 MB.");
+      return;
+    }
     setThumbProgress(0);
     try {
       const ext = file.name.split(".").pop() || "jpg";
@@ -1475,6 +1483,7 @@ function AdminRecorded() {
                 <input ref={thumbRef} type="file" accept="image/*" className="hidden" onChange={(e)=>e.target.files?.[0] && onUploadThumb(e.target.files[0])} />
               </div>
               {thumbProgress !== null && <div className="mt-2"><Progress value={thumbProgress} /><p className="mt-1 text-xs text-muted-foreground">{thumbProgress}%</p></div>}
+              {lThumb && <RecordedThumb value={lThumb} className="mt-2 h-28 w-full rounded-md object-cover bg-muted" />}
             </div>
             <div>
               <Label>Vídeo (link do YouTube/Vimeo)</Label>
