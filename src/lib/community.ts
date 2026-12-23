@@ -106,12 +106,15 @@ export function profileLocation(profile: CommunityProfile | null | undefined): s
 }
 
 function toProfile(row: DbRow): CommunityProfile {
+  const avatar = row["avatar_url"] ? String(row["avatar_url"]).trim() : "";
   return {
     id: String(row["id"]),
     nome: String(row["nome"] ?? "").trim() || "Membro 4MEI",
-    avatar_url: row["avatar_url"] ? String(row["avatar_url"]) : null,
-    cidade: String(row["cidade"] ?? ""),
-    estado: String(row["estado"] ?? ""),
+    avatar_url: avatar || null,
+    cidade: String(row["cidade"] ?? "").trim(),
+    estado: String(row["estado"] ?? "")
+      .trim()
+      .toUpperCase(),
   };
 }
 
@@ -191,14 +194,20 @@ export function buildCommunityMessages(
   return roots;
 }
 
+async function fetchProfiles(): Promise<CommunityProfile[]> {
+  const res = await db
+    .from("community_profiles")
+    .select("id, nome, avatar_url, cidade, estado")
+    .order("nome", { ascending: true });
+  if (res.error) throw res.error;
+  return (res.data ?? []).map(toProfile);
+}
+
 export async function fetchCommunityThreads(
   currentUserId: string,
 ): Promise<CommunityThreadsResult> {
-  const [profilesRes, threadsRes, membersRes] = await Promise.all([
-    db
-      .from("community_profiles")
-      .select("id, nome, avatar_url, cidade, estado")
-      .order("nome", { ascending: true }),
+  const [profiles, threadsRes, membersRes] = await Promise.all([
+    fetchProfiles(),
     db
       .from("community_threads")
       .select("id, title, description, is_private, created_by, created_at, updated_at")
@@ -206,11 +215,9 @@ export async function fetchCommunityThreads(
     db.from("community_thread_members").select("thread_id, user_id"),
   ]);
 
-  if (profilesRes.error) throw profilesRes.error;
   if (threadsRes.error) throw threadsRes.error;
   if (membersRes.error) throw membersRes.error;
 
-  const profiles: CommunityProfile[] = (profilesRes.data ?? []).map(toProfile);
   const profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
   const threads: CommunityThread[] = (threadsRes.data ?? []).map(toThread);
 
