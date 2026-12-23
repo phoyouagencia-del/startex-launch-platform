@@ -71,6 +71,13 @@
       "when": 1798056749277,
       "tag": "0009_restrict_recorded_lesson_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798060165539,
+      "tag": "0010_enforce_recorded_lesson_covers_active_access",
+      "breakpoints": true
     }
   ]
 }
