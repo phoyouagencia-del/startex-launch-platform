@@ -64,6 +64,13 @@
       "when": 1798054487091,
       "tag": "0008_community_delete_own_comments_only",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798056749277,
+      "tag": "0009_restrict_recorded_lesson_covers",
+      "breakpoints": true
     }
   ]
 }
