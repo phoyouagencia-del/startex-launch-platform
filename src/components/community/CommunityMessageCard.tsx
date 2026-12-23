@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { formatDateTimeSP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
+  canDeleteCommunityMessage,
   communityDisplayName,
   initials,
   profileLocation,
@@ -14,7 +15,6 @@ import {
 type Props = {
   message: CommunityMessageView;
   currentUserId: string;
-  isAdmin: boolean;
   depth?: number;
   isLikeLoading: (messageId: string) => boolean;
   onToggleLike: (message: CommunityMessageView) => void;
@@ -26,7 +26,6 @@ type Props = {
 export function CommunityMessageCard({
   message,
   currentUserId,
-  isAdmin,
   depth = 0,
   isLikeLoading,
   onToggleLike,
@@ -37,7 +36,7 @@ export function CommunityMessageCard({
   const author = message.author;
   const authorName = communityDisplayName(author);
   const authorAvatar = author?.avatar_url ?? null;
-  const canDelete = message.user_id === currentUserId || isAdmin;
+  const canDelete = canDeleteCommunityMessage(message, currentUserId);
   const loading = isLikeLoading(message.id);
   const root = depth === 0;
   const hasLocation = Boolean(author && (author.cidade.trim() || author.estado.trim()));
@@ -161,7 +160,6 @@ export function CommunityMessageCard({
               key={reply.id}
               message={reply}
               currentUserId={currentUserId}
-              isAdmin={isAdmin}
               depth={depth + 1}
               isLikeLoading={isLikeLoading}
               onToggleLike={onToggleLike}

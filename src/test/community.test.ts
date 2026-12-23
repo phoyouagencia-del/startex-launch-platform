@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCommunityMessages,
+  canDeleteCommunityMessage,
   communityDisplayName,
   initials,
   profileLocation,
@@ -28,6 +29,23 @@ function message(overrides: Partial<CommunityMessage>): CommunityMessage {
 }
 
 describe("community", () => {
+  it("permite excluir apenas comentários do próprio usuário", () => {
+    expect(canDeleteCommunityMessage(message({ user_id: "ana" }), "ana")).toBe(true);
+    expect(canDeleteCommunityMessage(message({ user_id: "maria" }), "ana")).toBe(false);
+    expect(canDeleteCommunityMessage(message({ user_id: "maria" }), "admin")).toBe(false);
+    expect(canDeleteCommunityMessage(message({ user_id: "" }), "")).toBe(false);
+  });
+
+  it("mantém visível a resposta de outro autor quando o comentário pai é excluído", () => {
+    const views = buildCommunityMessages(
+      [message({ id: "reply", user_id: "maria", parent_id: null, content: "Resposta preservada" })],
+      [], profiles, "ana",
+    );
+    expect(views).toHaveLength(1);
+    expect(views[0]?.content).toBe("Resposta preservada");
+    expect(views[0]?.author?.nome).toBe("Maria Lima");
+  });
+
   it("formata nome, iniciais e localização dos membros", () => {
     expect(communityDisplayName(profiles[0])).toBe("Ana Souza");
     expect(communityDisplayName(null)).toBe("Membro 4MEI");

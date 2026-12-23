@@ -57,6 +57,13 @@
       "when": 1797867997506,
       "tag": "0007_rebrand_4mei_subscription_167",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798054487091,
+      "tag": "0008_community_delete_own_comments_only",
+      "breakpoints": true
     }
   ]
 }

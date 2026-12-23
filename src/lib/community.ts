@@ -323,8 +323,20 @@ export async function setCommunityLike(
   if (error) throw error;
 }
 
-export async function deleteCommunityMessage(messageId: string): Promise<void> {
-  const { error } = await db.from("community_messages").delete().eq("id", messageId);
+export function canDeleteCommunityMessage(
+  message: Pick<CommunityMessage, "user_id">,
+  currentUserId: string,
+): boolean {
+  return Boolean(currentUserId) && message.user_id === currentUserId;
+}
+
+export async function deleteCommunityMessage(messageId: string, userId: string): Promise<void> {
+  if (!userId) throw new Error("Você só pode excluir seus próprios comentários.");
+  const { error } = await db
+    .from("community_messages")
+    .delete()
+    .eq("id", messageId)
+    .eq("user_id", userId);
   if (error) throw error;
 }
 

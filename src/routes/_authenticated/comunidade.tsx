@@ -28,6 +28,7 @@ import {
 } from "@/hooks/use-community";
 import { useMember } from "@/hooks/use-member";
 import {
+  canDeleteCommunityMessage,
   communityDisplayName,
   createPrivateThread,
   deleteCommunityMessage,
@@ -199,16 +200,16 @@ function ComunidadePage() {
 
   async function confirmDelete() {
     if (!deleteTarget || !member) return;
-    const canDelete = deleteTarget.user_id === member.userId || Boolean(member.isAdmin);
+    const canDelete = canDeleteCommunityMessage(deleteTarget, member.userId);
     if (!canDelete) {
-      toast.error("Voc? s? pode excluir seus pr?prios coment?rios.");
+      toast.error("Você só pode excluir seus próprios comentários.");
       return;
     }
     const target = deleteTarget;
     setDeleteTarget(null);
     try {
-      await deleteCommunityMessage(target.id);
-      toast.success("Coment?rio exclu?do.");
+      await deleteCommunityMessage(target.id, member.userId);
+      toast.success("Comentário excluído.");
       queryClient.invalidateQueries({ queryKey: communityMessagesKey(target.thread_id) });
       queryClient.invalidateQueries({ queryKey: communityThreadsKey });
     } catch {
@@ -485,7 +486,6 @@ function ComunidadePage() {
                       key={message.id}
                       message={message}
                       currentUserId={member?.userId ?? ""}
-                      isAdmin={Boolean(member?.isAdmin)}
                       isLikeLoading={isLikeLoading}
                       onToggleLike={toggleLike}
                       onReply={(target) =>
@@ -565,9 +565,10 @@ function ComunidadePage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir coment?rio?</AlertDialogTitle>
+            <AlertDialogTitle>Excluir comentário?</AlertDialogTitle>
             <AlertDialogDescription>
-              Essa a??o n?o pode ser desfeita. O coment?rio e as respostas ser?o removidos.
+              Essa ação não pode ser desfeita. Apenas seu comentário será removido. As respostas de
+              outras pessoas serão preservadas.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

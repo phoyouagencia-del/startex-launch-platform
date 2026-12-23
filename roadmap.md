@@ -1,5 +1,11 @@
 # 4MEI — roadmap
 
+## Comunidade — exclusão por autoria
+
+- [x] Permitir excluir apenas os próprios comentários, inclusive para administradores
+- [x] Proteger a exclusão no Lovable Cloud e preservar respostas de outros autores
+- [x] Testar a regra de autoria e conferir a tela com comentários simulados, sem alterar conteúdo real
+
 ## Mensalidade única e checkout
 
 - [ ] Exibir somente o plano Membro Fundador de R$ 97/mês com a nova copy
