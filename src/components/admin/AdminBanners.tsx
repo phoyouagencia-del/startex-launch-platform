@@ -148,8 +148,11 @@ export function AdminBanners() {
       const path = await uploadBannerVideo(file);
       setVideoPath(path);
       toast.success("Vídeo enviado.");
-    } catch {
-      toast.error("Falha no envio do vídeo. Tente novamente.");
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : "";
+      toast.error(
+        detail ? `Falha no envio do vídeo: ${detail}` : "Falha no envio do vídeo. Tente novamente.",
+      );
     } finally {
       setUploadingVideo(false);
     }

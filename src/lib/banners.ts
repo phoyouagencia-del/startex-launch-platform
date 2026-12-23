@@ -81,7 +81,11 @@ export function isValidBannerVideoResolution(width: number, height: number): str
 export async function uploadBannerVideo(file: File): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase();
   const safeExt = ext && /^(mp4|webm|mov)$/.test(ext) ? ext : "mp4";
-  const path = `banners/${Date.now()}-${crypto.randomUUID()}.${safeExt}`;
+  const unique =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  const path = `banners/${Date.now()}-${unique}.${safeExt}`;
   const { data, error } = await supabase.storage
     .from(BANNER_VIDEO_BUCKET)
     .upload(path, file, { upsert: false, contentType: file.type, cacheControl: "3600" });
