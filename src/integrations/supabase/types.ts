@@ -953,18 +953,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          avatar_url?: never
-          cidade?: never
-          estado?: never
+          avatar_url?: string | null
+          cidade?: string | null
+          estado?: string | null
           id?: string | null
-          nome?: never
+          nome?: string | null
         }
         Update: {
-          avatar_url?: never
-          cidade?: never
-          estado?: never
+          avatar_url?: string | null
+          cidade?: string | null
+          estado?: string | null
           id?: string | null
-          nome?: never
+          nome?: string | null
         }
         Relationships: []
       }
