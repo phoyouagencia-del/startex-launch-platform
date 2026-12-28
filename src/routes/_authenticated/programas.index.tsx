@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, Play, PlayCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,6 +10,7 @@ import { useCatalog, type TrackWithLessons } from "@/hooks/use-catalog";
 import { usePurchasedTrackIds } from "@/hooks/use-programs";
 import { useRecordedLibrary } from "@/hooks/use-recorded";
 import type { RecordedLesson, RecordedTrackWithLessons } from "@/lib/recorded";
+import { resolveStorageUrl } from "@/lib/storage";
 import {
   programPriceCents,
   programProfessor,
@@ -272,6 +274,40 @@ function RecordedSection({
   );
 }
 
+function RecordedCoverImage({ url }: { url: string | null }) {
+  const [src, setSrc] = useState<string | null>(url);
+  const retried = useRef(false);
+
+  useEffect(() => {
+    retried.current = false;
+    setSrc(url);
+  }, [url]);
+
+  if (!src) return <div className="h-full w-full bg-gradient-brand opacity-40" />;
+
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      width={1280}
+      height={720}
+      className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+      onError={() => {
+        if (retried.current) {
+          setSrc(null);
+          return;
+        }
+        retried.current = true;
+        void resolveStorageUrl(src, "capas").then((next) => {
+          if (next && next !== src) setSrc(next);
+          else setSrc(null);
+        });
+      }}
+    />
+  );
+}
+
 function RecordedLessonCard({ lesson }: { lesson: RecordedLesson; trackTitle: string }) {
   return (
     <Link
@@ -280,18 +316,7 @@ function RecordedLessonCard({ lesson }: { lesson: RecordedLesson; trackTitle: st
       className="group/card relative block w-[72vw] shrink-0 snap-start outline-none sm:w-[300px] lg:w-[320px]"
     >
       <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-raised shadow-card transition-all duration-300 group-hover/card:z-10 group-hover/card:scale-[1.04] group-hover/card:border-primary/60 group-focus-visible/card:ring-2 group-focus-visible/card:ring-ring">
-        {lesson.thumbnail_url ? (
-          <img
-            src={lesson.thumbnail_url}
-            alt=""
-            loading="lazy"
-            width={1280}
-            height={720}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-brand opacity-40" />
-        )}
+        <RecordedCoverImage url={lesson.thumbnail_url} />
         <div className="absolute inset-0 bg-card-shade" />
         <div className="absolute left-2 top-2 flex gap-1.5">
           <span className="rounded-md bg-primary px-2 py-0.5 text-[11px] font-bold uppercase text-primary-foreground">

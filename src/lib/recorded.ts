@@ -55,7 +55,6 @@ export function recordedImageOptions(value: string | null | undefined) {
 
 async function resolveMaybeStorage(value: string | null | undefined): Promise<string | null> {
   if (!value) return null;
-  if (/^https?:\/\//i.test(value)) return value;
   return resolveStorageUrl(value, "capas");
 }
 
