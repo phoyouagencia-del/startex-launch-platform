@@ -1860,6 +1860,32 @@ const functions = {
         return { data: { url: body["successUrl"] ?? "/meus-produtos?comprado=1" }, error: null };
       }
 
+      if (body["kind"] === "service" && body["serviceId"]) {
+        const service = (db["services"] ?? []).find((s) => s["id"] === body["serviceId"]);
+        if (service) {
+          const alreadyPaid = (db["service_orders"] ?? []).some(
+            (o) =>
+              o["user_id"] === DEMO_USER_ID &&
+              o["service_id"] === service["id"] &&
+              o["status"] === "paid",
+          );
+          if (!alreadyPaid) {
+            const order = makeRow("service_orders", {
+              user_id: DEMO_USER_ID,
+              service_id: service["id"],
+              status: "paid",
+              provider: "demo",
+              provider_session_id: `demo_service_session_${Date.now()}`,
+              provider_payment_intent_id: `demo_service_pi_${Date.now()}`,
+              amount_cents: service["price_cents"] ?? 0,
+              buyer_email: demoUser.email,
+            });
+            (db["service_orders"] ??= []).unshift(order);
+          }
+        }
+        return { data: { url: body["successUrl"] ?? "/servicos?servico=ok" }, error: null };
+      }
+
       if (body["kind"] === "subscription") {
         const sub = (db["subscriptions"] ?? []).find((s) => s["user_id"] === DEMO_USER_ID);
         if (sub) {
