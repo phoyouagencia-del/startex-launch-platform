@@ -944,7 +944,7 @@ function AdminAulas() {
       </Tabs>
 
       <Dialog open={trackOpen} onOpenChange={setTrackOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto overscroll-contain">
           <DialogHeader>
             <DialogTitle>{editingTrack ? "Editar programa" : "Novo programa"}</DialogTitle>
           </DialogHeader>
