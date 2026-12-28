@@ -118,10 +118,7 @@ function ProgramasPage() {
       {programs.length > 0 && (
         <section className="px-4 sm:px-8">
           <h2 className="text-xl font-bold sm:text-2xl">Programas disponíveis</h2>
-          <p className="text-sm text-muted-foreground">
-            Cursos completos e práticos: você garante o acesso às aulas e aplica cada conhecimento
-            no seu negócio, no seu ritmo.
-          </p>
+          <p className="text-sm text-muted-foreground">Cursos completos e práticos.</p>
           <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {programs.map((program) => (
               <ProgramCard
