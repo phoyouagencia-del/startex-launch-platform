@@ -31,6 +31,12 @@ import {
   purchasesQueryKey,
   type ProgramExtras,
 } from "@/lib/programs";
+import {
+  buildHotmartCheckoutUrl,
+  isValidHotmartCheckoutUrl,
+  programPaymentMethod,
+  type ProgramPaymentExtras,
+} from "@/lib/hotmart";
 import { formatBRL, formatDuration } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/programas/$id")({
@@ -56,7 +62,7 @@ export const Route = createFileRoute("/_authenticated/programas/$id")({
   component: ProgramaPage,
 });
 
-type ProgramView = TrackWithLessons & ProgramExtras;
+type ProgramView = TrackWithLessons & ProgramExtras & ProgramPaymentExtras;
 
 function ProgramaPage() {
   const { id } = Route.useParams();
@@ -65,12 +71,14 @@ function ProgramaPage() {
   const queryClient = useQueryClient();
   const catalog = useCatalog();
   const member = useMember();
-  const { purchased, isAdmin } = usePurchasedTrackIds();
+  const { purchased, isAdmin, refetch: refetchPurchases } = usePurchasedTrackIds();
   const [buying, setBuying] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
 
   const program = (catalog.data?.tracks.find((track) => track.id === id) ??
     null) as ProgramView | null;
   const price = program ? programPriceCents(program) : 0;
+  const paymentMethod = program ? programPaymentMethod(program) : "mercadopago";
   const hasAccess =
     programAdminBypass(isAdmin) || purchased.has(id) || (program !== null && price === 0);
   const firstLesson = program?.lessons[0];
@@ -126,6 +134,31 @@ function ProgramaPage() {
     if (!program) return;
     setBuying(true);
     try {
+      if (programPaymentMethod(program) === "hotmart") {
+        const link = program.hotmart_checkout_url ?? "";
+        if (!isValidHotmartCheckoutUrl(link)) {
+          toast.error(
+            "O link de pagamento da Hotmart deste programa ainda não foi configurado. Avise a equipe 4MEI.",
+          );
+          return;
+        }
+        if (isDemoMode()) {
+          await navigate({
+            to: "/programas/$id",
+            params: { id: program.id },
+            search: { compra: "ok" },
+          });
+          return;
+        }
+        window.location.href = buildHotmartCheckoutUrl({
+          checkoutUrl: link,
+          trackId: program.id,
+          buyerEmail: member.data?.email,
+          buyerName: member.data?.nome,
+        });
+        return;
+      }
+
       const adapter = getPaymentAdapter();
       const origin = window.location.origin;
       const result = await adapter.createCheckout({
@@ -151,6 +184,27 @@ function ProgramaPage() {
       toast.error("Não foi possível iniciar o pagamento. Tente novamente.");
     } finally {
       setBuying(false);
+    }
+  }
+
+  async function handleCheckPayment() {
+    if (!program) return;
+    setCheckingPayment(true);
+    try {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: purchasesQueryKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: memberQueryKey }),
+      ]);
+      const result = await refetchPurchases();
+      if (result.data?.includes(program.id)) {
+        toast.success("Pagamento confirmado! Acesso ao programa liberado.");
+      } else {
+        toast.info(
+          "A confirmação ainda não chegou. Aguarde alguns instantes e confira se o e-mail usado no pagamento da Hotmart é o mesmo da sua conta 4MEI.",
+        );
+      }
+    } finally {
+      setCheckingPayment(false);
     }
   }
 
@@ -347,19 +401,38 @@ function ProgramaPage() {
                 </p>
               )
             ) : (
-              <Button
-                variant="hero"
-                size="lg"
-                className="mt-4 w-full"
-                onClick={() => void handleBuy()}
-                disabled={buying}
-              >
-                {buying
-                  ? "Abrindo pagamento..."
-                  : price > 0
-                    ? `Comprar por ${formatBRL(price, { compact: true })}`
-                    : "Comprar agora"}
-              </Button>
+              <>
+                <Button
+                  variant="hero"
+                  size="lg"
+                  className="mt-4 w-full"
+                  onClick={() => void handleBuy()}
+                  disabled={buying}
+                >
+                  {buying
+                    ? "Abrindo pagamento..."
+                    : price > 0
+                      ? `Comprar por ${formatBRL(price, { compact: true })}`
+                      : "Comprar agora"}
+                </Button>
+                {paymentMethod === "hotmart" && price > 0 && (
+                  <>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                      Checkout seguro pela <strong>Hotmart</strong>. Mantenha o mesmo e-mail da sua
+                      conta 4MEI para liberar o acesso automaticamente.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full"
+                      onClick={() => void handleCheckPayment()}
+                      disabled={buying || checkingPayment}
+                    >
+                      {checkingPayment ? "Verificando..." : "Já paguei? Verificar acesso"}
+                    </Button>
+                  </>
+                )}
+              </>
             )}
 
             <ul className="mt-5 space-y-2 text-sm text-muted-foreground">

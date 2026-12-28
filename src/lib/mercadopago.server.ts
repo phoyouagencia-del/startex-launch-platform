@@ -198,8 +198,15 @@ export async function createCourseCheckout(input: {
     description: string | null;
     price_cents?: number | null;
     published: boolean;
+    payment_method?: string | null;
   } | null;
   if (!track || !track.published) throw new MercadoPagoError("Programa não encontrado.", 404);
+  if (track.payment_method === "hotmart") {
+    throw new MercadoPagoError(
+      "Este programa utiliza pagamento pela Hotmart. Atualize a página para abrir o checkout correto.",
+      400,
+    );
+  }
 
   const priceCents = typeof track.price_cents === "number" ? track.price_cents : 0;
   if (priceCents <= 0) throw new MercadoPagoError("Programa sem preço definido.", 400);

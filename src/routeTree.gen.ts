@@ -36,6 +36,7 @@ import { Route as AuthenticatedAulaIdRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedLojaSlugRouteImport } from './routes/_authenticated/loja.$slug'
 import { Route as AuthenticatedProgramasIndexRouteImport } from './routes/_authenticated/programas.index'
 import { Route as AuthenticatedProgramasIdRouteImport } from './routes/_authenticated/programas.$id'
+import { Route as ApiPublicHotmartWebhookRouteImport } from './routes/api/public/hotmart-webhook'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -178,6 +179,11 @@ const AuthenticatedProgramasIdRoute =
     path: '/$id',
     getParentRoute: () => AuthenticatedProgramasRouteRoute,
   } as any)
+const ApiPublicHotmartWebhookRoute = ApiPublicHotmartWebhookRouteImport.update({
+  id: '/api/public/hotmart-webhook',
+  path: '/api/public/hotmart-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMercadopagoWebhookRoute =
   ApiPublicMercadopagoWebhookRouteImport.update({
     id: '/api/public/mercadopago-webhook',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/aula/$id': typeof AuthenticatedAulaIdRoute
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/programas/': typeof AuthenticatedProgramasIndexRoute
 }
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/aula/$id': typeof AuthenticatedAulaIdRoute
   '/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/programas/$id': typeof AuthenticatedProgramasIdRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/programas': typeof AuthenticatedProgramasIndexRoute
 }
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/_authenticated/aula/$id': typeof AuthenticatedAulaIdRoute
   '/_authenticated/loja/$slug': typeof AuthenticatedLojaSlugRoute
   '/_authenticated/programas/$id': typeof AuthenticatedProgramasIdRoute
+  '/api/public/hotmart-webhook': typeof ApiPublicHotmartWebhookRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/_authenticated/programas/': typeof AuthenticatedProgramasIndexRoute
 }
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/aula/$id'
     | '/loja/$slug'
     | '/programas/$id'
+    | '/api/public/hotmart-webhook'
     | '/api/public/mercadopago-webhook'
     | '/programas/'
   fileRoutesByTo: FileRoutesByTo
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/aula/$id'
     | '/loja/$slug'
     | '/programas/$id'
+    | '/api/public/hotmart-webhook'
     | '/api/public/mercadopago-webhook'
     | '/programas'
   id:
@@ -359,6 +370,7 @@ export interface FileRouteTypes {
     | '/_authenticated/aula/$id'
     | '/_authenticated/loja/$slug'
     | '/_authenticated/programas/$id'
+    | '/api/public/hotmart-webhook'
     | '/api/public/mercadopago-webhook'
     | '/_authenticated/programas/'
   fileRoutesById: FileRoutesById
@@ -373,6 +385,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   TermosRoute: typeof TermosRoute
   AdminEntrarRoute: typeof AdminEntrarRoute
+  ApiPublicHotmartWebhookRoute: typeof ApiPublicHotmartWebhookRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
 }
 
@@ -567,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProgramasIdRouteImport
       parentRoute: typeof AuthenticatedProgramasRouteRoute
     }
+    '/api/public/hotmart-webhook': {
+      id: '/api/public/hotmart-webhook'
+      path: '/api/public/hotmart-webhook'
+      fullPath: '/api/public/hotmart-webhook'
+      preLoaderRoute: typeof ApiPublicHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mercadopago-webhook': {
       id: '/api/public/mercadopago-webhook'
       path: '/api/public/mercadopago-webhook'
@@ -654,6 +674,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   TermosRoute: TermosRoute,
   AdminEntrarRoute: AdminEntrarRoute,
+  ApiPublicHotmartWebhookRoute: ApiPublicHotmartWebhookRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
 }
 export const routeTree = rootRouteImport

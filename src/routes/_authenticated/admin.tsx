@@ -55,6 +55,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { PageContainer } from "@/components/app/AppShell";
 import { AdminMercadoPago } from "@/components/admin/AdminMercadoPago";
+import { AdminHotmart } from "@/components/admin/AdminHotmart";
 import { AdminEvents } from "@/components/admin/AdminEvents";
 import { AdminBanners } from "@/components/admin/AdminBanners";
 import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
@@ -105,6 +106,12 @@ import {
   saveProgram,
   type ProgramModality,
 } from "@/lib/programs";
+import {
+  programPaymentMethod,
+  programPaymentMethodLabel,
+  validateHotmartCheckoutUrl,
+  type ProgramPaymentMethod,
+} from "@/lib/hotmart";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -130,6 +137,8 @@ type TrackRow = {
   full_description?: string | null;
   curriculum?: Json;
   modality?: string | null;
+  payment_method?: string | null;
+  hotmart_checkout_url?: string | null;
 };
 
 type LessonRow = {
@@ -216,6 +225,9 @@ function AdminPage() {
           <TabsTrigger value="mercadopago">
             <CreditCard className="mr-2 size-4" /> Mercado Pago
           </TabsTrigger>
+          <TabsTrigger value="hotmart">
+            <CreditCard className="mr-2 size-4" /> Hotmart
+          </TabsTrigger>
           <TabsTrigger value="acessos">
             <BarChart3 className="mr-2 size-4" /> Acessos
           </TabsTrigger>
@@ -252,6 +264,9 @@ function AdminPage() {
         </TabsContent>
         <TabsContent value="mercadopago" className="mt-6">
           <AdminMercadoPago />
+        </TabsContent>
+        <TabsContent value="hotmart" className="mt-6">
+          <AdminHotmart />
         </TabsContent>
         <TabsContent value="acessos" className="mt-6">
           <AdminAnalytics />
@@ -365,6 +380,8 @@ function AdminAulas() {
   const [tFullDesc, setTFullDesc] = useState("");
   const [tCurriculum, setTCurriculum] = useState("");
   const [tModality, setTModality] = useState<ProgramModality>("online");
+  const [tPaymentMethod, setTPaymentMethod] = useState<ProgramPaymentMethod>("mercadopago");
+  const [tHotmartUrl, setTHotmartUrl] = useState("");
   const [savingTrack, setSavingTrack] = useState(false);
   const [programTab, setProgramTab] = useState("programas");
   const [lessonTrackFilter, setLessonTrackFilter] = useState("todos");
@@ -410,6 +427,8 @@ function AdminAulas() {
     setTFullDesc("");
     setTCurriculum("");
     setTModality("online");
+    setTPaymentMethod("mercadopago");
+    setTHotmartUrl("");
     setTrackOpen(true);
   }
   function openEditTrack(t: TrackRow) {
@@ -423,12 +442,23 @@ function AdminAulas() {
     setTFullDesc(t.full_description || "");
     setTCurriculum(curriculumToText(t.curriculum));
     setTModality(programModality(t));
+    setTPaymentMethod(programPaymentMethod(t));
+    setTHotmartUrl(t.hotmart_checkout_url ?? "");
     setTrackOpen(true);
   }
   async function saveTrack() {
     if (!tTitle.trim()) {
       toast.error("Informe o título do programa.");
       return;
+    }
+    let hotmartUrl: string | null = null;
+    if (tPaymentMethod === "hotmart") {
+      const validation = validateHotmartCheckoutUrl(tHotmartUrl);
+      if (!validation.valid) {
+        toast.error(validation.error);
+        return;
+      }
+      hotmartUrl = validation.url;
     }
     setSavingTrack(true);
     try {
@@ -445,14 +475,16 @@ function AdminAulas() {
           cover_url: tCover || null,
           published: tPublished,
           modality: tModality,
+          payment_method: tPaymentMethod,
+          hotmart_checkout_url: hotmartUrl,
         },
         maxPos + 1,
       );
       toast.success("Programa salvo.");
       setTrackOpen(false);
       invalidateAll();
-    } catch {
-      toast.error("Erro ao salvar programa.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar programa.");
     } finally {
       setSavingTrack(false);
     }
@@ -749,6 +781,13 @@ function AdminAulas() {
                             <Badge variant="outline">
                               {programModalityLabel(programModality(t))}
                             </Badge>
+                            <Badge
+                              variant={
+                                programPaymentMethod(t) === "hotmart" ? "secondary" : "outline"
+                              }
+                            >
+                              {programPaymentMethodLabel(programPaymentMethod(t))}
+                            </Badge>
                             <span className="text-xs text-muted-foreground">
                               {tLessons.length} aulas
                             </span>
@@ -1032,6 +1071,49 @@ function AdminAulas() {
                 placeholder="0,00"
               />
             </div>
+            <div>
+              <Label>Forma de pagamento</Label>
+              <Select
+                value={tPaymentMethod}
+                onValueChange={(value) => setTPaymentMethod(value as ProgramPaymentMethod)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mercadopago">Mercado Pago</SelectItem>
+                  <SelectItem value="hotmart">Hotmart (coprodução / link de pagamento)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {tPaymentMethod === "hotmart"
+                  ? "O aluno será direcionado ao checkout da Hotmart e o split com o professor/coprodutor é feito automaticamente pela Hotmart."
+                  : "O aluno paga dentro do fluxo atual do Mercado Pago."}
+              </p>
+            </div>
+            {tPaymentMethod === "hotmart" && (
+              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
+                <Label htmlFor="t-hotmart-url">Link de pagamento da Hotmart *</Label>
+                <Input
+                  id="t-hotmart-url"
+                  value={tHotmartUrl}
+                  onChange={(e) => setTHotmartUrl(e.target.value)}
+                  placeholder="https://pay.hotmart.com/XXXXXXXXX"
+                  inputMode="url"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Copie em <strong>Produtos &gt; Links de divulgação</strong> da oferta na Hotmart
+                  (começa com <code className="font-mono">https://pay.hotmart.com/</code>). Não use
+                  o link de afiliado (go.hotmart.com).
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  O valor cobrado é o da oferta na Hotmart; mantenha o <strong>Preço (R$)</strong>{" "}
+                  acima igual. Preço R$ 0,00 deixa o programa gratuito. Para liberar o acesso
+                  automaticamente após a compra, cadastre o token e o webhook na aba{" "}
+                  <strong>Hotmart</strong> no topo do Admin.
+                </p>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <Switch checked={tPublished} onCheckedChange={setTPublished} />
               <Label>Publicado</Label>

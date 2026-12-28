@@ -1,7 +1,7 @@
 begin;
 
 create table if not exists public.payment_settings (
-  provider text primary key check (provider = 'mercadopago'),
+  provider text primary key check (provider in ('mercadopago', 'hotmart')),
   enabled boolean not null default false,
   sandbox boolean not null default false,
   public_key text not null default '',
@@ -72,8 +72,13 @@ revoke all on public.payment_settings from public, anon;
 grant select, insert, update on public.payment_settings to authenticated;
 grant all on public.payment_settings to service_role;
 
+alter table public.payment_settings drop constraint if exists payment_settings_provider_check;
+alter table public.payment_settings
+  add constraint payment_settings_provider_check
+  check (provider in ('mercadopago', 'hotmart'));
+
 insert into public.payment_settings (provider)
-values ('mercadopago')
+values ('mercadopago'), ('hotmart')
 on conflict (provider) do nothing;
 
 commit;

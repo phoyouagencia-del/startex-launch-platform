@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { ProgramPaymentMethod } from "@/lib/hotmart";
 
 type QueryResult = { data: unknown; error: { message: string } | null };
 type SelectChain = PromiseLike<QueryResult> & {
@@ -32,6 +33,8 @@ export type ProgramExtras = {
   full_description?: string | null;
   curriculum?: unknown;
   modality?: string | null;
+  payment_method?: string | null;
+  hotmart_checkout_url?: string | null;
 };
 
 export type ProgramInput = {
@@ -44,6 +47,8 @@ export type ProgramInput = {
   cover_url: string | null;
   published: boolean;
   modality: ProgramModality;
+  payment_method?: ProgramPaymentMethod;
+  hotmart_checkout_url?: string | null;
 };
 
 export function programModality(program: ProgramExtras): ProgramModality {
@@ -120,6 +125,8 @@ export async function saveProgram(
   input: ProgramInput,
   position = 1,
 ): Promise<void> {
+  const paymentMethod: ProgramPaymentMethod =
+    input.payment_method === "hotmart" ? "hotmart" : "mercadopago";
   const payload: Record<string, unknown> = {
     title: input.title.trim(),
     description: input.description,
@@ -130,14 +137,25 @@ export async function saveProgram(
     cover_url: input.cover_url || null,
     published: input.published,
     modality: input.modality,
+    payment_method: paymentMethod,
+    hotmart_checkout_url: input.hotmart_checkout_url?.trim() || null,
   };
   if (id) {
     const { error } = await db.from("tracks").update(payload).eq("id", id);
-    if (error) throw error;
+    if (error) throw saveProgramError(error);
     return;
   }
   const { error } = await db.from("tracks").insert({ ...payload, position });
-  if (error) throw error;
+  if (error) throw saveProgramError(error);
+}
+
+function saveProgramError(error: { message: string }): Error {
+  if (/payment_method|hotmart_checkout_url|schema cache/i.test(error.message)) {
+    return new Error(
+      "As colunas de pagamento da Hotmart ainda não existem no banco. Execute o script sql/programas-pagamento-hotmart.sql no SQL Editor do Supabase.",
+    );
+  }
+  return new Error(error.message || "Erro ao salvar programa.");
 }
 
 export async function deleteProgram(id: string): Promise<void> {
