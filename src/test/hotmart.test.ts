@@ -1,16 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHotmartCheckoutUrl,
+  buildHotmartItemCheckoutUrl,
+  buildHotmartPendingRow,
   extractHotmartCheckoutCodes,
   hotmartStatusForEvent,
+  hotmartTargetColumn,
+  hotmartTargetRef,
   hotmartTokenFromHeaders,
   hotmartTrackRef,
   hotmartWebhookUrl,
   isValidHotmartCheckoutUrl,
+  matchesHotmartProduct,
+  matchesHotmartService,
   matchesHotmartTrack,
   parseHotmartWebhookPayload,
   programPaymentMethod,
   programPaymentMethodLabel,
+  resolveHotmartTarget,
   validateHotmartCheckoutUrl,
 } from "@/lib/hotmart";
 
@@ -202,5 +209,198 @@ describe("matchesHotmartTrack", () => {
         { trackingCodes: [], offerCode: "", productUcode: "prod-ucode-1" },
       ),
     ).toBe(true);
+  });
+});
+
+describe("Hotmart para Loja (produtos) e Serviços", () => {
+  const PRODUCT_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+  const SERVICE_ID = "11111111-2222-3333-4444-555555555555";
+
+  it("validateHotmartCheckoutUrl personaliza o rótulo do item no erro", () => {
+    const produto = validateHotmartCheckoutUrl("", "produto");
+    const servico = validateHotmartCheckoutUrl("", "serviço");
+    expect(!produto.valid && produto.error).toContain("deste produto");
+    expect(!servico.valid && servico.error).toContain("deste serviço");
+    expect(validateHotmartCheckoutUrl("https://go.hotmart.com/ABC").valid).toBe(false);
+  });
+
+  it("hotmartTargetRef usa prefixos distintos e tamanho compatível com xcod", () => {
+    expect(hotmartTargetRef("track", TRACK_ID)).toBe(hotmartTrackRef(TRACK_ID));
+    expect(hotmartTargetRef("product", PRODUCT_ID)).toMatch(/^p[a-z0-9]{28}$/);
+    expect(hotmartTargetRef("service", SERVICE_ID)).toMatch(/^s[a-z0-9]{28}$/);
+    expect(hotmartTargetRef("product", PRODUCT_ID).length).toBeLessThanOrEqual(29);
+    expect(hotmartTargetColumn("track")).toBe("track_id");
+    expect(hotmartTargetColumn("product")).toBe("product_id");
+    expect(hotmartTargetColumn("service")).toBe("service_id");
+  });
+
+  it("buildHotmartItemCheckoutUrl gera link rastreável de produto e de serviço", () => {
+    const link = new URL(
+      buildHotmartItemCheckoutUrl({
+        checkoutUrl: "https://pay.hotmart.com/A123456789B?off=qeaav90i&sck=origem",
+        kind: "product",
+        id: PRODUCT_ID,
+        buyerEmail: " Comprador@Email.com ",
+        buyerName: "João",
+      }),
+    );
+    expect(link.searchParams.get("xcod")).toBe(hotmartTargetRef("product", PRODUCT_ID));
+    expect(link.searchParams.get("sck")).toBe("origem");
+    expect(link.searchParams.get("off")).toBe("qeaav90i");
+    expect(link.searchParams.get("email")).toBe("comprador@email.com");
+    expect(link.searchParams.get("name")).toBe("João");
+
+    const serviceLink = new URL(
+      buildHotmartItemCheckoutUrl({
+        checkoutUrl: "https://pay.hotmart.com/S123",
+        kind: "service",
+        id: SERVICE_ID,
+      }),
+    );
+    expect(serviceLink.searchParams.get("xcod")).toBe(hotmartTargetRef("service", SERVICE_ID));
+    expect(serviceLink.searchParams.get("sck")).toBe(hotmartTargetRef("service", SERVICE_ID));
+    expect(() =>
+      buildHotmartItemCheckoutUrl({
+        checkoutUrl: "https://go.hotmart.com/A1",
+        kind: "service",
+        id: SERVICE_ID,
+      }),
+    ).toThrow();
+  });
+
+  it("matchesHotmartProduct e matchesHotmartService reconhecem ref e link", () => {
+    expect(
+      matchesHotmartProduct(
+        { id: PRODUCT_ID, hotmart_checkout_url: null },
+        {
+          trackingCodes: [hotmartTargetRef("product", PRODUCT_ID)],
+          offerCode: "",
+          productUcode: "",
+        },
+      ),
+    ).toBe(true);
+    expect(
+      matchesHotmartService(
+        { id: SERVICE_ID, hotmart_checkout_url: "https://pay.hotmart.com/S999?off=off12" },
+        { trackingCodes: [], offerCode: "off12", productUcode: "" },
+      ),
+    ).toBe(true);
+  });
+
+  it("resolveHotmartTarget prioriza xcod sobre fallback de oferta e identifica o tipo correto", () => {
+    const sharedUrl = "https://pay.hotmart.com/SHARED1?off=offshared";
+    const catalog = {
+      tracks: [{ id: TRACK_ID, payment_method: "hotmart", hotmart_checkout_url: sharedUrl }],
+      products: [{ id: PRODUCT_ID, payment_method: "hotmart", hotmart_checkout_url: sharedUrl }],
+      services: [{ id: SERVICE_ID, payment_method: "hotmart", hotmart_checkout_url: sharedUrl }],
+    };
+
+    expect(
+      resolveHotmartTarget(
+        {
+          trackingCodes: [hotmartTargetRef("service", SERVICE_ID)],
+          offerCode: "offshared",
+          productUcode: "",
+        },
+        catalog,
+      ),
+    ).toEqual({ kind: "service", id: SERVICE_ID });
+
+    expect(
+      resolveHotmartTarget(
+        {
+          trackingCodes: [hotmartTargetRef("product", PRODUCT_ID)],
+          offerCode: "offshared",
+          productUcode: "",
+        },
+        catalog,
+      ),
+    ).toEqual({ kind: "product", id: PRODUCT_ID });
+
+    expect(
+      resolveHotmartTarget(
+        { trackingCodes: [], offerCode: "offshared", productUcode: "" },
+        catalog,
+      ),
+    ).toEqual({ kind: "track", id: TRACK_ID });
+  });
+
+  it("resolveHotmartTarget casa por oferta/código do link quando não há ref e ignora itens só MP", () => {
+    const catalog = {
+      tracks: [],
+      products: [
+        {
+          id: PRODUCT_ID,
+          payment_method: "hotmart",
+          hotmart_checkout_url: "https://pay.hotmart.com/HP100?off=promo1",
+        },
+      ],
+      services: [
+        {
+          id: SERVICE_ID,
+          payment_method: "hotmart",
+          hotmart_checkout_url: "https://pay.hotmart.com/HS200",
+        },
+      ],
+    };
+    expect(
+      resolveHotmartTarget({ trackingCodes: [], offerCode: "promo1", productUcode: "" }, catalog),
+    ).toEqual({ kind: "product", id: PRODUCT_ID });
+    expect(
+      resolveHotmartTarget({ trackingCodes: [], offerCode: "hs200", productUcode: "" }, catalog),
+    ).toEqual({ kind: "service", id: SERVICE_ID });
+    expect(
+      resolveHotmartTarget(
+        { trackingCodes: [], offerCode: "ucode1", productUcode: "hs200" },
+        catalog,
+      ),
+    ).toEqual({ kind: "service", id: SERVICE_ID });
+
+    const onlyMercadoPago = {
+      tracks: [],
+      products: [{ id: PRODUCT_ID, payment_method: "mercadopago", hotmart_checkout_url: null }],
+      services: [{ id: SERVICE_ID, payment_method: "mercadopago", hotmart_checkout_url: null }],
+    };
+    expect(
+      resolveHotmartTarget(
+        {
+          trackingCodes: [hotmartTargetRef("product", PRODUCT_ID)],
+          offerCode: "",
+          productUcode: "",
+        },
+        onlyMercadoPago,
+      ),
+    ).toBeNull();
+    expect(
+      resolveHotmartTarget(
+        { trackingCodes: [], offerCode: "inexistente", productUcode: "" },
+        catalog,
+      ),
+    ).toBeNull();
+  });
+
+  it("buildHotmartPendingRow preenche apenas a coluna do alvo e normaliza dados", () => {
+    expect(
+      buildHotmartPendingRow(
+        { kind: "product", id: PRODUCT_ID },
+        { email: "  COMPRADOR@Email.com ", status: "paid", transaction: "HP1", amountCents: 9900 },
+      ),
+    ).toEqual({
+      email: "comprador@email.com",
+      track_id: null,
+      product_id: PRODUCT_ID,
+      service_id: null,
+      status: "paid",
+      provider_payment_intent_id: "HP1",
+      amount_cents: 9900,
+    });
+
+    const serviceRow = buildHotmartPendingRow(
+      { kind: "service", id: SERVICE_ID },
+      { email: "a@b.com", status: "canceled", transaction: "", amountCents: 0 },
+    );
+    expect(serviceRow["service_id"]).toBe(SERVICE_ID);
+    expect(serviceRow["product_id"]).toBeNull();
+    expect(serviceRow["provider_payment_intent_id"]).toBeNull();
   });
 });

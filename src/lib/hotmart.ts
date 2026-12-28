@@ -29,12 +29,13 @@ export function normalizeHotmartCheckoutUrl(input: string): string {
 
 export function validateHotmartCheckoutUrl(
   input: string | null | undefined,
+  itemLabel = "programa",
 ): { valid: true; url: string } | { valid: false; error: string } {
   const normalized = normalizeHotmartCheckoutUrl(input ?? "");
   if (!normalized) {
     return {
       valid: false,
-      error: "Cole o link de pagamento da Hotmart deste programa.",
+      error: `Cole o link de pagamento da Hotmart deste ${itemLabel}.`,
     };
   }
   let url: URL;
@@ -86,9 +87,34 @@ export function extractHotmartCheckoutCodes(input: string | null | undefined): s
   return Array.from(codes);
 }
 
+export type HotmartTargetKind = "track" | "product" | "service";
+
+export function hotmartTargetRef(kind: HotmartTargetKind, id: string): string {
+  const prefix = kind === "track" ? "t" : kind === "product" ? "p" : "s";
+  const compact = id.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return `${prefix}${compact.slice(0, 28)}`;
+}
+
 export function hotmartTrackRef(trackId: string): string {
-  const compact = trackId.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return `t${compact.slice(0, 28)}`;
+  return hotmartTargetRef("track", trackId);
+}
+
+function buildTrackedHotmartUrl(input: {
+  checkoutUrl: string;
+  ref: string;
+  buyerEmail?: string | null | undefined;
+  buyerName?: string | null | undefined;
+}): string {
+  const validation = validateHotmartCheckoutUrl(input.checkoutUrl);
+  if (!validation.valid) throw new Error(validation.error);
+  const url = new URL(validation.url);
+  url.searchParams.set("xcod", input.ref);
+  if (!url.searchParams.get("sck")) url.searchParams.set("sck", input.ref);
+  const email = (input.buyerEmail ?? "").trim().toLowerCase();
+  if (email && email.includes("@")) url.searchParams.set("email", email);
+  const name = (input.buyerName ?? "").trim();
+  if (name) url.searchParams.set("name", name);
+  return url.toString();
 }
 
 export function buildHotmartCheckoutUrl(input: {
@@ -97,17 +123,27 @@ export function buildHotmartCheckoutUrl(input: {
   buyerEmail?: string | null | undefined;
   buyerName?: string | null | undefined;
 }): string {
-  const validation = validateHotmartCheckoutUrl(input.checkoutUrl);
-  if (!validation.valid) throw new Error(validation.error);
-  const url = new URL(validation.url);
-  const ref = hotmartTrackRef(input.trackId);
-  url.searchParams.set("xcod", ref);
-  if (!url.searchParams.get("sck")) url.searchParams.set("sck", ref);
-  const email = (input.buyerEmail ?? "").trim().toLowerCase();
-  if (email && email.includes("@")) url.searchParams.set("email", email);
-  const name = (input.buyerName ?? "").trim();
-  if (name) url.searchParams.set("name", name);
-  return url.toString();
+  return buildTrackedHotmartUrl({
+    checkoutUrl: input.checkoutUrl,
+    ref: hotmartTrackRef(input.trackId),
+    buyerEmail: input.buyerEmail,
+    buyerName: input.buyerName,
+  });
+}
+
+export function buildHotmartItemCheckoutUrl(input: {
+  checkoutUrl: string;
+  kind: "product" | "service";
+  id: string;
+  buyerEmail?: string | null | undefined;
+  buyerName?: string | null | undefined;
+}): string {
+  return buildTrackedHotmartUrl({
+    checkoutUrl: input.checkoutUrl,
+    ref: hotmartTargetRef(input.kind, input.id),
+    buyerEmail: input.buyerEmail,
+    buyerName: input.buyerName,
+  });
 }
 
 export type HotmartPurchaseStatus = "paid" | "refunded" | "canceled";
@@ -198,17 +234,117 @@ export function hotmartTokenFromHeaders(headers: Headers, payloadToken: string):
   return (headers.get("x-hotmart-hottok") ?? "").trim() || payloadToken.trim();
 }
 
-export function matchesHotmartTrack(
-  track: { id: string; hotmart_checkout_url?: string | null },
-  parsed: Pick<ParsedHotmartWebhook, "trackingCodes" | "offerCode" | "productUcode">,
+type HotmartMatchInput = Pick<ParsedHotmartWebhook, "trackingCodes" | "offerCode" | "productUcode">;
+
+function matchesHotmartTrackingRef(ref: string, parsed: HotmartMatchInput): boolean {
+  return parsed.trackingCodes.some((code) => code.toLowerCase() === ref);
+}
+
+function matchesHotmartCheckoutCodes(
+  item: { id: string; hotmart_checkout_url?: string | null | undefined },
+  parsed: HotmartMatchInput,
 ): boolean {
-  const ref = hotmartTrackRef(track.id);
-  for (const code of parsed.trackingCodes) {
-    if (code.toLowerCase() === ref) return true;
-  }
-  const checkoutCodes = extractHotmartCheckoutCodes(track.hotmart_checkout_url);
+  const checkoutCodes = extractHotmartCheckoutCodes(item.hotmart_checkout_url);
   if (checkoutCodes.length === 0) return false;
   if (parsed.offerCode && checkoutCodes.includes(parsed.offerCode.toLowerCase())) return true;
   if (parsed.productUcode && checkoutCodes.includes(parsed.productUcode.toLowerCase())) return true;
   return false;
+}
+
+export function matchesHotmartTrack(
+  track: { id: string; hotmart_checkout_url?: string | null | undefined },
+  parsed: HotmartMatchInput,
+): boolean {
+  return (
+    matchesHotmartTrackingRef(hotmartTrackRef(track.id), parsed) ||
+    matchesHotmartCheckoutCodes(track, parsed)
+  );
+}
+
+export function matchesHotmartProduct(
+  product: { id: string; hotmart_checkout_url?: string | null | undefined },
+  parsed: HotmartMatchInput,
+): boolean {
+  return (
+    matchesHotmartTrackingRef(hotmartTargetRef("product", product.id), parsed) ||
+    matchesHotmartCheckoutCodes(product, parsed)
+  );
+}
+
+export function matchesHotmartService(
+  service: { id: string; hotmart_checkout_url?: string | null | undefined },
+  parsed: HotmartMatchInput,
+): boolean {
+  return (
+    matchesHotmartTrackingRef(hotmartTargetRef("service", service.id), parsed) ||
+    matchesHotmartCheckoutCodes(service, parsed)
+  );
+}
+
+export type HotmartCatalogItem = {
+  id: string;
+  payment_method?: string | null | undefined;
+  hotmart_checkout_url?: string | null | undefined;
+};
+
+export type HotmartTarget = {
+  kind: HotmartTargetKind;
+  id: string;
+};
+
+function isHotmartCandidate(item: HotmartCatalogItem): boolean {
+  return (
+    item.payment_method === HOTMART_PROVIDER ||
+    Boolean(item.hotmart_checkout_url && item.hotmart_checkout_url.trim())
+  );
+}
+
+export function resolveHotmartTarget(
+  parsed: HotmartMatchInput,
+  catalog: {
+    tracks: HotmartCatalogItem[];
+    products: HotmartCatalogItem[];
+    services: HotmartCatalogItem[];
+  },
+): HotmartTarget | null {
+  const groups: { kind: HotmartTargetKind; items: HotmartCatalogItem[] }[] = [
+    { kind: "track", items: catalog.tracks.filter(isHotmartCandidate) },
+    { kind: "product", items: catalog.products.filter(isHotmartCandidate) },
+    { kind: "service", items: catalog.services.filter(isHotmartCandidate) },
+  ];
+
+  for (const group of groups) {
+    const byRef = group.items.find((item) =>
+      matchesHotmartTrackingRef(hotmartTargetRef(group.kind, item.id), parsed),
+    );
+    if (byRef) return { kind: group.kind, id: byRef.id };
+  }
+
+  for (const group of groups) {
+    const byCheckoutCode = group.items.find((item) => matchesHotmartCheckoutCodes(item, parsed));
+    if (byCheckoutCode) return { kind: group.kind, id: byCheckoutCode.id };
+  }
+
+  return null;
+}
+
+export function hotmartTargetColumn(kind: HotmartTargetKind): string {
+  if (kind === "track") return "track_id";
+  if (kind === "product") return "product_id";
+  return "service_id";
+}
+
+export function buildHotmartPendingRow(
+  target: HotmartTarget,
+  input: { email: string; status: string; transaction: string; amountCents: number },
+): Record<string, unknown> {
+  return {
+    email: input.email.trim().toLowerCase(),
+    track_id: target.kind === "track" ? target.id : null,
+    product_id: target.kind === "product" ? target.id : null,
+    service_id: target.kind === "service" ? target.id : null,
+    status: input.status,
+    provider_payment_intent_id: input.transaction || null,
+    amount_cents: input.amountCents,
+  };
 }

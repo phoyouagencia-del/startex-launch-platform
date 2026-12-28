@@ -89,10 +89,16 @@ import {
   PRODUCT_TYPE_LABEL,
   effectivePriceCents,
   productTypeLabel,
+  saveProductRecord,
   type Product,
   type ProductType,
 } from "@/lib/products";
-import type { Service } from "@/lib/services";
+import {
+  fetchAdminServiceOrders,
+  saveServiceRecord,
+  type Service,
+  type ServiceOrder,
+} from "@/lib/services";
 import { youtubeThumbnail } from "@/lib/lessons";
 import {
   centsToPriceText,
@@ -1844,6 +1850,8 @@ function AdminProducts() {
   const [filePath, setFilePath] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
   const [active, setActive] = useState(true);
+  const [paymentMethod, setPaymentMethod] = useState<ProgramPaymentMethod>("mercadopago");
+  const [hotmartUrl, setHotmartUrl] = useState("");
 
   function openNew() {
     setEditing(null);
@@ -1856,6 +1864,8 @@ function AdminProducts() {
     setFilePath("");
     setCoverUrl("");
     setActive(true);
+    setPaymentMethod("mercadopago");
+    setHotmartUrl("");
     setOpen(true);
   }
   function openEdit(p: Product) {
@@ -1871,6 +1881,8 @@ function AdminProducts() {
     setFilePath(p.file_path || "");
     setCoverUrl(p.cover_url || "");
     setActive(p.active);
+    setPaymentMethod(programPaymentMethod(p));
+    setHotmartUrl(p.hotmart_checkout_url ?? "");
     setOpen(true);
   }
   function toCents(v: string) {
@@ -1882,48 +1894,54 @@ function AdminProducts() {
       toast.error("Nome e slug são obrigatórios.");
       return;
     }
+    let hotmartCheckoutUrl: string | null = null;
+    if (paymentMethod === "hotmart") {
+      const validation = validateHotmartCheckoutUrl(hotmartUrl, "produto");
+      if (!validation.valid) {
+        toast.error(validation.error);
+        return;
+      }
+      hotmartCheckoutUrl = validation.url;
+    }
     setSaving(true);
-    const payload = {
-      name: name.trim(),
-      slug: slugify(slug),
-      description,
-      type,
-      price_cents: toCents(price),
-      member_price_cents: memberPrice.trim() ? toCents(memberPrice) : null,
-      file_path: filePath || null,
-      cover_url: coverUrl || null,
-      active,
-    };
-    const query = editing
-      ? supabase.from("products").update(payload).eq("id", editing.id)
-      : supabase.from("products").insert(payload);
-    const { data: saved, error } = await query.select("id").maybeSingle();
-    if (error) {
-      setSaving(false);
-      toast.error("Erro ao salvar produto. Verifique se a tabela 'products' existe.");
-      return;
-    }
-    if (!saved?.id) {
-      setSaving(false);
-      toast.error("Produto salvo, mas não foi possível identificar o ID para sincronizar.");
-      return;
-    }
     try {
-      await syncMercadoPagoPrices({ kind: "product", productId: saved.id as string });
-      toast.success(
-        editing
-          ? "Produto atualizado e preço sincronizado no Mercado Pago."
-          : "Produto criado e preço sincronizado no Mercado Pago.",
-      );
-    } catch {
-      toast.warning(
-        "Produto salvo, mas o preço não foi sincronizado. Use a aba Mercado Pago para tentar novamente.",
-      );
+      const savedId = await saveProductRecord(editing?.id ?? null, {
+        name: name.trim(),
+        slug: slugify(slug),
+        description,
+        type,
+        price_cents: toCents(price),
+        member_price_cents: memberPrice.trim() ? toCents(memberPrice) : null,
+        file_path: filePath || null,
+        cover_url: coverUrl || null,
+        active,
+        payment_method: paymentMethod,
+        hotmart_checkout_url: hotmartCheckoutUrl,
+      });
+      if (paymentMethod === "mercadopago") {
+        try {
+          await syncMercadoPagoPrices({ kind: "product", productId: savedId });
+          toast.success(editing ? "Produto atualizado." : "Produto criado.");
+        } catch {
+          toast.warning(
+            "Produto salvo, mas o preço não foi sincronizado. Use a aba Mercado Pago para tentar novamente.",
+          );
+        }
+      } else {
+        toast.success(
+          editing
+            ? "Produto atualizado com checkout da Hotmart."
+            : "Produto criado com checkout da Hotmart.",
+        );
+      }
+      setOpen(false);
+      qc.invalidateQueries({ queryKey: ["admin-products"] });
+      qc.invalidateQueries({ queryKey: ["products"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar produto.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    setOpen(false);
-    qc.invalidateQueries({ queryKey: ["admin-products"] });
-    qc.invalidateQueries({ queryKey: ["products"] });
   }
   async function toggleActive(p: Product) {
     await supabase.from("products").update({ active: !p.active }).eq("id", p.id);
@@ -1983,11 +2001,12 @@ function AdminProducts() {
                   <Badge variant={p.active ? "default" : "secondary"} className="mt-2">
                     {p.active ? "Ativo" : "Inativo"}
                   </Badge>
-                  {p.mercadopago_preference_id && (
-                    <Badge variant="outline" className="mt-2 ml-2">
-                      MP sincronizado
-                    </Badge>
-                  )}
+                  <Badge
+                    variant={programPaymentMethod(p) === "hotmart" ? "secondary" : "outline"}
+                    className="mt-2 ml-2"
+                  >
+                    {programPaymentMethodLabel(programPaymentMethod(p))}
+                  </Badge>
                 </div>
                 <div className="flex gap-1">
                   <Button size="icon" variant="ghost" onClick={() => openEdit(p)}>
@@ -2052,6 +2071,49 @@ function AdminProducts() {
                 placeholder="19,90"
               />
             </div>
+            <div className="sm:col-span-2">
+              <Label>Forma de pagamento</Label>
+              <Select
+                value={paymentMethod}
+                onValueChange={(value) => setPaymentMethod(value as ProgramPaymentMethod)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mercadopago">Mercado Pago</SelectItem>
+                  <SelectItem value="hotmart">Hotmart (coprodução / link de pagamento)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {paymentMethod === "hotmart"
+                  ? "O comprador será direcionado ao checkout da Hotmart e o split/coprodução é feito automaticamente pela Hotmart."
+                  : "O comprador paga pelo Mercado Pago e o produto é liberado em Minhas compras."}
+              </p>
+            </div>
+            {paymentMethod === "hotmart" && (
+              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 sm:col-span-2">
+                <Label htmlFor="p-hotmart-url">Link de pagamento da Hotmart *</Label>
+                <Input
+                  id="p-hotmart-url"
+                  value={hotmartUrl}
+                  onChange={(e) => setHotmartUrl(e.target.value)}
+                  placeholder="https://pay.hotmart.com/XXXXXXXXX"
+                  inputMode="url"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Copie em <strong>Produtos &gt; Links de divulgação</strong> da oferta na Hotmart
+                  (começa com <code className="font-mono">https://pay.hotmart.com/</code>). Não use
+                  link de afiliado (go.hotmart.com).
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  O valor cobrado é o da oferta na Hotmart; mantenha o <strong>Preço (R$)</strong>{" "}
+                  acima igual para exibição. O webhook libera o produto em{" "}
+                  <strong>Minhas compras</strong> automaticamente após a compra aprovada (configure
+                  o token na aba <strong>Hotmart</strong>).
+                </p>
+              </div>
+            )}
             <div className="sm:col-span-2">
               <Label>Descrição</Label>
               <Textarea
@@ -2170,6 +2232,8 @@ function AdminServices() {
   const [price, setPrice] = useState("0");
   const [sortOrder, setSortOrder] = useState("0");
   const [active, setActive] = useState(true);
+  const [paymentMethod, setPaymentMethod] = useState<ProgramPaymentMethod>("mercadopago");
+  const [hotmartUrl, setHotmartUrl] = useState("");
 
   function openNew() {
     setEditing(null);
@@ -2180,6 +2244,8 @@ function AdminServices() {
     setPrice("0");
     setSortOrder("0");
     setActive(true);
+    setPaymentMethod("mercadopago");
+    setHotmartUrl("");
     setOpen(true);
   }
   function openEdit(s: Service) {
@@ -2191,6 +2257,8 @@ function AdminServices() {
     setPrice(String(s.price_cents / 100).replace(".", ","));
     setSortOrder(String(s.sort_order ?? 0));
     setActive(s.active);
+    setPaymentMethod(programPaymentMethod(s));
+    setHotmartUrl(s.hotmart_checkout_url ?? "");
     setOpen(true);
   }
   function toCents(v: string) {
@@ -2202,29 +2270,45 @@ function AdminServices() {
       toast.error("Título e slug são obrigatórios.");
       return;
     }
-    setSaving(true);
-    const payload = {
-      title: title.trim(),
-      slug: slugify(slug),
-      description,
-      image_url: imageUrl || null,
-      price_cents: toCents(price),
-      sort_order: Number(sortOrder) || 0,
-      active,
-    };
-    const query = editing
-      ? supabase.from("services").update(payload).eq("id", editing.id)
-      : supabase.from("services").insert(payload);
-    const { error } = await query;
-    setSaving(false);
-    if (error) {
-      toast.error("Erro ao salvar serviço. Verifique se a tabela 'services' existe.");
-      return;
+    let hotmartCheckoutUrl: string | null = null;
+    if (paymentMethod === "hotmart") {
+      const validation = validateHotmartCheckoutUrl(hotmartUrl, "serviço");
+      if (!validation.valid) {
+        toast.error(validation.error);
+        return;
+      }
+      hotmartCheckoutUrl = validation.url;
     }
-    toast.success(editing ? "Serviço atualizado." : "Serviço criado.");
-    setOpen(false);
-    qc.invalidateQueries({ queryKey: ["admin-services"] });
-    qc.invalidateQueries({ queryKey: ["services"] });
+    setSaving(true);
+    try {
+      await saveServiceRecord(editing?.id ?? null, {
+        title: title.trim(),
+        slug: slugify(slug),
+        description,
+        image_url: imageUrl || null,
+        price_cents: toCents(price),
+        sort_order: Number(sortOrder) || 0,
+        active,
+        payment_method: paymentMethod,
+        hotmart_checkout_url: hotmartCheckoutUrl,
+      });
+      toast.success(
+        paymentMethod === "hotmart"
+          ? editing
+            ? "Serviço atualizado com checkout da Hotmart."
+            : "Serviço criado com checkout da Hotmart."
+          : editing
+            ? "Serviço atualizado."
+            : "Serviço criado.",
+      );
+      setOpen(false);
+      qc.invalidateQueries({ queryKey: ["admin-services"] });
+      qc.invalidateQueries({ queryKey: ["services"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Erro ao salvar serviço.");
+    } finally {
+      setSaving(false);
+    }
   }
   async function toggleActive(s: Service) {
     await supabase.from("services").update({ active: !s.active }).eq("id", s.id);
@@ -2274,6 +2358,12 @@ function AdminServices() {
                   <Badge variant={s.active ? "default" : "secondary"} className="mt-2">
                     {s.active ? "Ativo" : "Inativo"}
                   </Badge>
+                  <Badge
+                    variant={programPaymentMethod(s) === "hotmart" ? "secondary" : "outline"}
+                    className="mt-2 ml-2"
+                  >
+                    {programPaymentMethodLabel(programPaymentMethod(s))}
+                  </Badge>
                 </div>
                 <Button size="icon" variant="ghost" onClick={() => openEdit(s)}>
                   <Pencil className="size-4" />
@@ -2317,6 +2407,49 @@ function AdminServices() {
                 placeholder="197,00"
               />
             </div>
+            <div className="sm:col-span-2">
+              <Label>Forma de pagamento</Label>
+              <Select
+                value={paymentMethod}
+                onValueChange={(value) => setPaymentMethod(value as ProgramPaymentMethod)}
+              >
+                <SelectTrigger className="mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mercadopago">Mercado Pago</SelectItem>
+                  <SelectItem value="hotmart">Hotmart (coprodução / link de pagamento)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {paymentMethod === "hotmart"
+                  ? "O cliente contrata pelo checkout da Hotmart e o split/coprodução é feito automaticamente pela Hotmart."
+                  : "O cliente contrata pelo Mercado Pago e a contratação fica registrada em Minhas contratações."}
+              </p>
+            </div>
+            {paymentMethod === "hotmart" && (
+              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3 sm:col-span-2">
+                <Label htmlFor="s-hotmart-url">Link de pagamento da Hotmart *</Label>
+                <Input
+                  id="s-hotmart-url"
+                  value={hotmartUrl}
+                  onChange={(e) => setHotmartUrl(e.target.value)}
+                  placeholder="https://pay.hotmart.com/XXXXXXXXX"
+                  inputMode="url"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Copie em <strong>Produtos &gt; Links de divulgação</strong> da oferta na Hotmart
+                  (começa com <code className="font-mono">https://pay.hotmart.com/</code>). Não use
+                  link de afiliado (go.hotmart.com).
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  O valor cobrado é o da oferta na Hotmart; mantenha o <strong>Preço (R$)</strong>{" "}
+                  acima igual para exibição. O webhook registra a contratação automaticamente (ative
+                  o token na aba <strong>Hotmart</strong>). Para o cliente combinar a entrega do
+                  serviço com o prestador, oriente contato após a confirmação.
+                </p>
+              </div>
+            )}
             <div className="sm:col-span-2">
               <Label>Descrição</Label>
               <Textarea
@@ -2716,7 +2849,3 @@ function AdminOrders() {
     </div>
   );
 }
-
-
-
-

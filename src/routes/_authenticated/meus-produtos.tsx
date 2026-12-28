@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Download, ExternalLink, Package, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PageContainer } from "@/components/app/AppShell";
@@ -14,7 +15,8 @@ import { isDownloadableProduct, productTypeLabel, type Order } from "@/lib/produ
 
 export const Route = createFileRoute("/_authenticated/meus-produtos")({
   validateSearch: (s: Record<string, unknown>) => ({
-    comprado: s["comprado"] === "1" || s["comprado"] === 1 ? true : undefined,
+    comprado:
+      s["comprado"] === "1" || s["comprado"] === 1 || s["comprado"] === true ? true : undefined,
   }),
   head: () => ({
     meta: [
@@ -83,6 +85,19 @@ function MeusProdutosPage() {
     setTool({ name, url: data.signedUrl });
   }
 
+  const refetchOrders = ordersQ.refetch;
+  const hasUser = Boolean(member.data?.userId);
+  useEffect(() => {
+    if (!search.comprado || !hasUser) return;
+    let attempts = 0;
+    const interval = window.setInterval(() => {
+      attempts += 1;
+      void refetchOrders();
+      if (attempts >= 10) window.clearInterval(interval);
+    }, 3000);
+    return () => window.clearInterval(interval);
+  }, [hasUser, refetchOrders, search.comprado]);
+
   const items = useMemo(() => ordersQ.data ?? [], [ordersQ.data]);
 
   return (
@@ -145,32 +160,41 @@ function MeusProdutosPage() {
                     ) : null}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                      {productTypeLabel(p.type)}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                        {productTypeLabel(p.type)}
+                      </p>
+                      {o.provider === "hotmart" && (
+                        <Badge variant="outline" className="text-[10px]">
+                          Hotmart
+                        </Badge>
+                      )}
+                    </div>
                     <h3 className="font-semibold">{p.name}</h3>
                     <p className="text-sm text-muted-foreground">
                       Comprado em {new Date(o.created_at).toLocaleDateString("pt-BR")}
                     </p>
+                    {!p.file_path && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Produto em coprodução: o material/arquivo será disponibilizado aqui pelo
+                        produtor ou entregue no ambiente da Hotmart.
+                      </p>
+                    )}
                   </div>
                 </div>
-                <div>
-                  {downloadable ? (
-                    <Button
-                      onClick={() => p.file_path && baixar(p.file_path)}
-                      disabled={!p.file_path}
-                    >
-                      <Download className="size-4" /> Baixar
-                    </Button>
-                  ) : (
-                    <Button
-                      onClick={() => p.file_path && abrirFerramenta(p.file_path, p.name)}
-                      disabled={!p.file_path}
-                    >
-                      <ExternalLink className="size-4" /> Abrir ferramenta
-                    </Button>
-                  )}
-                </div>
+                {p.file_path ? (
+                  <div>
+                    {downloadable ? (
+                      <Button onClick={() => void baixar(p.file_path!)}>
+                        <Download className="size-4" /> Baixar
+                      </Button>
+                    ) : (
+                      <Button onClick={() => void abrirFerramenta(p.file_path!, p.name)}>
+                        <ExternalLink className="size-4" /> Abrir ferramenta
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
               </article>
             );
           })}

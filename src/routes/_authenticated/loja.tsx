@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search, ShoppingBag } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageContainer } from "@/components/app/AppShell";
@@ -16,6 +17,7 @@ import {
   productTypeLabel,
   type Product,
 } from "@/lib/products";
+import { programPaymentMethod } from "@/lib/hotmart";
 
 export const Route = createFileRoute("/_authenticated/loja")({
   head: () => ({
@@ -157,9 +159,16 @@ function LojaPage() {
                   )}
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                    {productTypeLabel(p.type)}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                      {productTypeLabel(p.type)}
+                    </p>
+                    {programPaymentMethod(p) === "hotmart" && (
+                      <Badge variant="outline" className="text-[10px]">
+                        Hotmart
+                      </Badge>
+                    )}
+                  </div>
                   <h3 className="mt-1 font-semibold leading-snug">{p.name}</h3>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="text-lg font-bold">{formatBRL(price)}</span>

@@ -143,13 +143,28 @@ export async function createProductCheckout(input: {
   successUrl: string;
   cancelUrl: string;
 }): Promise<string> {
-  const { data: product, error } = await input.admin
+  const { data: productData, error } = await input.admin
     .from("products")
-    .select("id, name, description, price_cents, member_price_cents, active")
+    .select("*")
     .eq("id", input.productId)
     .maybeSingle();
   if (error) throw new Error(error.message);
+  const product = productData as {
+    id: string;
+    name: string;
+    description: string | null;
+    price_cents: number;
+    member_price_cents: number | null;
+    active: boolean;
+    payment_method?: string | null;
+  } | null;
   if (!product || !product.active) throw new MercadoPagoError("Produto não encontrado.", 404);
+  if (product.payment_method === "hotmart") {
+    throw new MercadoPagoError(
+      "Este produto utiliza pagamento pela Hotmart. Atualize a página para abrir o checkout correto.",
+      400,
+    );
+  }
 
   const { data: hasAccess } = await input.admin.rpc("has_active_access", {
     _user_id: input.userId,
@@ -276,13 +291,27 @@ export async function createServiceCheckout(input: {
   successUrl: string;
   cancelUrl: string;
 }): Promise<string> {
-  const { data: service, error } = await input.admin
+  const { data: serviceData, error } = await input.admin
     .from("services")
-    .select("id, title, description, price_cents, active")
+    .select("*")
     .eq("id", input.serviceId)
     .maybeSingle();
   if (error) throw new Error(error.message);
+  const service = serviceData as {
+    id: string;
+    title: string;
+    description: string | null;
+    price_cents: number;
+    active: boolean;
+    payment_method?: string | null;
+  } | null;
   if (!service || !service.active) throw new MercadoPagoError("Serviço não encontrado.", 404);
+  if (service.payment_method === "hotmart") {
+    throw new MercadoPagoError(
+      "Este serviço utiliza pagamento pela Hotmart. Atualize a página para abrir o checkout correto.",
+      400,
+    );
+  }
 
   const payload = buildProductPreference({
     productId: `service-${service.id}`,
@@ -417,6 +446,37 @@ async function upsertCoursePurchase(admin: Admin, row: Record<string, unknown>) 
   if (error) throw new Error(error.message);
 }
 
+type UntypedServiceOrderResult = {
+  data: { id?: string } | null;
+  error: { message: string } | null;
+};
+type UntypedServiceOrderFilter = PromiseLike<UntypedServiceOrderResult> & {
+  eq(column: string, value: unknown): UntypedServiceOrderFilter;
+  maybeSingle(): PromiseLike<UntypedServiceOrderResult>;
+};
+
+async function upsertPaidServiceOrder(admin: Admin, order: Record<string, unknown>) {
+  const untyped = admin as unknown as {
+    from(table: string): {
+      select(columns?: string): UntypedServiceOrderFilter;
+      update(values: Record<string, unknown>): UntypedServiceOrderFilter;
+      insert(values: Record<string, unknown>): PromiseLike<UntypedServiceOrderResult>;
+    };
+  };
+  const paymentIntentId = String(order["provider_payment_intent_id"] ?? "");
+  const { data: existing, error: lookupError } = await untyped
+    .from("service_orders")
+    .select("id")
+    .eq("provider_payment_intent_id", paymentIntentId)
+    .maybeSingle();
+  if (lookupError) throw new Error(lookupError.message);
+
+  const result = existing?.id
+    ? await untyped.from("service_orders").update(order).eq("id", existing.id)
+    : await untyped.from("service_orders").insert(order);
+  if (result.error) throw new Error(result.error.message);
+}
+
 export async function syncPayment(admin: Admin, settings: MercadoPagoSettings, id: string) {
   const payment = await mpRequest<MpPayment>(
     settings.accessToken,
@@ -452,7 +512,20 @@ export async function syncPayment(admin: Admin, settings: MercadoPagoSettings, i
     });
     return;
   }
-  const match = String(payment.external_reference ?? "").match(/^product:([^:]+):user:([^:]+)$/);
+  const serviceMatch = reference.match(/^service:([^:]+):user:([^:]+)$/);
+  if (serviceMatch?.[1] && serviceMatch[2]) {
+    await upsertPaidServiceOrder(admin, {
+      user_id: serviceMatch[2],
+      service_id: serviceMatch[1],
+      status: "paid",
+      provider: "mercadopago",
+      provider_payment_intent_id: id,
+      provider_session_id: id,
+      amount_cents: Math.round(Number(payment.transaction_amount ?? 0) * 100),
+    });
+    return;
+  }
+  const match = reference.match(/^product:([^:]+):user:([^:]+)$/);
   if (!match?.[1] || !match[2]) return;
 
   const { data: existing, error: lookupError } = await admin

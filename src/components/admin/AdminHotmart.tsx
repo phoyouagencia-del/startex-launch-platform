@@ -18,7 +18,14 @@ export function AdminHotmart() {
     [],
   );
   const webhookUrl = useMemo(() => hotmartWebhookUrl(appOrigin), [appOrigin]);
-  const redirectBaseUrl = `${appOrigin}/programas`;
+  const redirectUrls = useMemo(
+    () => [
+      { label: "Programas", url: `${appOrigin}/programas` },
+      { label: "Loja (Minhas compras)", url: `${appOrigin}/meus-produtos` },
+      { label: "Serviços", url: `${appOrigin}/servicos` },
+    ],
+    [appOrigin],
+  );
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -98,9 +105,9 @@ export function AdminHotmart() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Escolha a Hotmart nos programas que usam split com o professor/coprodutor. A divisão do
-            valor é feita automaticamente pela Hotmart e o acesso às aulas é liberado aqui pelo
-            webhook.
+            Escolha a Hotmart nos programas, produtos da Loja e serviços que usam split com o
+            parceiro/coprodutor. A divisão do valor é feita automaticamente pela Hotmart e o
+            acesso/liberação é registrado aqui pelo mesmo webhook.
           </p>
         </div>
       </div>
@@ -180,36 +187,45 @@ export function AdminHotmart() {
       <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2">
           <CreditCard className="size-5 text-primary" />
-          <h3 className="font-semibold">Como configurar cada programa em coprodução</h3>
+          <h3 className="font-semibold">
+            Como configurar em coprodução (Programas, Loja e Serviços)
+          </h3>
         </div>
         <ol className="list-decimal space-y-3 pl-5 text-sm text-muted-foreground">
           <li>
-            <strong className="text-foreground">Produto e preço na Hotmart:</strong> o produto deve
-            estar cadastrado na sua conta Hotmart (você é o produtor principal). O preço cobrado é o
-            da <strong>oferta</strong> na Hotmart — mantenha o campo <em>Preço (R$)</em> do programa
-            igual para o aluno ver o mesmo valor. Preço R$ 0,00 no programa deixa o acesso gratuito.
+            <strong className="text-foreground">Produto e preço na Hotmart:</strong> o
+            produto/serviço deve estar cadastrado na sua conta Hotmart (você é o produtor
+            principal). O preço cobrado é o da <strong>oferta</strong> na Hotmart — mantenha o campo{" "}
+            <em>Preço (R$)</em> do cadastro na plataforma igual para o cliente ver o mesmo valor. Em
+            Produtos e Serviços o link da Hotmart sempre leva ao checkout, mesmo com preço R$ 0,00.
           </li>
           <li>
-            <strong className="text-foreground">Split para o criador (coprodutor):</strong> na
+            <strong className="text-foreground">Split para o parceiro (coprodutor):</strong> na
             Hotmart, vá em <em>Ferramentas &gt; Gerencie seu negócio &gt; Coproduções</em> (ou
             dentro do próprio produto em <em>Coprodução</em>), clique em{" "}
             <em>Convidar Coprodutor(a)</em>, informe o e-mail Hotmart da pessoa e escolha a{" "}
             <strong>porcentagem</strong> e o modelo de coprodução. Após a pessoa aceitar o convite,
-            a Hotmart divide o valor automaticamente em cada venda — sem repasse manual.
+            a Hotmart divide o valor automaticamente em cada venda — sem repasse manual. Para
+            serviços vendidos na Hotmart, prefira produtos do tipo adequado (serviço/mentoria/
+            infoproduto) conforme as regras da Hotmart.
           </li>
           <li>
-            <strong className="text-foreground">Link de pagamento no programa:</strong> na aba{" "}
-            <strong>Programas</strong>, clique em <em>Editar</em> no programa e selecione{" "}
-            <strong>Forma de pagamento: Hotmart</strong>. Cole o <strong>Link de pagamento</strong>{" "}
-            oficial da oferta (formato{" "}
+            <strong className="text-foreground">Link de pagamento no item:</strong> nas abas{" "}
+            <strong>Programas</strong>, <strong>Loja</strong> ou <strong>Serviços</strong> do Admin,
+            clique em <em>Editar</em> e selecione <strong>Forma de pagamento: Hotmart</strong>. Cole
+            o <strong>Link de pagamento</strong> oficial da oferta (formato{" "}
             <code className="font-mono text-xs">https://pay.hotmart.com/...</code>) em{" "}
-            <em>Links de divulgação</em> do produto.
+            <em>Links de divulgação</em> do produto. Para produtos/serviços de terceiros, o link
+            precisa ser de uma oferta da sua conta (em coprodução) e o webhook cadastrado nesta
+            conta — link de produto de outra conta Hotmart sem coprodução não envia webhook para
+            você.
           </li>
           <li>
             <strong className="text-foreground">Webhook na Hotmart:</strong> em{" "}
             <em>Ferramentas &gt; Webhooks</em>, cadastre a URL acima com{" "}
-            <strong>versão 2.0.0</strong> e selecione os produtos dos seus programas. Marque os
-            eventos: <strong>Compra aprovada</strong> (<code>PURCHASE_APPROVED</code>),{" "}
+            <strong>versão 2.0.0</strong> e selecione os produtos da Hotmart usados nos programas,
+            na Loja e nos Serviços (ou deixe para todos os produtos). Marque os eventos:{" "}
+            <strong>Compra aprovada</strong> (<code>PURCHASE_APPROVED</code>),{" "}
             <strong>Compra completa</strong> (<code>PURCHASE_COMPLETE</code>),{" "}
             <strong>Reembolso</strong> (<code>PURCHASE_REFUNDED</code>), <strong>Chargeback</strong>{" "}
             (<code>PURCHASE_CHARGEBACK</code>) e <strong>Compra cancelada</strong> (
@@ -217,29 +233,36 @@ export function AdminHotmart() {
             confirmar.
           </li>
           <li>
-            <strong className="text-foreground">Retorno após o pagamento (recomendado):</strong> no
-            produto da Hotmart, em configurações de página de pagamento / pós-venda, configure a{" "}
-            <strong>URL de redirecionamento após a compra</strong> para{" "}
-            <span className="inline-flex flex-wrap items-center gap-1">
-              <code className="font-mono text-xs break-all">{redirectBaseUrl}</code>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-6 px-2"
-                onClick={() => void copyText(redirectBaseUrl, "URL de redirecionamento copiada.")}
-              >
-                <Copy className="size-3" />
-              </Button>
+            <strong className="text-foreground">Retorno após o pagamento (recomendado):</strong> em
+            cada produto da Hotmart, em configurações de página de pagamento / pós-venda, configure
+            a <strong>URL de redirecionamento após a compra</strong> conforme o tipo do item:
+            <div className="mt-2 space-y-1.5">
+              {redirectUrls.map((item) => (
+                <div key={item.url} className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-foreground">{item.label}:</span>
+                  <code className="font-mono text-xs break-all">{item.url}</code>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2"
+                    onClick={() => void copyText(item.url, "URL de redirecionamento copiada.")}
+                  >
+                    <Copy className="size-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <span className="mt-2 block">
+              Mesmo que o cliente volte ao site por outro caminho, a liberação já acontece pelo
+              webhook em segundos (e há o botão &quot;Já paguei? Verificar acesso&quot;).
             </span>
-            . Mesmo que o aluno volte ao site por outro caminho, a liberação do acesso já acontece
-            pelo webhook em segundos.
           </li>
           <li>
             <strong className="text-foreground">E-mail do comprador:</strong> o botão de compra já
-            abre a Hotmart com o e-mail da conta do aluno preenchido. Se ele pagar com outro e-mail
-            que ainda não tenha cadastro, guardamos a compra e liberamos automaticamente assim que
-            ele se cadastrar com esse mesmo e-mail.
+            abre a Hotmart com o e-mail da conta do cliente preenchido. Se ele pagar com outro
+            e-mail que ainda não tenha cadastro, guardamos a compra e liberamos automaticamente
+            assim que ele se cadastrar com esse mesmo e-mail.
           </li>
         </ol>
       </div>
