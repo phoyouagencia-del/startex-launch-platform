@@ -162,7 +162,15 @@ function ServicosPage() {
           return;
         }
         if (isDemoMode()) {
-          await navigate({ search: { servico: "ok" } });
+          await supabase.functions.invoke("mercadopago-checkout", {
+            body: {
+              kind: "service",
+              serviceId: service.id,
+              successUrl: `${window.location.origin}/servicos?servico=ok`,
+              cancelUrl: `${window.location.origin}/servicos`,
+            },
+          });
+          await navigate({ to: "/servicos", search: { servico: "ok" } });
           return;
         }
         window.location.href = buildHotmartItemCheckoutUrl({

@@ -144,6 +144,14 @@ function ProdutoPage() {
           return;
         }
         if (isDemoMode()) {
+          await supabase.functions.invoke("mercadopago-checkout", {
+            body: {
+              kind: "product",
+              productId: product.id,
+              successUrl: `${window.location.origin}/meus-produtos?comprado=1`,
+              cancelUrl: `${window.location.origin}/loja/${product.slug}`,
+            },
+          });
           await navigate({
             to: "/loja/$slug",
             params: { slug: product.slug },
