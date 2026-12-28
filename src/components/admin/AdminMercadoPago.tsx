@@ -20,7 +20,7 @@ import {
 } from "@/lib/payment-settings";
 import { formatDateTimeSP } from "@/lib/format";
 import { syncMercadoPagoPrices } from "@/lib/mercadopago-sync";
-import { isMercadoPagoTestToken, PUBLISHED_APP_URL } from "@/lib/mercadopago-pricing";
+import { checkoutOrigin, isMercadoPagoTestToken } from "@/lib/mercadopago-pricing";
 
 function toCents(value: string): number {
   const parsed = Number(value.replace(/\./g, "").replace(",", "."));
@@ -88,7 +88,13 @@ function SecretField({
 export function AdminMercadoPago() {
   const queryClient = useQueryClient();
   const { data, isLoading } = usePaymentSettings();
-  const webhookUrl = useMemo(() => mercadoPagoWebhookUrl(PUBLISHED_APP_URL), []);
+  const webhookUrl = useMemo(
+    () =>
+      mercadoPagoWebhookUrl(
+        checkoutOrigin(typeof window === "undefined" ? null : window.location.origin),
+      ),
+    [],
+  );
   const [form, setForm] = useState<PaymentSettings>(() => defaultPaymentSettings(webhookUrl));
   const [subscriptionPrice, setSubscriptionPrice] = useState(() =>
     fromCents(defaultPaymentSettings(webhookUrl).subscriptionPriceCents),

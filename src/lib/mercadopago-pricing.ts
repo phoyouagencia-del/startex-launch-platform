@@ -1,3 +1,5 @@
+import { mercadoPagoWebhookUrl } from "@/lib/payment-settings";
+
 export type MercadoPagoPreferenceInput = {
   productId: string;
   title: string;
@@ -111,7 +113,7 @@ export function buildSubscriptionCheckoutPayload(
   };
 }
 
-export const PUBLISHED_APP_URL = "https://startexedu.lovable.app";
+export const PUBLISHED_APP_URL = "https://eu4mei.lovable.app";
 export const SUBSCRIPTION_REASON = "Assinatura 4MEI";
 
 function publishedAppUrl(): string {
@@ -119,6 +121,14 @@ function publishedAppUrl(): string {
     .trim()
     .replace(/\/+$/, "");
   return configured || PUBLISHED_APP_URL;
+}
+
+export function resolveMercadoPagoNotificationUrl(configured: string | null | undefined): string {
+  const saved = String(configured ?? "").trim();
+  if (!saved || saved.includes("startexedu.lovable.app")) {
+    return mercadoPagoWebhookUrl(publishedAppUrl());
+  }
+  return saved;
 }
 
 export type MercadoPagoPendingSubscriptionInput = {

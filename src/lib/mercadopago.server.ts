@@ -6,6 +6,7 @@ import {
   buildSubscriptionPlanPayload,
   isActiveSubscriptionStatus,
   isInactiveSubscriptionStatus,
+  resolveMercadoPagoNotificationUrl,
   subscriptionPeriodEnd,
   SUBSCRIPTION_REASON,
 } from "@/lib/mercadopago-pricing";
@@ -52,7 +53,7 @@ export async function loadMercadoPagoSettings(admin: Admin): Promise<MercadoPago
     enabled: row["enabled"] === true,
     accessToken: text("access_token"),
     webhookSecret: text("webhook_secret"),
-    notificationUrl: text("notification_url"),
+    notificationUrl: resolveMercadoPagoNotificationUrl(text("notification_url")),
     statementDescriptor: text("statement_descriptor"),
     subscriptionPlanId: text("subscription_plan_id"),
     subscriptionPriceCents:

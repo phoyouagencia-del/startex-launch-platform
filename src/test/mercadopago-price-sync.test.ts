@@ -120,6 +120,7 @@ describe("mercado pago price sync", () => {
 import {
   buildPendingSubscriptionPayload,
   checkoutOrigin,
+  resolveMercadoPagoNotificationUrl,
   webhookSignatureManifest,
   parseSignatureHeader,
 } from "@/lib/mercadopago-pricing";
@@ -131,7 +132,7 @@ describe("checkout da assinatura Ousados", () => {
       priceCents: 9700,
       payerEmail: "aluno@exemplo.com",
       externalReference: "subscription:user-1",
-      backUrl: "https://startexedu.lovable.app/trilhas?assinatura=ok",
+      backUrl: "https://eu4mei.lovable.app/trilhas?assinatura=ok",
     }) as {
       status: string;
       payer_email: string;
@@ -152,17 +153,17 @@ describe("checkout da assinatura Ousados", () => {
   });
 
   it("usa somente endereços públicos de retorno aceitos pelo Mercado Pago", () => {
-    expect(checkoutOrigin("http://localhost:8080")).toBe("https://startexedu.lovable.app");
-    expect(checkoutOrigin("http://127.0.0.1:4173/")).toBe("https://startexedu.lovable.app");
+    expect(checkoutOrigin("http://localhost:8080")).toBe("https://eu4mei.lovable.app");
+    expect(checkoutOrigin("http://127.0.0.1:4173/")).toBe("https://eu4mei.lovable.app");
     expect(checkoutOrigin("https://id-preview--projeto.lovable.app/")).toBe(
-      "https://startexedu.lovable.app",
+      "https://eu4mei.lovable.app",
     );
     expect(checkoutOrigin("https://eu4mei.lovable.app/")).toBe("https://eu4mei.lovable.app");
-    expect(checkoutOrigin("http://evil.example")).toBe("https://startexedu.lovable.app");
+    expect(checkoutOrigin("http://evil.example")).toBe("https://eu4mei.lovable.app");
 
     vi.stubEnv("MODE", "production");
     try {
-      expect(checkoutOrigin("http://localhost:8080")).toBe("https://startexedu.lovable.app");
+      expect(checkoutOrigin("http://localhost:8080")).toBe("https://eu4mei.lovable.app");
     } finally {
       vi.unstubAllEnvs();
     }
@@ -173,6 +174,25 @@ describe("checkout da assinatura Ousados", () => {
     vi.stubEnv("VITE_PUBLISHED_APP_URL", "https://custom.example/");
     try {
       expect(checkoutOrigin("http://localhost:8080")).toBe("https://custom.example");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("substitui a notification_url do domínio antigo fora do ar pela URL pública atual", () => {
+    vi.stubEnv("VITE_PUBLISHED_APP_URL", "");
+    try {
+      expect(
+        resolveMercadoPagoNotificationUrl(
+          "https://startexedu.lovable.app/api/public/mercadopago-webhook",
+        ),
+      ).toBe("https://eu4mei.lovable.app/api/public/mercadopago-webhook");
+      expect(resolveMercadoPagoNotificationUrl("")).toBe(
+        "https://eu4mei.lovable.app/api/public/mercadopago-webhook",
+      );
+      expect(
+        resolveMercadoPagoNotificationUrl("https://minhaloja.com.br/webhook-mercadopago"),
+      ).toBe("https://minhaloja.com.br/webhook-mercadopago");
     } finally {
       vi.unstubAllEnvs();
     }
@@ -194,10 +214,10 @@ describe("assinatura em modo teste", () => {
     const payload = buildSubscriptionTestPreference({
       priceCents: 9700,
       externalReference: "subscription:user-1",
-      notificationUrl: "https://startexedu.lovable.app/api/public/mercadopago-webhook",
+      notificationUrl: "https://eu4mei.lovable.app/api/public/mercadopago-webhook",
       statementDescriptor: "OUSADOS",
-      successUrl: "https://startexedu.lovable.app/trilhas?assinatura=ok",
-      cancelUrl: "https://startexedu.lovable.app/minha-conta",
+      successUrl: "https://eu4mei.lovable.app/trilhas?assinatura=ok",
+      cancelUrl: "https://eu4mei.lovable.app/minha-conta",
     }) as { items: Array<{ unit_price: number; currency_id: string }>; external_reference: string };
     expect(payload.items[0]?.unit_price).toBe(97);
     expect(payload.items[0]?.currency_id).toBe("BRL");

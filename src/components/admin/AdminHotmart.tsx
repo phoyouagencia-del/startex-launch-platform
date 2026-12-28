@@ -9,12 +9,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { hotmartWebhookUrl, HOTMART_PROVIDER } from "@/lib/hotmart";
-import { PUBLISHED_APP_URL } from "@/lib/mercadopago-pricing";
+import { checkoutOrigin } from "@/lib/mercadopago-pricing";
 
 export function AdminHotmart() {
   const queryClient = useQueryClient();
-  const webhookUrl = useMemo(() => hotmartWebhookUrl(PUBLISHED_APP_URL), []);
-  const redirectBaseUrl = `${PUBLISHED_APP_URL}/programas`;
+  const appOrigin = useMemo(
+    () => checkoutOrigin(typeof window === "undefined" ? null : window.location.origin),
+    [],
+  );
+  const webhookUrl = useMemo(() => hotmartWebhookUrl(appOrigin), [appOrigin]);
+  const redirectBaseUrl = `${appOrigin}/programas`;
   const [token, setToken] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [saving, setSaving] = useState(false);
