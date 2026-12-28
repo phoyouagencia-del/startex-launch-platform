@@ -38,6 +38,7 @@ async function collectAllowedCapasPaths(client: SupabaseLike): Promise<Set<strin
     () => client.from("products").select("cover_url").eq("active", true),
     () => client.from("events").select("cover_url").eq("active", true),
     () => client.from("banners").select("image_url").eq("active", true),
+    () => client.from("banners").select("mobile_image_url").eq("active", true),
     () => client.from("services").select("image_url").eq("active", true),
   ];
 

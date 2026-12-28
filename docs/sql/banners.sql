@@ -11,6 +11,7 @@ create table if not exists public.banners (
   title text not null default '',
   description text not null default '',
   image_url text,
+  mobile_image_url text,
   link_url text,
   active boolean not null default true,
   sort_order integer not null default 0,
@@ -19,16 +20,19 @@ create table if not exists public.banners (
   constraint banners_title_size check (char_length(title) <= 160),
   constraint banners_description_size check (char_length(description) <= 1000),
   constraint banners_image_url_size check (image_url is null or char_length(image_url) between 1 and 500),
-  constraint banners_has_media check (image_url is not null or video_url is not null),
+  constraint banners_has_media check (image_url is not null or mobile_image_url is not null or video_url is not null),
   constraint banners_sort_order_nonnegative check (sort_order >= 0)
 );
 
 alter table public.banners add column if not exists video_url text;
+alter table public.banners add column if not exists mobile_image_url text;
 alter table public.banners alter column image_url drop not null;
 alter table public.banners drop constraint if exists banners_image_url_size;
 alter table public.banners add constraint banners_image_url_size check (image_url is null or char_length(image_url) between 1 and 500);
+alter table public.banners drop constraint if exists banners_mobile_image_url_size;
+alter table public.banners add constraint banners_mobile_image_url_size check (mobile_image_url is null or char_length(mobile_image_url) between 1 and 500);
 alter table public.banners drop constraint if exists banners_has_media;
-alter table public.banners add constraint banners_has_media check (image_url is not null or video_url is not null);
+alter table public.banners add constraint banners_has_media check (image_url is not null or mobile_image_url is not null or video_url is not null);
 
 create index if not exists banners_active_sort_idx on public.banners (active, sort_order);
 
@@ -69,7 +73,12 @@ create policy "Capas de banners" on storage.objects
       public.has_role(auth.uid(), 'admin')
       or exists (
         select 1 from public.banners b
-        where b.active and b.image_url = storage.objects.name
+        where b.active and (
+          b.image_url = storage.objects.name
+          or b.mobile_image_url = storage.objects.name
+          or b.image_url like '%/' || storage.objects.name
+          or b.mobile_image_url like '%/' || storage.objects.name
+        )
       )
     )
   );

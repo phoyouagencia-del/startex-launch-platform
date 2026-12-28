@@ -5,6 +5,7 @@ export type Banner = {
   title: string;
   description: string;
   image_url: string | null;
+  mobile_image_url?: string | null;
   video_url: string | null;
   link_url: string | null;
   active: boolean;
@@ -21,6 +22,77 @@ export const BANNER_IMAGE_TYPES = ["image/jpeg", "image/png"];
 export const MAX_BANNER_IMAGE_BYTES = 10 * 1024 * 1024;
 export const BANNER_RECOMMENDED_WIDTH = 1920;
 export const BANNER_RECOMMENDED_HEIGHT = 600;
+export const BANNER_DESKTOP_RATIO_LABEL = "16:5";
+export const BANNER_MOBILE_RATIO_LABEL = "4:3";
+export const BANNER_MOBILE_RECOMMENDED_WIDTH = 1200;
+export const BANNER_MOBILE_RECOMMENDED_HEIGHT = 900;
+
+function gcd(a: number, b: number): number {
+  let x = Math.round(a);
+  let y = Math.round(b);
+  while (y !== 0) {
+    const next = x % y;
+    x = y;
+    y = next;
+  }
+  return x || 1;
+}
+
+export function resolveBannerMedia(
+  banner: Pick<Banner, "image_url" | "mobile_image_url" | "video_url">,
+  isMobile: boolean,
+): { videoUrl: string | null; imageUrl: string | null } {
+  if (banner.video_url) return { videoUrl: banner.video_url, imageUrl: null };
+  const imageUrl = isMobile
+    ? banner.mobile_image_url || banner.image_url || null
+    : banner.image_url || banner.mobile_image_url || null;
+  return { videoUrl: null, imageUrl };
+}
+
+export function bannerAspectRatioLabel(width: number, height: number): string {
+  if (width <= 0 || height <= 0) return "—";
+  const divisor = gcd(width, height);
+  const rw = Math.round(width) / divisor;
+  const rh = Math.round(height) / divisor;
+  if (rw <= 50 && rh <= 50) return `${rw}:${rh}`;
+  return `${(width / height).toFixed(2).replace(".", ",")}:1`;
+}
+
+export function evaluateBannerArtwork(
+  width: number,
+  height: number,
+  target: {
+    ratioLabel: string;
+    recommendedWidth: number;
+    recommendedHeight: number;
+    context: "desktop" | "mobile";
+  },
+): { ok: boolean; ratioLabel: string; message: string } {
+  const ratioLabel = bannerAspectRatioLabel(width, height);
+  const targetRatio = target.recommendedWidth / target.recommendedHeight;
+  const actualRatio = width / height;
+  const ok = width > 0 && height > 0 && Math.abs(actualRatio - targetRatio) / targetRatio <= 0.08;
+
+  if (ok) {
+    return {
+      ok,
+      ratioLabel,
+      message: `Proporção correta (${width} × ${height} px). A arte aparece inteira, sem cortes.`,
+    };
+  }
+
+  const device = target.context === "desktop" ? "no computador" : "no celular";
+  const crop =
+    actualRatio > targetRatio
+      ? "mais larga, então o topo e a base serão cortados"
+      : "mais alta ou quadrada, então as laterais serão cortadas";
+
+  return {
+    ok,
+    ratioLabel,
+    message: `Sua imagem tem ${width} × ${height} px (proporção ${ratioLabel}). O ideal ${device} é ${target.ratioLabel} (${target.recommendedWidth} × ${target.recommendedHeight} px). Como ela é ${crop}.`,
+  };
+}
 
 export function isValidBannerImage(file: File): string | null {
   if (!BANNER_IMAGE_TYPES.includes(file.type)) {

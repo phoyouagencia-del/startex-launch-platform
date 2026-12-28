@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image as ImageIcon } from "lucide-react";
 import { bannerImageOptions, bannerVideoOptions } from "@/lib/banner-images";
-import type { Banner } from "@/lib/banners";
+import { resolveBannerMedia, type Banner } from "@/lib/banners";
 
 export function BannerImage({
   value,
@@ -70,17 +70,32 @@ export function BannerVideo({
 export function BannerCarousel({ banners }: { banners: Banner[] }) {
   const [index, setIndex] = useState(0);
   const [loadedImage, setLoadedImage] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false,
+  );
   const queryClient = useQueryClient();
   const count = banners.length;
   const banner = banners[index] ?? banners[0];
   const nextBanner = count > 1 ? banners[(index + 1) % count] : undefined;
-  const nextImage = nextBanner && !nextBanner.video_url ? nextBanner.image_url : undefined;
+  const currentMedia = banner
+    ? resolveBannerMedia(banner, isMobile)
+    : { videoUrl: null, imageUrl: null };
+  const nextMedia = nextBanner ? resolveBannerMedia(nextBanner, isMobile) : null;
+  const nextImage = nextMedia && !nextMedia.videoUrl ? nextMedia.imageUrl : null;
+  const mediaKey = currentMedia.videoUrl ?? currentMedia.imageUrl;
 
   useEffect(() => {
-    if (!nextImage || loadedImage !== banner?.image_url) return;
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (!nextImage || loadedImage !== mediaKey) return;
     let active = true;
     let image: HTMLImageElement | undefined;
-    // Warm only the next slide, after the visible image finishes downloading.
     void queryClient
       .fetchQuery(bannerImageOptions(nextImage))
       .then((url) => {
@@ -97,7 +112,7 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
       active = false;
       image = undefined;
     };
-  }, [nextImage, loadedImage, banner?.image_url, queryClient]);
+  }, [nextImage, loadedImage, mediaKey, queryClient]);
 
   useEffect(() => {
     setIndex((current) => (count === 0 ? 0 : Math.min(current, count - 1)));
@@ -114,21 +129,21 @@ export function BannerCarousel({ banners }: { banners: Banner[] }) {
   if (!banner) return null;
   const media = (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-sm md:aspect-[16/5]">
-      {banner.video_url ? (
+      {currentMedia.videoUrl ? (
         <BannerVideo
-          key={banner.video_url}
-          value={banner.video_url}
+          key={currentMedia.videoUrl}
+          value={currentMedia.videoUrl}
           className="h-full w-full object-cover"
-          onLoad={() => setLoadedImage(banner.image_url)}
+          onLoad={() => setLoadedImage(mediaKey)}
         />
       ) : (
         <BannerImage
-          key={banner.image_url}
-          value={banner.image_url}
+          key={currentMedia.imageUrl}
+          value={currentMedia.imageUrl}
           alt={banner.title || "Banner de divulgação"}
           className="h-full w-full object-cover"
           priority
-          onLoad={() => setLoadedImage(banner.image_url)}
+          onLoad={() => setLoadedImage(mediaKey)}
         />
       )}
       {(banner.title || banner.description) && (
