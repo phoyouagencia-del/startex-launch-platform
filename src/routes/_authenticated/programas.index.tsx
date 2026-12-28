@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertCircle, CheckCircle2, Globe, GraduationCap, MapPin, Play, PlayCircle } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Globe,
+  GraduationCap,
+  MapPin,
+  Play,
+  PlayCircle,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { BannerCarousel } from "@/components/banners/BannerCarousel";
@@ -73,9 +81,8 @@ function ProgramasPage() {
             Boas-vindas{name ? `, ${name}` : ""}!
           </h1>
         )}
-        <p className="mt-2 max-w-3xl text-muted-foreground">
-          Encontre o seu programa ideal e eleve o potencial da sua empresa com estratégias práticas
-          e soluções orientadas a resultados.
+        <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+          Encontre o seu programa ideal e eleve o potencial da sua empresa.
         </p>
       </div>
 
@@ -244,7 +251,9 @@ function RecordedSection({
       {!loading && !error && !hasAny && (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
           <Play className="mx-auto size-8 text-muted-foreground" />
-          <p className="mt-3 font-display text-base font-semibold">Nenhuma aula gravada disponível ainda</p>
+          <p className="mt-3 font-display text-base font-semibold">
+            Nenhuma aula gravada disponível ainda
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             As gravações das aulas ao vivo aparecerão aqui em breve.
           </p>
