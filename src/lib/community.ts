@@ -4,7 +4,7 @@ type DbRow = Record<string, unknown>;
 
 type DbResponse<T> = {
   data: T | null;
-  error: { message: string } | null;
+  error: { message: string; code?: string } | null;
 };
 
 type QueryBuilder = PromiseLike<DbResponse<DbRow[]>> & {
@@ -17,6 +17,7 @@ type CommunityDb = {
   from(table: string): {
     select(columns?: string): QueryBuilder;
     insert(row: DbRow): PromiseLike<DbResponse<DbRow[]>>;
+    update(row: DbRow): QueryBuilder;
     delete(): QueryBuilder;
   };
   rpc(name: string, args: DbRow): PromiseLike<DbResponse<unknown>>;
@@ -30,6 +31,8 @@ export type CommunityProfile = {
   avatar_url: string | null;
   cidade: string;
   estado: string;
+  profissao?: string;
+  area_atuacao?: string;
 };
 
 export type CommunityThread = {
@@ -95,14 +98,205 @@ export function initials(name: string | null | undefined): string {
   return `${first}${last}`.toUpperCase();
 }
 
+export const BRAZIL_UFS = [
+  { code: "AC", name: "Acre" },
+  { code: "AL", name: "Alagoas" },
+  { code: "AP", name: "Amapá" },
+  { code: "AM", name: "Amazonas" },
+  { code: "BA", name: "Bahia" },
+  { code: "CE", name: "Ceará" },
+  { code: "DF", name: "Distrito Federal" },
+  { code: "ES", name: "Espírito Santo" },
+  { code: "GO", name: "Goiás" },
+  { code: "MA", name: "Maranhão" },
+  { code: "MT", name: "Mato Grosso" },
+  { code: "MS", name: "Mato Grosso do Sul" },
+  { code: "MG", name: "Minas Gerais" },
+  { code: "PA", name: "Pará" },
+  { code: "PB", name: "Paraíba" },
+  { code: "PR", name: "Paraná" },
+  { code: "PE", name: "Pernambuco" },
+  { code: "PI", name: "Piauí" },
+  { code: "RJ", name: "Rio de Janeiro" },
+  { code: "RN", name: "Rio Grande do Norte" },
+  { code: "RS", name: "Rio Grande do Sul" },
+  { code: "RO", name: "Rondônia" },
+  { code: "RR", name: "Roraima" },
+  { code: "SC", name: "Santa Catarina" },
+  { code: "SP", name: "São Paulo" },
+  { code: "SE", name: "Sergipe" },
+  { code: "TO", name: "Tocantins" },
+] as const;
+
+const UF_CODES = new Set<string>(BRAZIL_UFS.map((uf) => uf.code));
+const UF_NAME_TO_CODE = new Map<string, string>(
+  BRAZIL_UFS.map((uf) => [
+    uf.name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase(),
+    uf.code,
+  ]),
+);
+const UF_CODE_TO_NAME = new Map<string, string>(BRAZIL_UFS.map((uf) => [uf.code, uf.name]));
+
+export function normalizeSearchText(value: string | null | undefined): string {
+  return (value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export function normalizeEstadoUf(value: string | null | undefined): string {
+  const raw = (value ?? "").trim();
+  if (!raw) return "";
+  const upper = raw.toUpperCase();
+  if (UF_CODES.has(upper)) return upper;
+  return UF_NAME_TO_CODE.get(normalizeSearchText(raw)) ?? upper;
+}
+
 export function profileLocation(profile: CommunityProfile | null | undefined): string {
   if (!profile) return "Localização não informada";
   const cidade = profile.cidade.trim();
-  const estado = profile.estado.trim().toUpperCase();
+  const estado = normalizeEstadoUf(profile.estado);
   if (cidade && estado) return `${cidade} — ${estado}`;
   if (cidade) return cidade;
   if (estado) return estado;
   return "Localização não informada";
+}
+
+export function profileSegments(
+  profile: Pick<CommunityProfile, "area_atuacao"> | null | undefined,
+): string[] {
+  const raw = profile?.area_atuacao ?? "";
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const part of raw.split(/[,;/|\n]+/)) {
+    const segment = part.trim();
+    const key = normalizeSearchText(segment);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(segment);
+  }
+  return result;
+}
+
+export type CommunityMemberFilters = {
+  query?: string;
+  areaAtuacao?: string;
+  profissao?: string;
+  cidade?: string;
+  estado?: string;
+};
+
+function searchTokens(value: string | undefined): string[] {
+  return normalizeSearchText(value).split(/\s+/).filter(Boolean);
+}
+
+function memberSearchHaystack(profile: CommunityProfile): string {
+  const uf = normalizeEstadoUf(profile.estado);
+  return normalizeSearchText(
+    [
+      profile.nome,
+      profile.profissao ?? "",
+      profile.area_atuacao ?? "",
+      profile.cidade,
+      profile.estado,
+      uf,
+      UF_CODE_TO_NAME.get(uf) ?? "",
+    ].join(" "),
+  );
+}
+
+export function memberMatchesSearch(profile: CommunityProfile, query: string): boolean {
+  const tokens = searchTokens(query);
+  if (tokens.length === 0) return true;
+  const haystack = memberSearchHaystack(profile);
+  return tokens.every((token) => haystack.includes(token));
+}
+
+export function filterCommunityMembers(
+  members: readonly CommunityProfile[],
+  filters: CommunityMemberFilters,
+): CommunityProfile[] {
+  const query = normalizeSearchText(filters.query);
+  const area = normalizeSearchText(filters.areaAtuacao);
+  const profissaoTokens = searchTokens(filters.profissao);
+  const cidadeTokens = searchTokens(filters.cidade);
+  const estadoUf = normalizeEstadoUf(filters.estado);
+
+  return members.filter((member) => {
+    if (query) {
+      const haystack = memberSearchHaystack(member);
+      const terms = query.split(/\s+/).filter(Boolean);
+      if (!terms.every((term) => haystack.includes(term))) return false;
+    }
+    if (area) {
+      const segments = profileSegments(member);
+      const segmentMatch = segments.some((seg) => normalizeSearchText(seg) === area);
+      const rawMatch = normalizeSearchText(member.area_atuacao).includes(area);
+      if (!segmentMatch && !rawMatch) return false;
+    }
+    if (profissaoTokens.length > 0) {
+      const profissao = normalizeSearchText(member.profissao);
+      if (!profissaoTokens.every((token) => profissao.includes(token))) return false;
+    }
+    if (cidadeTokens.length > 0) {
+      const cidade = normalizeSearchText(member.cidade);
+      if (!cidadeTokens.every((token) => cidade.includes(token))) return false;
+    }
+    if (estadoUf && normalizeEstadoUf(member.estado) !== estadoUf) return false;
+    return true;
+  });
+}
+
+export function communityFilterOptions(members: readonly CommunityProfile[]): {
+  areas: string[];
+  estados: string[];
+} {
+  const areasByKey = new Map<string, string>();
+  const estados = new Set<string>();
+  for (const member of members) {
+    for (const segment of profileSegments(member)) {
+      const key = normalizeSearchText(segment);
+      if (!areasByKey.has(key)) areasByKey.set(key, segment);
+    }
+    const uf = normalizeEstadoUf(member.estado);
+    if (uf) estados.add(uf);
+  }
+  const areas = Array.from(areasByKey.values()).sort((a, b) =>
+    a.localeCompare(b, "pt-BR", { sensitivity: "base" }),
+  );
+  return { areas, estados: Array.from(estados).sort() };
+}
+
+const PROFILE_COLUMNS = "id, nome, avatar_url, cidade, estado";
+const PROFILE_DIRECTORY_COLUMNS = `${PROFILE_COLUMNS}, profissao, area_atuacao`;
+
+export function isMissingCommunityColumnError(
+  error: { message?: string; code?: string } | null | undefined,
+): boolean {
+  if (!error) return false;
+  if (error.code === "PGRST204") return true;
+  const message = error.message ?? "";
+  const namesColumn = message.includes("profissao") || message.includes("area_atuacao");
+  return (
+    namesColumn &&
+    (message.includes("column") ||
+      message.includes("schema cache") ||
+      message.includes("does not exist"))
+  );
+}
+
+async function runProfileSelect(
+  run: (columns: string) => PromiseLike<DbResponse<DbRow[]>>,
+): Promise<DbRow[]> {
+  const full = await run(PROFILE_DIRECTORY_COLUMNS);
+  const res =
+    full.error && isMissingCommunityColumnError(full.error) ? await run(PROFILE_COLUMNS) : full;
+  if (res.error) throw res.error;
+  return res.data ?? [];
 }
 
 function toProfile(row: DbRow): CommunityProfile {
@@ -112,9 +306,9 @@ function toProfile(row: DbRow): CommunityProfile {
     nome: String(row["nome"] ?? "").trim() || "Membro 4MEI",
     avatar_url: avatar || null,
     cidade: String(row["cidade"] ?? "").trim(),
-    estado: String(row["estado"] ?? "")
-      .trim()
-      .toUpperCase(),
+    estado: normalizeEstadoUf(String(row["estado"] ?? "")),
+    profissao: String(row["profissao"] ?? "").trim(),
+    area_atuacao: String(row["area_atuacao"] ?? "").trim(),
   };
 }
 
@@ -195,12 +389,10 @@ export function buildCommunityMessages(
 }
 
 async function fetchProfiles(): Promise<CommunityProfile[]> {
-  const res = await db
-    .from("community_profiles")
-    .select("id, nome, avatar_url, cidade, estado")
-    .order("nome", { ascending: true });
-  if (res.error) throw res.error;
-  return (res.data ?? []).map(toProfile);
+  const rows = await runProfileSelect((columns) =>
+    db.from("community_profiles").select(columns).order("nome", { ascending: true }),
+  );
+  return rows.map(toProfile);
 }
 
 export async function fetchCommunityThreads(
@@ -271,22 +463,20 @@ export async function fetchCommunityMessages(
     ]),
   );
 
-  const [likesRes, profilesRes] = await Promise.all([
+  const [likesRes, profileRows] = await Promise.all([
     db.from("community_message_likes").select("message_id, user_id").in("message_id", messageIds),
-    db
-      .from("community_profiles")
-      .select("id, nome, avatar_url, cidade, estado")
-      .in("id", profileIds),
+    runProfileSelect((columns) =>
+      db.from("community_profiles").select(columns).in("id", profileIds),
+    ),
   ]);
 
   if (likesRes.error) throw likesRes.error;
-  if (profilesRes.error) throw profilesRes.error;
 
   const likes: CommunityLike[] = (likesRes.data ?? []).map((row: DbRow) => ({
     message_id: String(row["message_id"]),
     user_id: String(row["user_id"]),
   }));
-  const profiles: CommunityProfile[] = (profilesRes.data ?? []).map(toProfile);
+  const profiles: CommunityProfile[] = profileRows.map(toProfile);
 
   return buildCommunityMessages(messages, likes, profiles, currentUserId);
 }
@@ -338,6 +528,29 @@ export async function deleteCommunityMessage(messageId: string, userId: string):
     .eq("id", messageId)
     .eq("user_id", userId);
   if (error) throw error;
+}
+
+export async function updateOwnCommunityProfile(input: {
+  userId: string;
+  nome: string;
+  telefone: string;
+  cidade: string;
+  estado: string;
+  profissao: string;
+  areaAtuacao: string;
+}): Promise<{ message: string; code?: string } | null> {
+  const { error } = await db
+    .from("profiles")
+    .update({
+      nome: input.nome,
+      telefone: input.telefone,
+      cidade: input.cidade,
+      estado: input.estado,
+      profissao: input.profissao,
+      area_atuacao: input.areaAtuacao,
+    })
+    .eq("id", input.userId);
+  return error;
 }
 
 export async function createPrivateThread(otherUserId: string): Promise<string> {

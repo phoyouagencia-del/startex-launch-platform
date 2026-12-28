@@ -10,6 +10,8 @@ export type Member = {
   avatarUrl: string;
   cidade: string;
   estado: string;
+  profissao: string;
+  areaAtuacao: string;
   aceiteTermosEm: string | null;
   criadoEm: string;
   isAdmin: boolean;
@@ -32,6 +34,8 @@ type ProfileRow = {
   avatar_url: string | null;
   cidade: string | null;
   estado: string | null;
+  profissao?: string | null;
+  area_atuacao?: string | null;
 };
 
 async function fetchMember(): Promise<Member | null> {
@@ -66,6 +70,8 @@ async function fetchMember(): Promise<Member | null> {
     avatarUrl: profile?.avatar_url ?? "",
     cidade: profile?.cidade ?? "",
     estado: profile?.estado ?? "",
+    profissao: profile?.profissao ?? "",
+    areaAtuacao: profile?.area_atuacao ?? "",
     aceiteTermosEm: profile?.aceite_termos_em ?? null,
     criadoEm: profile?.created_at ?? user.created_at,
     isAdmin,

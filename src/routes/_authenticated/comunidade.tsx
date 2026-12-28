@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Globe2, Heart, Lock, MessageCircle, Plus, Users } from "lucide-react";
+import { Globe2, Heart, Lock, MessageCircle, Plus, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageContainer } from "@/components/app/AppShell";
 import { CommunityComposer } from "@/components/community/CommunityComposer";
 import { CommunityMessageCard } from "@/components/community/CommunityMessageCard";
+import { CommunityMemberSearch } from "@/components/community/CommunityMemberSearch";
 import { MemberPickerDialog } from "@/components/community/MemberPickerDialog";
 import {
   communityMessagesKey,
@@ -61,14 +62,14 @@ export const Route = createFileRoute("/_authenticated/comunidade")({
   component: ComunidadePage,
 });
 
-type Tab = "general" | "private";
+type Tab = "members" | "general" | "private";
 
 function ComunidadePage() {
   const queryClient = useQueryClient();
   const { data: member, isLoading: memberLoading } = useMember();
   const { data: threadsData, isLoading: threadsLoading } = useCommunityThreads(member?.userId);
 
-  const [tab, setTab] = useState<Tab>("general");
+  const [tab, setTab] = useState<Tab>("members");
   const [selectedGeneralId, setSelectedGeneralId] = useState<string | null>(null);
   const [selectedPrivateId, setSelectedPrivateId] = useState<string | null>(null);
   const [content, setContent] = useState("");
@@ -92,7 +93,8 @@ function ComunidadePage() {
     generalThreads.find((thread) => thread.id === selectedGeneralId) ?? null;
   const selectedPrivateThread =
     privateThreads.find((thread) => thread.id === selectedPrivateId) ?? null;
-  const selectedThread = tab === "general" ? selectedGeneralThread : selectedPrivateThread;
+  const selectedThread =
+    tab === "general" ? selectedGeneralThread : tab === "private" ? selectedPrivateThread : null;
   const selectedThreadId = selectedThread?.id ?? null;
 
   const { data: messages, isLoading: messagesLoading } = useCommunityMessages(
@@ -118,7 +120,7 @@ function ComunidadePage() {
     setReplyTo(null);
   }
 
-  function selectThread(nextTab: Tab, id: string) {
+  function selectThread(nextTab: "general" | "private", id: string) {
     setTab(nextTab);
     if (nextTab === "general") setSelectedGeneralId(id);
     else setSelectedPrivateId(id);
@@ -238,6 +240,8 @@ function ComunidadePage() {
         avatar_url: member.avatarUrl || null,
         cidade: member.cidade,
         estado: member.estado,
+        profissao: member.profissao,
+        area_atuacao: member.areaAtuacao,
       }
     : null;
 
@@ -273,9 +277,26 @@ function ComunidadePage() {
 
       <div
         role="tablist"
-        aria-label="Tipo de conversa"
+        aria-label="Área da comunidade"
         className="mt-6 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-sm"
       >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "members"}
+          onClick={() => {
+            setTab("members");
+            resetComposer();
+          }}
+          className={cn(
+            "inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors",
+            tab === "members"
+              ? "bg-primary text-primary-foreground shadow"
+              : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+          )}
+        >
+          <Search className="size-4" /> Buscar empreendedores
+        </button>
         <button
           type="button"
           role="tab"
@@ -312,232 +333,249 @@ function ComunidadePage() {
         </button>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          {tab === "general" ? (
-            <>
-              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-                <Globe2 className="size-4 text-primary" /> F?runs da comunidade
-              </h2>
-              <div className="mt-3 space-y-2">
-                {loading ? (
-                  Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-20 w-full rounded-xl" />
-                  ))
-                ) : generalThreads.length === 0 ? (
-                  <p className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-                    Nenhum fórum dispon?vel ainda.
-                  </p>
-                ) : (
-                  generalThreads.map((thread) => (
-                    <button
-                      key={thread.id}
-                      type="button"
-                      onClick={() => selectThread("general", thread.id)}
-                      className={cn(
-                        "w-full rounded-xl border p-3 text-left transition-colors",
-                        selectedThreadId === thread.id
-                          ? "border-primary bg-primary/10"
-                          : "border-border hover:border-primary/40 hover:bg-secondary/60",
-                      )}
-                    >
-                      <span className="flex items-center gap-2 text-sm font-semibold">
-                        <MessageCircle className="size-4 shrink-0 text-primary" /> {thread.title}
-                      </span>
-                      {thread.description && (
-                        <span className="mt-1 block text-xs leading-snug text-muted-foreground">
-                          {thread.description}
-                        </span>
-                      )}
-                    </button>
-                  ))
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-2">
+      {tab === "members" && (
+        <CommunityMemberSearch
+          members={profiles}
+          currentUserId={member?.userId}
+          loading={loading}
+          onStartConversation={(profile) => {
+            void startPrivateConversation(profile);
+          }}
+        />
+      )}
+
+      {tab !== "members" && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            {tab === "general" ? (
+              <>
                 <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
-                  <Lock className="size-4 text-primary" /> Suas conversas
+                  <Globe2 className="size-4 text-primary" /> F?runs da comunidade
                 </h2>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setNewConversationOpen(true)}
-                >
-                  <Plus className="size-4" /> Nova
-                </Button>
-              </div>
-              <div className="mt-3 space-y-2">
-                {loading ? (
-                  Array.from({ length: 3 }).map((_, index) => (
-                    <Skeleton key={index} className="h-16 w-full rounded-xl" />
-                  ))
-                ) : privateThreads.length === 0 ? (
-                  <div className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
-                    <p>Voc? ainda n?o tem conversas privadas.</p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="mt-3"
-                      onClick={() => setNewConversationOpen(true)}
-                    >
-                      <Plus className="size-4" /> Come?ar conversa
-                    </Button>
-                  </div>
-                ) : (
-                  privateThreads.map((thread) => {
-                    const other = thread.otherProfile;
-                    const name = communityDisplayName(other);
-                    return (
+                <div className="mt-3 space-y-2">
+                  {loading ? (
+                    Array.from({ length: 4 }).map((_, index) => (
+                      <Skeleton key={index} className="h-20 w-full rounded-xl" />
+                    ))
+                  ) : generalThreads.length === 0 ? (
+                    <p className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
+                      Nenhum fórum dispon?vel ainda.
+                    </p>
+                  ) : (
+                    generalThreads.map((thread) => (
                       <button
                         key={thread.id}
                         type="button"
-                        onClick={() => selectThread("private", thread.id)}
+                        onClick={() => selectThread("general", thread.id)}
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors",
+                          "w-full rounded-xl border p-3 text-left transition-colors",
                           selectedThreadId === thread.id
                             ? "border-primary bg-primary/10"
                             : "border-border hover:border-primary/40 hover:bg-secondary/60",
                         )}
                       >
-                        <Avatar className="size-10 border border-border">
-                          {other?.avatar_url ? (
-                            <AvatarImage src={other.avatar_url} alt={name} />
-                          ) : null}
-                          <AvatarFallback>{initials(other?.nome ?? name)}</AvatarFallback>
-                        </Avatar>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold">{name}</span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {profileLocation(other)}
-                          </span>
+                        <span className="flex items-center gap-2 text-sm font-semibold">
+                          <MessageCircle className="size-4 shrink-0 text-primary" /> {thread.title}
                         </span>
+                        {thread.description && (
+                          <span className="mt-1 block text-xs leading-snug text-muted-foreground">
+                            {thread.description}
+                          </span>
+                        )}
                       </button>
-                    );
-                  })
-                )}
-              </div>
-            </>
-          )}
-        </aside>
-
-        <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-          {selectedThread ? (
-            <>
-              <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  {tab === "private" && selectedPrivateThread ? (
-                    <Avatar className="size-11 border-2 border-primary/20">
-                      {selectedPrivateThread.otherProfile?.avatar_url ? (
-                        <AvatarImage
-                          src={selectedPrivateThread.otherProfile.avatar_url}
-                          alt={communityDisplayName(selectedPrivateThread.otherProfile)}
-                        />
-                      ) : null}
-                      <AvatarFallback>
-                        {initials(selectedPrivateThread.otherProfile?.nome)}
-                      </AvatarFallback>
-                    </Avatar>
+                    ))
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">
+                    <Lock className="size-4 text-primary" /> Suas conversas
+                  </h2>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setNewConversationOpen(true)}
+                  >
+                    <Plus className="size-4" /> Nova
+                  </Button>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {loading ? (
+                    Array.from({ length: 3 }).map((_, index) => (
+                      <Skeleton key={index} className="h-16 w-full rounded-xl" />
+                    ))
+                  ) : privateThreads.length === 0 ? (
+                    <div className="rounded-xl bg-muted/50 p-4 text-sm text-muted-foreground">
+                      <p>Voc? ainda n?o tem conversas privadas.</p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="mt-3"
+                        onClick={() => setNewConversationOpen(true)}
+                      >
+                        <Plus className="size-4" /> Come?ar conversa
+                      </Button>
+                    </div>
                   ) : (
-                    <span className="flex size-11 items-center justify-center rounded-full bg-gradient-brand text-white">
-                      <Globe2 className="size-5" />
+                    privateThreads.map((thread) => {
+                      const other = thread.otherProfile;
+                      const name = communityDisplayName(other);
+                      return (
+                        <button
+                          key={thread.id}
+                          type="button"
+                          onClick={() => selectThread("private", thread.id)}
+                          className={cn(
+                            "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors",
+                            selectedThreadId === thread.id
+                              ? "border-primary bg-primary/10"
+                              : "border-border hover:border-primary/40 hover:bg-secondary/60",
+                          )}
+                        >
+                          <Avatar className="size-10 border border-border">
+                            {other?.avatar_url ? (
+                              <AvatarImage src={other.avatar_url} alt={name} />
+                            ) : null}
+                            <AvatarFallback>{initials(other?.nome ?? name)}</AvatarFallback>
+                          </Avatar>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold">{name}</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {profileLocation(other)}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
+          </aside>
+
+          <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+            {selectedThread ? (
+              <>
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {tab === "private" && selectedPrivateThread ? (
+                      <Avatar className="size-11 border-2 border-primary/20">
+                        {selectedPrivateThread.otherProfile?.avatar_url ? (
+                          <AvatarImage
+                            src={selectedPrivateThread.otherProfile.avatar_url}
+                            alt={communityDisplayName(selectedPrivateThread.otherProfile)}
+                          />
+                        ) : null}
+                        <AvatarFallback>
+                          {initials(selectedPrivateThread.otherProfile?.nome)}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : (
+                      <span className="flex size-11 items-center justify-center rounded-full bg-gradient-brand text-white">
+                        <Globe2 className="size-5" />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <h2 className="truncate text-lg font-bold">
+                        {tab === "private" && selectedPrivateThread
+                          ? communityDisplayName(selectedPrivateThread.otherProfile)
+                          : selectedGeneralThread?.title}
+                      </h2>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {tab === "private" && selectedPrivateThread
+                          ? "Conversa privada entre voc?s"
+                          : selectedGeneralThread?.description ||
+                            "Conversa aberta para todos os membros"}
+                      </p>
+                    </div>
+                  </div>
+                  {tab === "general" && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                      <Globe2 className="size-3.5" /> P?blico
                     </span>
                   )}
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold">
-                      {tab === "private" && selectedPrivateThread
-                        ? communityDisplayName(selectedPrivateThread.otherProfile)
-                        : selectedGeneralThread?.title}
-                    </h2>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {tab === "private" && selectedPrivateThread
-                        ? "Conversa privada entre voc?s"
-                        : selectedGeneralThread?.description ||
-                          "Conversa aberta para todos os membros"}
-                    </p>
-                  </div>
+                </header>
+
+                <div className="mt-4 max-h-[58vh] space-y-3 overflow-y-auto pr-1 lg:max-h-[55vh]">
+                  {loading || messagesLoading ? (
+                    Array.from({ length: 3 }).map((_, index) => (
+                      <Skeleton key={index} className="h-28 w-full rounded-2xl" />
+                    ))
+                  ) : !messages || messages.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center">
+                      <MessageCircle className="mx-auto size-8 text-primary" />
+                      <p className="mt-2 text-sm font-semibold">Nenhum coment?rio ainda</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Seja a primeira pessoa a comentar neste espa?o.
+                      </p>
+                    </div>
+                  ) : (
+                    messages.map((message) => (
+                      <CommunityMessageCard
+                        key={message.id}
+                        message={message}
+                        currentUserId={member?.userId ?? ""}
+                        isLikeLoading={isLikeLoading}
+                        onToggleLike={toggleLike}
+                        onReply={(target) =>
+                          setReplyTo({
+                            id: target.id,
+                            authorName: communityDisplayName(target.author),
+                          })
+                        }
+                        onMention={addMention}
+                        onDelete={setDeleteTarget}
+                      />
+                    ))
+                  )}
                 </div>
-                {tab === "general" && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                    <Globe2 className="size-3.5" /> P?blico
-                  </span>
-                )}
-              </header>
 
-              <div className="mt-4 max-h-[58vh] space-y-3 overflow-y-auto pr-1 lg:max-h-[55vh]">
-                {loading || messagesLoading ? (
-                  Array.from({ length: 3 }).map((_, index) => (
-                    <Skeleton key={index} className="h-28 w-full rounded-2xl" />
-                  ))
-                ) : !messages || messages.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center">
-                    <MessageCircle className="mx-auto size-8 text-primary" />
-                    <p className="mt-2 text-sm font-semibold">Nenhum coment?rio ainda</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Seja a primeira pessoa a comentar neste espa?o.
-                    </p>
-                  </div>
-                ) : (
-                  messages.map((message) => (
-                    <CommunityMessageCard
-                      key={message.id}
-                      message={message}
-                      currentUserId={member?.userId ?? ""}
-                      isLikeLoading={isLikeLoading}
-                      onToggleLike={toggleLike}
-                      onReply={(target) =>
-                        setReplyTo({
-                          id: target.id,
-                          authorName: communityDisplayName(target.author),
-                        })
+                <div className="mt-4 border-t border-border pt-4">
+                  {member && meProfile ? (
+                    <CommunityComposer
+                      me={meProfile}
+                      value={content}
+                      onChange={setContent}
+                      onSubmit={submitMessage}
+                      submitting={submitting}
+                      replyTo={replyTo}
+                      onCancelReply={() => setReplyTo(null)}
+                      mentions={mentions}
+                      onRemoveMention={(id) =>
+                        setMentions((current) => current.filter((profile) => profile.id !== id))
                       }
-                      onMention={addMention}
-                      onDelete={setDeleteTarget}
+                      onOpenMentionPicker={() => setMentionPickerOpen(true)}
                     />
-                  ))
+                  ) : (
+                    <Skeleton className="h-28 w-full rounded-2xl" />
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center">
+                <Heart className="size-10 text-primary" />
+                <h2 className="mt-3 text-lg font-bold">Escolha uma conversa</h2>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                  Selecione um f?rum ou uma conversa privada para come?ar a participar.
+                </p>
+                {tab === "private" && (
+                  <Button
+                    type="button"
+                    className="mt-4"
+                    onClick={() => setNewConversationOpen(true)}
+                  >
+                    <Plus className="size-4" /> Nova conversa privada
+                  </Button>
                 )}
               </div>
-
-              <div className="mt-4 border-t border-border pt-4">
-                {member && meProfile ? (
-                  <CommunityComposer
-                    me={meProfile}
-                    value={content}
-                    onChange={setContent}
-                    onSubmit={submitMessage}
-                    submitting={submitting}
-                    replyTo={replyTo}
-                    onCancelReply={() => setReplyTo(null)}
-                    mentions={mentions}
-                    onRemoveMention={(id) =>
-                      setMentions((current) => current.filter((profile) => profile.id !== id))
-                    }
-                    onOpenMentionPicker={() => setMentionPickerOpen(true)}
-                  />
-                ) : (
-                  <Skeleton className="h-28 w-full rounded-2xl" />
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center">
-              <Heart className="size-10 text-primary" />
-              <h2 className="mt-3 text-lg font-bold">Escolha uma conversa</h2>
-              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                Selecione um f?rum ou uma conversa privada para come?ar a participar.
-              </p>
-              {tab === "private" && (
-                <Button type="button" className="mt-4" onClick={() => setNewConversationOpen(true)}>
-                  <Plus className="size-4" /> Nova conversa privada
-                </Button>
-              )}
-            </div>
-          )}
-        </section>
-      </div>
+            )}
+          </section>
+        </div>
+      )}
 
       <MemberPickerDialog
         open={mentionPickerOpen}
@@ -585,5 +623,3 @@ function ComunidadePage() {
     </PageContainer>
   );
 }
-
-

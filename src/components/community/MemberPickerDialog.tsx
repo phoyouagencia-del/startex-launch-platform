@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import {
   communityDisplayName,
   initials,
+  memberMatchesSearch,
   profileLocation,
   type CommunityProfile,
 } from "@/lib/community";
@@ -41,14 +42,10 @@ export function MemberPickerDialog({
     if (!open) setQuery("");
   }, [open]);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return members;
-    return members.filter((member) => {
-      const haystack = [member.nome, member.cidade, member.estado].join(" ").toLowerCase();
-      return haystack.includes(term);
-    });
-  }, [members, query]);
+  const filtered = useMemo(
+    () => members.filter((member) => memberMatchesSearch(member, query)),
+    [members, query],
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,7 +60,7 @@ export function MemberPickerDialog({
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por nome, cidade ou estado"
+            placeholder="Buscar por nome, profissão, segmento, cidade ou estado"
             className="pl-9"
             aria-label="Buscar membros"
           />
@@ -97,7 +94,10 @@ export function MemberPickerDialog({
                     {communityDisplayName(member)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-                    <MapPin className="size-3 shrink-0" /> {profileLocation(member)}
+                    <MapPin className="size-3 shrink-0" />{" "}
+                    {(member.profissao ?? "").trim()
+                      ? `${(member.profissao ?? "").trim()} · ${profileLocation(member)}`
+                      : profileLocation(member)}
                   </span>
                 </span>
               </button>

@@ -14,7 +14,7 @@ import { SubscribeButton } from "@/components/app/SubscribeButton";
 import { FieldError } from "@/components/site/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { memberQueryKey, useMember, type Member } from "@/hooks/use-member";
-import { initials } from "@/lib/community";
+import { initials, updateOwnCommunityProfile } from "@/lib/community";
 import { formatDateSP, formatDateTimeSP, maskPhoneBR } from "@/lib/format";
 import { fieldErrors } from "@/lib/validation";
 import { getPaymentAdapter } from "@/lib/payments";
@@ -45,6 +45,14 @@ const profileSchema = z.object({
     .refine((v) => v === "" || /^[A-Za-z]{2}$/.test(v), {
       message: "Use a sigla com 2 letras (ex.: SP).",
     }),
+  profissao: z
+    .string()
+    .trim()
+    .max(120, { message: "A profissão deve ter no máximo 120 caracteres." }),
+  area_atuacao: z
+    .string()
+    .trim()
+    .max(200, { message: "A área de atuação deve ter no máximo 200 caracteres." }),
 });
 
 const AVATAR_BUCKET = "avatars";
@@ -65,7 +73,14 @@ function subscriptionLabel(m: Member): string {
 function MinhaContaPage() {
   const { data: member, isLoading } = useMember();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState({ nome: "", telefone: "", cidade: "", estado: "" });
+  const [form, setForm] = useState({
+    nome: "",
+    telefone: "",
+    cidade: "",
+    estado: "",
+    profissao: "",
+    area_atuacao: "",
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -82,6 +97,8 @@ function MinhaContaPage() {
       telefone: maskPhoneBR(member.telefone),
       cidade: member.cidade,
       estado: member.estado,
+      profissao: member.profissao,
+      area_atuacao: member.areaAtuacao,
     });
     setAvatarPreview(member.avatarUrl || null);
   }, [member]);
@@ -173,18 +190,30 @@ function MinhaContaPage() {
     }
     setErrors({});
     setSaving(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({
-        nome: parsed.data.nome,
-        telefone: parsed.data.telefone,
-        cidade: parsed.data.cidade,
-        estado: parsed.data.estado.toUpperCase(),
-      })
-      .eq("id", member.userId);
+    const error = await updateOwnCommunityProfile({
+      userId: member.userId,
+      nome: parsed.data.nome,
+      telefone: parsed.data.telefone,
+      cidade: parsed.data.cidade,
+      estado: parsed.data.estado.toUpperCase(),
+      profissao: parsed.data.profissao,
+      areaAtuacao: parsed.data.area_atuacao,
+    });
     setSaving(false);
     if (error) {
-      toast.error("Não foi possível salvar. Tente novamente.");
+      const message = error.message ?? "";
+      if (
+        message.includes("profissao") ||
+        message.includes("area_atuacao") ||
+        error.code === "PGRST204" ||
+        error.code === "42501"
+      ) {
+        toast.error(
+          "Para salvar profissão e área de atuação, rode primeiro o script sql/comunidade-busca-perfis.sql no SQL Editor.",
+        );
+      } else {
+        toast.error("Não foi possível salvar. Tente novamente.");
+      }
       return;
     }
     toast.success("Dados atualizados.");
@@ -338,6 +367,37 @@ function MinhaContaPage() {
                   className="mt-1.5 uppercase"
                 />
                 <FieldError message={errors["estado"]} />
+              </div>
+              <div>
+                <Label htmlFor="profissao">Profissão</Label>
+                <Input
+                  id="profissao"
+                  value={form.profissao}
+                  onChange={(e) => setForm({ ...form, profissao: e.target.value })}
+                  placeholder="Ex.: Nutricionista, Designer, Contador..."
+                  maxLength={120}
+                  className="mt-1.5"
+                />
+                <FieldError message={errors["profissao"]} />
+              </div>
+              <div>
+                <Label htmlFor="area_atuacao">Área de atuação / segmento</Label>
+                <Input
+                  id="area_atuacao"
+                  value={form.area_atuacao}
+                  onChange={(e) => setForm({ ...form, area_atuacao: e.target.value })}
+                  placeholder="Ex.: Saúde, Serviços (separe por vírgula)"
+                  maxLength={200}
+                  className="mt-1.5"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Você pode informar vários segmentos separados por vírgula.
+                </p>
+                <FieldError message={errors["area_atuacao"]} />
+              </div>
+              <div className="rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground sm:col-span-2">
+                Nome, foto, profissão, área de atuação, cidade e estado aparecem para os membros na
+                busca da Comunidade. Seu telefone e e-mail continuam privados.
               </div>
               <div className="sm:col-span-2">
                 <Label>E-mail</Label>
